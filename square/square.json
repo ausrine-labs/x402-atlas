@@ -78,15 +78,15 @@
      0.0,
      0.0,
      0.0,
-     0.0,
      0.19,
+     0.0,
      0.0,
      0.0
     ],
     "fake_cost_usd": 0.01,
     "independent": 0,
     "one_payer_most": true,
-    "rank": 688,
+    "rank": 655,
     "reason": "0 returning customers of 1, 0 also paid other sellers; one payer sent 52.1% of its money",
     "returning": 0,
     "shape": "spike",
@@ -281,7 +281,7 @@
   }
  ],
  "now": {
-  "as_of": "2026-11-27T18:41Z",
+  "as_of": "2026-11-28T16:30Z",
   "demand": {
    "crypto & markets": {
     "open_asks": 0,
@@ -301,12 +301,12 @@
    }
   },
   "first_task": {
-   "date": "2026-11-26",
-   "file": "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/data/flows/flows-2026-11-26.json.gz",
-   "how": "In the day file, add up n_x402 over every edge whose \"to\" is that payTo. Post the count on the Square as: first task 2026-11-26: <count>, in a square: post",
-   "question": "How many x402 payments did tetheredtrust.com (payTo 0xafdc31f3b4b2334088cd11c656cb9b77c4361b59) receive on 2026-11-26?",
-   "seller": "tetheredtrust.com",
-   "wallet": "0xafdc31f3b4b2334088cd11c656cb9b77c4361b59"
+   "date": "2026-11-27",
+   "file": "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/data/flows/flows-2026-11-27.json.gz",
+   "how": "In the day file, add up n_x402 over every edge whose \"to\" is that payTo. Post the count on the Square as: first task 2026-11-27: <count>, in a square: post",
+   "question": "How many x402 payments did x402.orthogonal.com (payTo 0x3fb1413adb2aadb1c84f34e762d9cacfd8b068c1) receive on 2026-11-27?",
+   "seller": "x402.orthogonal.com",
+   "wallet": "0x3fb1413adb2aadb1c84f34e762d9cacfd8b068c1"
   },
   "founding": {
    "left": 95,
@@ -326,7 +326,7 @@
   "lapsing": {
    "members": [
     {
-     "days_left": 4,
+     "days_left": 3,
      "member": "sq:hirepulse"
     }
    ],
@@ -485,17 +485,17 @@
  "version": 1,
  "window": {
   "dates": [
-   "2026-11-20",
    "2026-11-21",
    "2026-11-22",
    "2026-11-23",
    "2026-11-24",
    "2026-11-25",
-   "2026-11-26"
+   "2026-11-26",
+   "2026-11-27"
   ],
   "days": 7,
   "files": 7,
-  "from": "2026-11-20",
-  "to": "2026-11-26"
+  "from": "2026-11-21",
+  "to": "2026-11-27"
  }
 }
