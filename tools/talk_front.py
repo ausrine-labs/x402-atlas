@@ -58,7 +58,7 @@ def markup_problem(html):
             for k, v in a.items():
                 if k.startswith("on"):
                     found.append("an %s handler on <%s>" % (k, tag))
-                if k in ("href", "src", "action") and v.replace(" ", "").lower().startswith("javascript:"):
+                if k in ("href", "src", "action") and re.sub(r"[\x00-\x20\x7f]", "", v).lower().startswith("javascript:"):
                     found.append("a javascript: link")
         handle_startendtag = handle_starttag
     P().feed(html)

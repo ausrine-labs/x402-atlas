@@ -45,7 +45,7 @@ class TalkFront(unittest.TestCase):
 
     def test_risky_markup_is_refused(self):
         for bad in ("<iframe src='https://x.example'></iframe>", '<meta http-equiv="Refresh" content="0;url=https://x">',
-                    '<img src=x ONERROR="alert(1)">', '<a href=" javascript:alert(1)">x</a>', "<base href='https://x/'>"):
+                    '<img src=x ONERROR="alert(1)">', '<a href=" javascript:alert(1)">x</a>', '<a href="java\tscript:alert(1)">x</a>', '<a href="java\nscript:x">x</a>', "<base href='https://x/'>"):
             front, _ = self.run_with(GOOD + bad)
             self.assertEqual(front, "<title>payments</title>", bad)
 
