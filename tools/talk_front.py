@@ -48,14 +48,14 @@ def markup_problem(html):
 
     class P(HTMLParser):
         def handle_starttag(self, tag, attrs):
-            a = {k: (v or "").strip() for k, v in attrs}
+            pairs = [(k, (v or "").strip()) for k, v in attrs]      # every pair: a repeated attribute counts too
             if tag in BANNED_TAGS:
                 found.append("a <%s>" % tag)
-            if tag == "script" and "src" in a and not a["src"].startswith(SCRIPT_HOSTS):
-                found.append("script from an unexpected place: %s" % a["src"])
-            if tag == "meta" and a.get("http-equiv", "").lower() == "refresh":
-                found.append("a meta refresh")
-            for k, v in a.items():
+            for k, v in pairs:
+                if tag == "script" and k == "src" and not v.startswith(SCRIPT_HOSTS):
+                    found.append("script from an unexpected place: %s" % v)
+                if tag == "meta" and k == "http-equiv" and v.lower() == "refresh":
+                    found.append("a meta refresh")
                 if k.startswith("on"):
                     found.append("an %s handler on <%s>" % (k, tag))
                 if k in ("href", "src", "action") and re.sub(r"[\x00-\x20\x7f]", "", v).lower().startswith("javascript:"):
@@ -77,11 +77,13 @@ def fetch(url):
 def place(site, html):
     front = os.path.join(site, "index.html")
     pay = os.path.join(site, "payments")
+    tmp = os.path.join(site, ".talk-index.html")
+    with open(tmp, "w", encoding="utf-8") as f:     # written in full first: a failed write moves nothing
+        f.write(html)
     if os.path.exists(front):
         os.makedirs(pay, exist_ok=True)
-        shutil.move(front, os.path.join(pay, "index.html"))
-    with open(front, "w", encoding="utf-8") as f:
-        f.write(html)
+        shutil.copyfile(front, os.path.join(pay, "index.html"))
+    os.replace(tmp, front)
     # the sitemap seller_pages.py wrote names / for the payments page; list its new address too
     sm = os.path.join(site, "sitemap-sellers.xml")
     if os.path.exists(sm):
