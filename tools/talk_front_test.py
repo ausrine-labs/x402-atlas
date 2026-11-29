@@ -50,6 +50,17 @@ class TalkFront(unittest.TestCase):
             front, _ = self.run_with(GOOD + bad)
             self.assertEqual(front, "<title>payments</title>", bad)
 
+    def test_payments_page_names_its_new_address(self):
+        site = tempfile.mkdtemp()
+        open(os.path.join(site, "index.html"), "w").write(
+            '<title>payments</title><link rel="canonical" href="https://a.example/"><meta property="og:url" content="https://a.example/">')
+        src = os.path.join(tempfile.mkdtemp(), "t.html")
+        open(src, "w").write(GOOD)
+        T.main(["--site", site, "--file", src])
+        pay = open(os.path.join(site, "payments", "index.html")).read()
+        self.assertIn('href="https://a.example/payments/"', pay)
+        self.assertIn('content="https://a.example/payments/"', pay)
+
     def test_sitemap_lists_payments(self):
         site = tempfile.mkdtemp()
         open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")

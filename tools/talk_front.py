@@ -18,7 +18,6 @@ way); only when neither is good does the payments page stay at /. The build alwa
 import argparse
 import os
 import re
-import shutil
 import sys
 import urllib.request
 
@@ -83,7 +82,12 @@ def place(site, html):
         f.write(html)
     if os.path.exists(front):
         os.makedirs(pay, exist_ok=True)
-        shutil.copyfile(front, os.path.join(pay, "index.html"))
+        old = open(front, encoding="utf-8").read()
+        # its own address now: the canonical and preview tags named / for the payments page
+        old = re.sub(r'(<link rel="canonical" href="[^"]*?)/"', r'\1/payments/"', old, count=1)
+        old = re.sub(r'(<meta property="og:url" content="[^"]*?)/"', r'\1/payments/"', old, count=1)
+        with open(os.path.join(pay, "index.html"), "w", encoding="utf-8") as f:
+            f.write(old)
     os.replace(tmp, front)
     # the sitemap seller_pages.py wrote names / for the payments page; list its new address too
     sm = os.path.join(site, "sitemap-sellers.xml")
