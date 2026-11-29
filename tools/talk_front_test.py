@@ -43,6 +43,24 @@ class TalkFront(unittest.TestCase):
             front, _ = self.run_with(GOOD + bad)
             self.assertEqual(front, "<title>payments</title>", bad)
 
+    def test_risky_markup_is_refused(self):
+        for bad in ("<iframe src='https://x.example'></iframe>", '<meta http-equiv="Refresh" content="0;url=https://x">',
+                    '<img src=x ONERROR="alert(1)">', '<a href=" javascript:alert(1)">x</a>', "<base href='https://x/'>"):
+            front, _ = self.run_with(GOOD + bad)
+            self.assertEqual(front, "<title>payments</title>", bad)
+
+    def test_sitemap_lists_payments(self):
+        site = tempfile.mkdtemp()
+        open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")
+        open(os.path.join(site, "sitemap-sellers.xml"), "w").write(
+            '<urlset>\n<url><loc>https://a.example/</loc><lastmod>2026-11-29</lastmod></url>\n<url><loc>https://a.example/s/</loc></url>\n</urlset>')
+        src = os.path.join(tempfile.mkdtemp(), "t.html")
+        open(src, "w").write(GOOD)
+        T.main(["--site", site, "--file", src])
+        xml = open(os.path.join(site, "sitemap-sellers.xml")).read()
+        self.assertIn("<url><loc>https://a.example/payments/</loc><lastmod>2026-11-29</lastmod></url>", xml)
+        self.assertEqual(xml.count("/payments/"), 1)
+
     def test_unreadable_url_changes_nothing(self):
         site = tempfile.mkdtemp()
         open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")

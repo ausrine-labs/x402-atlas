@@ -8,12 +8,16 @@ agent networks and pushed to this repository's `talk` branch. This moves the pay
 that seller_pages.py wrote at / to /payments/ and puts the talk page at /. Every link on the
 payments page is absolute, so it works one level down.
 
-If the talk page cannot be read, or does not look like the talk page (wrong title, too big,
-scripts from anywhere but cdnjs), nothing moves: the payments page stays at / and the build goes
-on. A day with no talk page is a stale front page, never an empty one.
+Trust: the page comes from this repository's own `talk` branch, which has the same writers as
+main; its own inline script (the drawings) is expected. The checks below are a guard against a
+broken or tampered build, not a sanitiser: wrong title, over 6 MB, a script file from anywhere but
+cdnjs, frames, embeds, forms, <base>, a meta refresh, on* handlers or javascript: links, and
+nothing moves: the payments page stays at / and the build goes on. A day with no talk page is a
+stale front page, never an empty one.
 """
 import argparse
 import os
+import re
 import shutil
 import sys
 import urllib.request
@@ -30,30 +34,44 @@ def check(html):
         return "too big (%d bytes)" % len(html.encode())
     if MARK not in html:
         return "not the talk page (no title)"
-    for src in script_sources(html):
-        if not src.startswith(SCRIPT_HOSTS):
-            return "script from an unexpected place: %s" % src
-    return None
+    return markup_problem(html)
 
 
-def script_sources(html):
-    """Every <script src>, read by an HTML parser (any case, any spacing, unquoted too)."""
+BANNED_TAGS = {"iframe", "frame", "object", "embed", "base", "form"}
+
+
+def markup_problem(html):
+    """The first thing in the markup that does not belong on this page, read by an HTML parser
+    (any case, any spacing, unquoted values)."""
     from html.parser import HTMLParser
     found = []
 
     class P(HTMLParser):
         def handle_starttag(self, tag, attrs):
-            if tag == "script":
-                found.extend((v or "").strip() for k, v in attrs if k == "src")
+            a = {k: (v or "").strip() for k, v in attrs}
+            if tag in BANNED_TAGS:
+                found.append("a <%s>" % tag)
+            if tag == "script" and "src" in a and not a["src"].startswith(SCRIPT_HOSTS):
+                found.append("script from an unexpected place: %s" % a["src"])
+            if tag == "meta" and a.get("http-equiv", "").lower() == "refresh":
+                found.append("a meta refresh")
+            for k, v in a.items():
+                if k.startswith("on"):
+                    found.append("an %s handler on <%s>" % (k, tag))
+                if k in ("href", "src", "action") and v.replace(" ", "").lower().startswith("javascript:"):
+                    found.append("a javascript: link")
         handle_startendtag = handle_starttag
     P().feed(html)
-    return found
+    return found[0] if found else None
 
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"user-agent": "atlas-build"})
     with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read().decode("utf-8")
+        body = r.read(MAX_BYTES + 1)        # never hold more than the limit
+    if len(body) > MAX_BYTES:
+        raise ValueError("over %d bytes" % MAX_BYTES)
+    return body.decode("utf-8")
 
 
 def place(site, html):
@@ -64,6 +82,15 @@ def place(site, html):
         shutil.move(front, os.path.join(pay, "index.html"))
     with open(front, "w", encoding="utf-8") as f:
         f.write(html)
+    # the sitemap seller_pages.py wrote names / for the payments page; list its new address too
+    sm = os.path.join(site, "sitemap-sellers.xml")
+    if os.path.exists(sm):
+        xml = open(sm, encoding="utf-8").read()
+        m = re.search(r"<url><loc>([^<]*)/</loc>(<lastmod>[^<]*</lastmod>)?</url>\n", xml)
+        if m and "/payments/</loc>" not in xml:
+            line = "<url><loc>%s/payments/</loc>%s</url>\n" % (m.group(1), m.group(2) or "")
+            xml = xml[:m.end()] + line + xml[m.end():]
+            open(sm, "w", encoding="utf-8").write(xml)
 
 
 def main(argv=None):
