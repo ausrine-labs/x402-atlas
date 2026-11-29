@@ -65,7 +65,7 @@ class TalkFront(unittest.TestCase):
     def test_unreadable_url_changes_nothing(self):
         site = tempfile.mkdtemp()
         open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")
-        self.assertEqual(T.main(["--site", site, "--url", "http://127.0.0.1:9/none"]), 0)
+        self.assertEqual(T.main(["--site", site, "--url", "http://127.0.0.1:9/none", "--fallback", "http://127.0.0.1:9/old"]), 0)
         self.assertEqual(open(os.path.join(site, "index.html")).read(), "<title>payments</title>")
 
 

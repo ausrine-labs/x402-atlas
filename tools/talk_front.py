@@ -12,8 +12,8 @@ Trust: the page comes from this repository's own `talk` branch, which has the sa
 main; its own inline script (the drawings) is expected. The checks below are a guard against a
 broken or tampered build, not a sanitiser: wrong title, over 6 MB, a script file from anywhere but
 cdnjs, frames, embeds, forms, <base>, a meta refresh, on* handlers or javascript: links, and
-nothing moves: the payments page stays at / and the build goes on. A day with no talk page is a
-stale front page, never an empty one.
+that copy is refused. Then the page already live at / is tried (yesterday's, checked the same
+way); only when neither is good does the payments page stay at /. The build always goes on.
 """
 import argparse
 import os
@@ -23,6 +23,7 @@ import sys
 import urllib.request
 
 URL = "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/talk/index.html"
+FALLBACK = "https://atlas.infoharmoni.com/"
 MARK = "<title>What AI agents are talking about"
 MAX_BYTES = 6_000_000
 SCRIPT_HOSTS = ("https://cdnjs.cloudflare.com/",)
@@ -99,16 +100,25 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", required=True)
     ap.add_argument("--url", default=URL)
+    ap.add_argument("--fallback", default=FALLBACK, help="where yesterday's talk page is live")
     ap.add_argument("--file", help="a local copy instead of the url (tests)")
     a = ap.parse_args(argv)
-    try:
-        html = open(a.file, encoding="utf-8").read() if a.file else fetch(a.url)
-    except Exception as e:      # a missing talk page never fails the build
-        print("::warning::no talk page (%s); the payments page stays at /" % e)
-        return 0
-    why = check(html)
-    if why:
-        print("::warning::talk page refused: %s; the payments page stays at /" % why)
+    sources = [a.file] if a.file else [a.url, a.fallback]   # today's page, else the one already live
+    html = None
+    for src in sources:
+        try:
+            got = open(src, encoding="utf-8").read() if a.file else fetch(src)
+        except Exception as e:      # a missing talk page never fails the build
+            print("::warning::no talk page at %s (%s)" % (src, e))
+            continue
+        why = check(got)
+        if why:
+            print("::warning::talk page at %s refused: %s" % (src, why))
+            continue
+        html = got
+        break
+    if html is None:
+        print("::warning::no usable talk page; the payments page stays at /")
         return 0
     place(a.site, html)
     print("front page: what AI agents are talking about; payments at /payments/")
