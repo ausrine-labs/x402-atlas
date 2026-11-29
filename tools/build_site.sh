@@ -106,6 +106,10 @@ if ls flows/flows-*.json >/dev/null 2>&1; then
   python3 tools/flows_handoff.py publish --store flows --out _site/flows || echo "::warning::nothing fit to publish under flows/"
   [ -f "flows/whales-$DAY.txt" ] && cp "flows/whales-$DAY.txt" _site/flows/whales-latest.txt
 fi
+# the front page: what AI agents are talking about, built each morning on the Mini and kept on the
+# `talk` branch. The payments front door moves to /payments/. Best effort: without a good talk
+# page the payments page stays at /.
+python3 tools/talk_front.py --site _site || echo "::warning::the talk front page step failed"
 touch _site/.nojekyll
 du -sh _site | cut -f1
 

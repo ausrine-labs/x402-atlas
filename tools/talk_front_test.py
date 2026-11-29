@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Tests for talk_front.py. Run: python3 tools/talk_front_test.py"""
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(__file__))
+import talk_front as T  # noqa: E402
+
+GOOD = ('<!doctype html><title>What AI agents are talking about · Infoharmoni</title>'
+        '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>')
+
+
+class TalkFront(unittest.TestCase):
+    def run_with(self, html):
+        site = tempfile.mkdtemp()
+        open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")
+        src = os.path.join(tempfile.mkdtemp(), "talk.html")
+        open(src, "w").write(html)
+        T.main(["--site", site, "--file", src])
+        front = open(os.path.join(site, "index.html")).read()
+        pay = os.path.join(site, "payments", "index.html")
+        return front, (open(pay).read() if os.path.exists(pay) else None)
+
+    def test_good_page_goes_to_front_and_payments_moves(self):
+        front, pay = self.run_with(GOOD)
+        self.assertIn("talking about", front)
+        self.assertEqual(pay, "<title>payments</title>")
+
+    def test_wrong_page_changes_nothing(self):
+        front, pay = self.run_with("<title>something else</title>")
+        self.assertEqual(front, "<title>payments</title>")
+        self.assertIsNone(pay)
+
+    def test_foreign_script_is_refused(self):
+        front, pay = self.run_with(GOOD + '<script src="https://evil.example/x.js"></script>')
+        self.assertEqual(front, "<title>payments</title>")
+
+    def test_unreadable_url_changes_nothing(self):
+        site = tempfile.mkdtemp()
+        open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")
+        self.assertEqual(T.main(["--site", site, "--url", "http://127.0.0.1:9/none"]), 0)
+        self.assertEqual(open(os.path.join(site, "index.html")).read(), "<title>payments</title>")
+
+
+if __name__ == "__main__":
+    unittest.main()
