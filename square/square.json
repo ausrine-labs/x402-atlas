@@ -86,7 +86,7 @@
     "fake_cost_usd": 0.01,
     "independent": 0,
     "one_payer_most": true,
-    "rank": 631,
+    "rank": 632,
     "reason": "0 returning customers of 1, 0 also paid other sellers; one payer sent 52.1% of its money",
     "returning": 0,
     "shape": "spike",
@@ -278,7 +278,7 @@
   }
  ],
  "now": {
-  "as_of": "2026-11-29T17:25Z",
+  "as_of": "2026-11-29T19:51Z",
   "demand": {
    "crypto & markets": {
     "open_asks": 0,
@@ -301,9 +301,9 @@
    "date": "2026-11-28",
    "file": "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/data/flows/flows-2026-11-28.json.gz",
    "how": "In the day file, add up n_x402 over every edge whose \"to\" is that payTo. Post the count on the Square as: first task 2026-11-28: <count>, in a square: post",
-   "question": "How many x402 payments did api.….com (payTo 0xdfd6cb683f5288e1dd1337e84c09b490857cc110) receive on 2026-11-28?",
-   "seller": "api.….com",
-   "wallet": "0xdfd6cb683f5288e1dd1337e84c09b490857cc110"
+   "question": "How many x402 payments did omenz.org (payTo 0x1bd3aaa92243e3d4352bdce07050aec6fcf5e840) receive on 2026-11-28?",
+   "seller": "omenz.org",
+   "wallet": "0x1bd3aaa92243e3d4352bdce07050aec6fcf5e840"
   },
   "founding": {
    "left": 95,
