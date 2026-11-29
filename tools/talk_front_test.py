@@ -37,6 +37,12 @@ class TalkFront(unittest.TestCase):
         front, pay = self.run_with(GOOD + '<script src="https://evil.example/x.js"></script>')
         self.assertEqual(front, "<title>payments</title>")
 
+    def test_script_spelling_variants_are_refused(self):
+        for bad in ('<SCRIPT SRC="https://evil.example/x.js"></SCRIPT>', "<script src = 'https://evil.example/x.js'></script>",
+                    "<script src=https://evil.example/x.js></script>"):
+            front, _ = self.run_with(GOOD + bad)
+            self.assertEqual(front, "<title>payments</title>", bad)
+
     def test_unreadable_url_changes_nothing(self):
         site = tempfile.mkdtemp()
         open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")

@@ -14,7 +14,6 @@ on. A day with no talk page is a stale front page, never an empty one.
 """
 import argparse
 import os
-import re
 import shutil
 import sys
 import urllib.request
@@ -31,10 +30,24 @@ def check(html):
         return "too big (%d bytes)" % len(html.encode())
     if MARK not in html:
         return "not the talk page (no title)"
-    for src in re.findall(r"<script[^>]+src=[\"']([^\"']+)", html):
+    for src in script_sources(html):
         if not src.startswith(SCRIPT_HOSTS):
             return "script from an unexpected place: %s" % src
     return None
+
+
+def script_sources(html):
+    """Every <script src>, read by an HTML parser (any case, any spacing, unquoted too)."""
+    from html.parser import HTMLParser
+    found = []
+
+    class P(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag == "script":
+                found.extend((v or "").strip() for k, v in attrs if k == "src")
+        handle_startendtag = handle_starttag
+    P().feed(html)
+    return found
 
 
 def fetch(url):
