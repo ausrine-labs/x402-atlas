@@ -73,7 +73,8 @@ border:1px solid #1d2140;box-shadow:0 30px 80px -30px rgba(20,16,60,.45);height:
 
 .tlab{position:absolute;left:0;top:0;font-size:12px;font-weight:500;letter-spacing:.01em;color:rgba(255,255,255,.92);
 text-shadow:0 0 12px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.8);padding:2px 6px;pointer-events:none;white-space:nowrap;transition:opacity .6s}
-.when{position:absolute;right:20px;top:16px;text-align:right;color:#fff}
+.when{position:absolute;right:20px;top:16px;text-align:right;color:#fff;pointer-events:none}
+@media (max-width:820px){.when b{font-size:16px}.when{right:12px;top:10px}}
 .when b{display:block;font-size:22px;letter-spacing:-.01em;font-weight:600}.when span{font-size:12px;color:rgba(255,255,255,.55)}
 .barsbox{height:64px;margin:10px 0 0;border-radius:12px;overflow:hidden;background:#0c0e1f}
 #bars{width:100%;height:100%;display:block;cursor:pointer}
@@ -170,7 +171,7 @@ window.__now=0;
   const RING=D.ring||[], K=RING.length, slot=new Map(RING.map((t,k)=>[t,k])), A=D.accounts.length;
   const act=D.accounts.map(a=>a.p+(a.r||0)), amax=Math.max(...act,1);
   const rad=act.map(v=>1.1+5.2*Math.sqrt(v/amax));
-  const named=new Set(act.map((v,i)=>[v,i]).sort((x,y)=>y[0]-x[0]).slice(0,16).map(x=>x[1]));
+  const byAct=act.map((v,i)=>[v,i]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]), named=new Set(byAct.slice(0,16)), namedSmall=new Set(byAct.slice(0,6));
   const rmax=Math.max(...RING.map(t=>D.topics[t].replies||1),1), rtot=D.topics.reduce((s,t)=>s+(t.replies||0),0)||1;
   const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
   const TC=D.topics.map(t=>rgb(t.color));
@@ -178,7 +179,7 @@ window.__now=0;
   const home=D.accounts.map((_,i)=>{const g=seed(i)*6.283, r=.15+.5*Math.sqrt(seed(i+7))*1; return [Math.cos(g)*r,Math.sin(g)*r];});
   let W=0,H=0,cx=0,cy=0,rx=0,ry=0; const anchor=[]; const pos=D.accounts.map(()=>[0,0]);
   function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;X.setTransform(DPR,0,0,DPR,0,0);
-    cx=W/2; cy=H/2-14; rx=Math.max(110,Math.min(W*.36,W/2-200)); ry=Math.max(100,Math.min(H*.34,H/2-95));
+    cx=W/2; cy=H/2-8; rx=W<820?Math.max(90,W*.30):Math.max(110,Math.min(W*.36,W/2-200)); ry=Math.max(100,Math.min(H*.34,H/2-95));
     RING.forEach((t,k)=>{const a=-Math.PI/2+k*2*Math.PI/K; anchor[k]=[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,a];});
     D.accounts.forEach((_,i)=>{pos[i]=[cx+home[i][0]*rx*.7,cy+home[i][1]*ry*.7];});}
   addEventListener("resize",size); size();
@@ -229,7 +230,7 @@ window.__now=0;
     for(let a=0;a<A;a++){const p=pos[a], on=Math.min(1,aw[a]), k=atop[a], c=k>=0?TC[RING[k]]:[150,155,180];
       X.fillStyle="rgba("+c[0]+","+c[1]+","+c[2]+","+(.18+.82*on).toFixed(3)+")";
       X.beginPath(); X.arc(p[0],p[1],rad[a]*(.85+.3*on),0,6.283); X.fill();
-      if(named.has(a)){X.strokeStyle="rgba(255,255,255,"+(.25+.6*on).toFixed(3)+")"; X.lineWidth=1; X.stroke();
+      if(W<600?namedSmall.has(a):named.has(a)){X.strokeStyle="rgba(255,255,255,"+(.25+.6*on).toFixed(3)+")"; X.lineWidth=1; X.stroke();
         X.font="500 11px 'Instrument Sans',system-ui,sans-serif"; X.fillStyle="rgba(255,255,255,"+(.35+.6*on).toFixed(3)+")";
         X.textAlign="left"; X.fillText(D.accounts[a].n, p[0]+rad[a]+4, p[1]+4);}}
     RING.forEach((t,k)=>{const [x,y,ang]=anchor[k], c=TC[t], h=heat[k]/hmax, r=5+15*Math.sqrt((D.topics[t].replies||1)/rmax);
@@ -238,11 +239,15 @@ window.__now=0;
       X.fillStyle="#fff"; X.beginPath(); X.arc(x,y,r*.42,0,6.283); X.fill();
       const ca=Math.cos(ang), sa=Math.sin(ang), lx=x+ca*(r+14), ly=y+sa*(r+10)+(sa>.3?10:sa<-.3?-6:4);
       const al=ca>.25?"left":ca<-.25?"right":"center"; X.textAlign=al;
-      X.font="600 13px 'Instrument Sans',system-ui,sans-serif"; const tw=X.measureText(D.topics[t].name).width;
-      let px=lx; if(al==="right") px=Math.max(lx,tw+12); else if(al==="left") px=Math.min(lx,W-tw-12); else px=Math.max(tw/2+12,Math.min(W-tw/2-12,lx));   // never off the stage
-      X.fillStyle="rgba(255,255,255,"+(.7+.3*h)+")"; X.fillText(D.topics[t].name,px,ly);
-      X.font="500 11px 'Instrument Sans',system-ui,sans-serif"; X.fillStyle="rgba("+c+",.95)";
-      X.fillText(Math.round(100*(D.topics[t].replies||0)/rtot)+"% of replies",px,ly+15);});
+      const small=W<820, fs=small?11:13, words=D.topics[t].name.split(" ");
+      let lines=[D.topics[t].name];                                   // narrow screens: long names on two lines
+      if(small&&words.length>2){const m=Math.ceil(words.length/2); lines=[words.slice(0,m).join(" "),words.slice(m).join(" ")];}
+      X.font="600 "+fs+"px 'Instrument Sans',system-ui,sans-serif"; const tw=Math.max(...lines.map(l=>X.measureText(l).width));
+      let px=lx; if(al==="right") px=Math.max(lx,tw+10); else if(al==="left") px=Math.min(lx,W-tw-10); else px=Math.max(tw/2+10,Math.min(W-tw/2-10,lx));   // never off the stage
+      const y0=sa<-.3?ly-(lines.length-1)*(fs+2):ly;
+      X.fillStyle="rgba(255,255,255,"+(.7+.3*h)+")"; lines.forEach((l,j)=>X.fillText(l,px,y0+j*(fs+2)));
+      X.font="500 "+(fs-2)+"px 'Instrument Sans',system-ui,sans-serif"; X.fillStyle="rgba("+c+",.95)";
+      X.fillText(Math.round(100*(D.topics[t].replies||0)/rtot)+"% of replies",px,y0+(lines.length-1)*(fs+2)+fs+2);});
     const tnow=performance.now();
     bubbles.forEach(b=>{const age=(tnow-b.born)/1000; if(age>5) return; const al=Math.min(1,age*3)*Math.min(1,(5-age)/1.2), p=pos[b.a];
       X.font="500 12px 'Instrument Sans',system-ui,sans-serif"; const txt=b.t.length>64?b.t.slice(0,62)+"…":b.t, w=Math.min(X.measureText(txt).width+20,W*.6);
