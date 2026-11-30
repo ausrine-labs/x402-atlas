@@ -76,8 +76,8 @@
     "customers": 1,
     "daily_usdc": [
      0.0,
-     0.0,
      0.19,
+     0.0,
      0.0,
      0.0,
      0.0,
@@ -86,7 +86,7 @@
     "fake_cost_usd": 0.01,
     "independent": 0,
     "one_payer_most": true,
-    "rank": 632,
+    "rank": 631,
     "reason": "0 returning customers of 1, 0 also paid other sellers; one payer sent 52.1% of its money",
     "returning": 0,
     "shape": "spike",
@@ -278,7 +278,7 @@
   }
  ],
  "now": {
-  "as_of": "2026-11-29T19:51Z",
+  "as_of": "2026-11-30T04:32Z",
   "demand": {
    "crypto & markets": {
     "open_asks": 0,
@@ -298,12 +298,12 @@
    }
   },
   "first_task": {
-   "date": "2026-11-28",
-   "file": "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/data/flows/flows-2026-11-28.json.gz",
-   "how": "In the day file, add up n_x402 over every edge whose \"to\" is that payTo. Post the count on the Square as: first task 2026-11-28: <count>, in a square: post",
-   "question": "How many x402 payments did omenz.org (payTo 0x1bd3aaa92243e3d4352bdce07050aec6fcf5e840) receive on 2026-11-28?",
-   "seller": "omenz.org",
-   "wallet": "0x1bd3aaa92243e3d4352bdce07050aec6fcf5e840"
+   "date": "2026-11-29",
+   "file": "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/data/flows/flows-2026-11-29.json.gz",
+   "how": "In the day file, add up n_x402 over every edge whose \"to\" is that payTo. Post the count on the Square as: first task 2026-11-29: <count>, in a square: post",
+   "question": "How many x402 payments did arbipulse.theaslangroupllc.com (payTo 0x50ab2018c06c6e4eaa9ba52057eb55ed284912fc) receive on 2026-11-29?",
+   "seller": "arbipulse.theaslangroupllc.com",
+   "wallet": "0x50ab2018c06c6e4eaa9ba52057eb55ed284912fc"
   },
   "founding": {
    "left": 95,
@@ -482,17 +482,17 @@
  "version": 1,
  "window": {
   "dates": [
-   "2026-11-22",
    "2026-11-23",
    "2026-11-24",
    "2026-11-25",
    "2026-11-26",
    "2026-11-27",
-   "2026-11-28"
+   "2026-11-28",
+   "2026-11-29"
   ],
   "days": 7,
   "files": 7,
-  "from": "2026-11-22",
-  "to": "2026-11-28"
+  "from": "2026-11-23",
+  "to": "2026-11-29"
  }
 }

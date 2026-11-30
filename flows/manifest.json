@@ -1,13 +1,6 @@
 {
  "files": [
   {
-   "bytes": 277940,
-   "date": "2026-11-21",
-   "kind": "flows",
-   "name": "flows-2026-11-21.json.gz",
-   "sha256": "c915731780279815d77e6e946596b12bc3200824c79a45cc4df8451e8dfb3dd1"
-  },
-  {
    "bytes": 206902,
    "date": "2026-11-22",
    "kind": "flows",
@@ -57,11 +50,11 @@
    "sha256": "7d791618abaa0f74f931e657022496d6fd7f95fd83931c963427adad13ba5394"
   },
   {
-   "bytes": 428562,
-   "date": "2026-11-22",
-   "kind": "whales",
-   "name": "whales-2026-11-22.json.gz",
-   "sha256": "f74e11a5ef97636e5689b57a07e4a8a3c2efb465c3a96852849314d14bc21eb7"
+   "bytes": 179570,
+   "date": "2026-11-29",
+   "kind": "flows",
+   "name": "flows-2026-11-29.json.gz",
+   "sha256": "895f6102ae305b06e96b4775e42e2a49b5fd9ec212b38729ffdafaba601f2d4c"
   },
   {
    "bytes": 309036,
@@ -111,9 +104,16 @@
    "kind": "whales",
    "name": "whales-2026-11-29.json.gz",
    "sha256": "17aa4ec8119b310df7f409079a6a4f9accdec93b7d0f3603306273ed8c4be283"
+  },
+  {
+   "bytes": 273847,
+   "date": "2026-11-30",
+   "kind": "whales",
+   "name": "whales-2026-11-30.json.gz",
+   "sha256": "32211d589fda07cb486c956a1a46d7c9d6e9874cd7939a53d3a28482dd4af976"
   }
  ],
  "keep": 8,
- "published_at": "2026-11-29T19:52:43+00:00",
+ "published_at": "2026-11-30T04:48:20+00:00",
  "skipped": []
 }
