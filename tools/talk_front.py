@@ -114,6 +114,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
     sources = [a.file] if a.file else [a.url, a.fallback]   # today's page, else the one already live
     html = None
+    front = os.path.join(a.site, "index.html")
+    here = open(front, encoding="utf-8").read() if os.path.exists(front) else ""
+    if not a.file and MARK in here and not check(here):
+        sources = [a.url]                 # the build already holds a good talk page: never swap it for an older live copy
     for src in sources:
         try:
             got = open(src, encoding="utf-8").read() if a.file else fetch(src)
@@ -127,13 +131,12 @@ def main(argv=None):
         html = got
         break
     if html is None:
-        print("::warning::no usable talk page; the payments page stays at /")
+        print("::warning::no usable talk page; the front page stays as it was")
         if a.changed_file:
             with open(a.changed_file, "a") as f:
                 f.write("changed=0\n")
         return 0
-    front = os.path.join(a.site, "index.html")
-    before = open(front, encoding="utf-8").read() if os.path.exists(front) else None
+    before = here or None
     place(a.site, html)
     if a.changed_file:
         live = None

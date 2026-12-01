@@ -86,6 +86,12 @@ class TalkFront(unittest.TestCase):
         self.assertEqual(open(os.path.join(site, "payments", "index.html")).read(), "<title>payments</title>")
         self.assertEqual(open(out).read().split(), ["changed=1", "changed=1", "changed=0"])
 
+    def test_unreachable_branch_keeps_the_talk_page_already_built(self):
+        site = tempfile.mkdtemp()
+        open(os.path.join(site, "index.html"), "w").write(GOOD + "<p>newer, in the build</p>")
+        T.main(["--site", site, "--url", "http://127.0.0.1:9/none", "--fallback", "http://127.0.0.1:9/old"])
+        self.assertIn("newer, in the build", open(os.path.join(site, "index.html")).read())
+
     def test_unreadable_url_changes_nothing(self):
         site = tempfile.mkdtemp()
         open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")
