@@ -73,6 +73,19 @@ class TalkFront(unittest.TestCase):
         self.assertIn("<url><loc>https://a.example/payments/</loc><lastmod>2026-11-29</lastmod></url>", xml)
         self.assertEqual(xml.count("/payments/"), 1)
 
+    def test_a_second_run_replaces_the_talk_page_in_place(self):
+        site = tempfile.mkdtemp()
+        open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")
+        a, b = os.path.join(tempfile.mkdtemp(), "a.html"), os.path.join(tempfile.mkdtemp(), "b.html")
+        open(a, "w").write(GOOD + "<p>day one</p>"); open(b, "w").write(GOOD + "<p>day two</p>")
+        out = os.path.join(tempfile.mkdtemp(), "out")
+        T.main(["--site", site, "--file", a, "--changed-file", out])
+        T.main(["--site", site, "--file", b, "--changed-file", out])
+        T.main(["--site", site, "--file", b, "--changed-file", out])
+        self.assertIn("day two", open(os.path.join(site, "index.html")).read())
+        self.assertEqual(open(os.path.join(site, "payments", "index.html")).read(), "<title>payments</title>")
+        self.assertEqual(open(out).read().split(), ["changed=1", "changed=1", "changed=0"])
+
     def test_unreadable_url_changes_nothing(self):
         site = tempfile.mkdtemp()
         open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")
