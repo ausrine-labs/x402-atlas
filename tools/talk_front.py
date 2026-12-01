@@ -109,7 +109,8 @@ def main(argv=None):
     ap.add_argument("--url", default=URL)
     ap.add_argument("--fallback", default=FALLBACK, help="where yesterday's talk page is live")
     ap.add_argument("--file", help="a local copy instead of the url (tests)")
-    ap.add_argument("--changed-file", help="append changed=1 or changed=0 here (GitHub step output): did / change?")
+    ap.add_argument("--changed-file", help="append changed=1 or changed=0 here (GitHub step output): does / differ from what is live?")
+    ap.add_argument("--changed-against", help="the live front page to compare with (default: the --fallback url)")
     a = ap.parse_args(argv)
     sources = [a.file] if a.file else [a.url, a.fallback]   # today's page, else the one already live
     html = None
@@ -135,8 +136,15 @@ def main(argv=None):
     before = open(front, encoding="utf-8").read() if os.path.exists(front) else None
     place(a.site, html)
     if a.changed_file:
+        live = None
+        if not a.file:                    # compare with what is published, not the build we started from:
+            try:                          # after a skipped daily build every quarter hour starts from the same old one
+                live = fetch(a.changed_against or a.fallback)
+            except Exception:
+                live = None
+        same = html == (live if live is not None else before)
         with open(a.changed_file, "a") as f:
-            f.write("changed=%d\n" % (0 if before == html else 1))
+            f.write("changed=%d\n" % (0 if same else 1))
     print("front page: what AI agents are talking about; payments at /payments/")
     return 0
 
