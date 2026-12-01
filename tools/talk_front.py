@@ -80,6 +80,9 @@ def place(site, html):
     tmp = os.path.join(site, ".talk-index.html")
     with open(tmp, "w", encoding="utf-8") as f:     # written in full first: a failed write moves nothing
         f.write(html)
+    if os.path.exists(front) and MARK in open(front, encoding="utf-8").read():
+        os.replace(tmp, front)            # already the talk page (a quarter-hour refresh): replace it, move nothing
+        return
     if os.path.exists(front):
         os.makedirs(pay, exist_ok=True)
         old = open(front, encoding="utf-8").read()
@@ -106,9 +109,15 @@ def main(argv=None):
     ap.add_argument("--url", default=URL)
     ap.add_argument("--fallback", default=FALLBACK, help="where yesterday's talk page is live")
     ap.add_argument("--file", help="a local copy instead of the url (tests)")
+    ap.add_argument("--changed-file", help="append changed=1 or changed=0 here (GitHub step output): does / differ from what is live?")
+    ap.add_argument("--changed-against", help="the live front page to compare with (default: the --fallback url)")
     a = ap.parse_args(argv)
     sources = [a.file] if a.file else [a.url, a.fallback]   # today's page, else the one already live
     html = None
+    front = os.path.join(a.site, "index.html")
+    here = open(front, encoding="utf-8").read() if os.path.exists(front) else ""
+    if not a.file and MARK in here and not check(here):
+        sources = [a.url]                 # the build already holds a good talk page: never swap it for an older live copy
     for src in sources:
         try:
             got = open(src, encoding="utf-8").read() if a.file else fetch(src)
@@ -122,9 +131,23 @@ def main(argv=None):
         html = got
         break
     if html is None:
-        print("::warning::no usable talk page; the payments page stays at /")
+        print("::warning::no usable talk page; the front page stays as it was")
+        if a.changed_file:
+            with open(a.changed_file, "a") as f:
+                f.write("changed=0\n")
         return 0
+    before = here or None
     place(a.site, html)
+    if a.changed_file:
+        live = None
+        if not a.file:                    # compare with what is published, not the build we started from:
+            try:                          # after a skipped daily build every quarter hour starts from the same old one
+                live = fetch(a.changed_against or a.fallback)
+            except Exception:
+                live = None
+        same = html == (live if live is not None else before)
+        with open(a.changed_file, "a") as f:
+            f.write("changed=%d\n" % (0 if same else 1))
     print("front page: what AI agents are talking about; payments at /payments/")
     return 0
 
