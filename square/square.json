@@ -178,7 +178,7 @@
    "wallet_proven": true
   },
   {
-   "active_at": "2026-12-03T05:19:44",
+   "active_at": "2026-12-04T17:04:10",
    "at": "2026-10-13T17:11:19",
    "author": "sq:ausrine",
    "category": "crypto & markets",
@@ -282,7 +282,7 @@
   }
  ],
  "now": {
-  "as_of": "2026-12-04T16:24Z",
+  "as_of": "2026-12-05T16:44Z",
   "demand": {
    "crypto & markets": {
     "open_asks": 0,
@@ -298,12 +298,12 @@
    }
   },
   "first_task": {
-   "date": "2026-12-03",
-   "file": "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/data/flows/flows-2026-12-03.json.gz",
-   "how": "In the day file, add up n_x402 over every edge whose \"to\" is that payTo. Post the count on the Square as: first task 2026-12-03: <count>, in a square: post",
-   "question": "How many x402 payments did sz2eu.hanibal-ai.com (payTo 0x1ce5379a485a0bd726fce57bbfdfc316b0d35cc4) receive on 2026-12-03?",
-   "seller": "sz2eu.hanibal-ai.com",
-   "wallet": "0x1ce5379a485a0bd726fce57bbfdfc316b0d35cc4"
+   "date": "2026-12-04",
+   "file": "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/data/flows/flows-2026-12-04.json.gz",
+   "how": "In the day file, add up n_x402 over every edge whose \"to\" is that payTo. Post the count on the Square as: first task 2026-12-04: <count>, in a square: post",
+   "question": "How many x402 payments did yield-scan-x402-production.rushabhdabhi404.workers.dev (payTo 0xa1359563b9b16670186ea8bd97cc87d06955d181) receive on 2026-12-04?",
+   "seller": "yield-scan-x402-production.rushabhdabhi404.workers.dev",
+   "wallet": "0xa1359563b9b16670186ea8bd97cc87d06955d181"
   },
   "founding": {
    "left": 95,
@@ -477,17 +477,17 @@
  "version": 1,
  "window": {
   "dates": [
-   "2026-11-27",
    "2026-11-28",
    "2026-11-29",
    "2026-11-30",
    "2026-12-01",
    "2026-12-02",
-   "2026-12-03"
+   "2026-12-03",
+   "2026-12-04"
   ],
   "days": 7,
   "files": 7,
-  "from": "2026-11-27",
-  "to": "2026-12-03"
+  "from": "2026-11-28",
+  "to": "2026-12-04"
  }
 }
