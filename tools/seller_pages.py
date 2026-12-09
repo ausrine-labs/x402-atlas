@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f3ea797). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
 """seller_pages.py — a public page for every seller in the agent economy.
 
 Roughly 2,000 teams sell to agents over x402. Each of them wants to know how
@@ -737,7 +737,7 @@ def build(out, store=None, site=None, claims=None, whales=None, operators=None, 
 
     index.sort(key=lambda r: -r[2])
     with open(os.path.join(sdir, "index.json"), "w") as f:
-        json.dump({"as_of": as_of, "sellers": index}, f, separators=(",", ":"))
+        json.dump({"as_of": as_of, "chain_day": atlas_style.chain_iso(chain), "sellers": index}, f, separators=(",", ":"))
     rows = "".join('<tr><td class="n">%d</td><td class="h"><a href="%s/s/%s/">%s</a></td><td class="n">%s</td>'
                    '<td class="n">%s</td><td class="n">%s</td><td>%s</td></tr>'
                    % (i + 1, SITE, esc(r[1]), esc(r[0]), "{:,}".format(r[2]), price(r[5]), money(r[4]), esc(atlas_style.unsay(r[6])))
