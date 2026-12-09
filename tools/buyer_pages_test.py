@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit abfcd4a). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
 """buyer_pages_test.py — a page for every buyer wallet, from a synthetic rollup. No network.
 
     python3 buyer_pages_test.py
@@ -159,6 +159,10 @@ class Pages(unittest.TestCase):
         self.assertLess(idx.index('/b/%s/"' % self.agent), idx.index('/b/%s/"' % PLAIN))
         self.assertLess(idx.index("Every other buyer"), idx.index('/b/%s/"' % PLAIN))
         self.assertNotIn(NOX402, idx)
+
+    def test_the_search_index_names_the_chain_day_next_to_as_of(self):
+        idx = json.loads(self.page("b", "index.json"))
+        self.assertEqual((idx["as_of"], idx["chain_day"]), ("2026-01-02", self.rollup["dates"][-1]))
 
     def test_the_search_index_has_one_row_per_wallet(self):
         rows = json.loads(self.page("b", "index.json"))["buyers"]
