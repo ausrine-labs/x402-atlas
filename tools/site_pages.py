@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit c8cab21). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
 """site_pages.py — the company pages of the Infoharmoni Atlas: pricing, docs, about, contact.
 
 seller_pages.py calls build() after the data pages are written. Four pages, each at its
@@ -266,6 +266,7 @@ each went, where new buyers came from, what is bought alongside, and its closest
 <tr><td class="h"><a href="%(site)s/o/index.json"><code>/o/index.json</code></a></td><td>%(o_json)s</td></tr>
 <tr><td class="h"><a href="%(site)s/b/index.json"><code>/b/index.json</code></a></td><td>%(b_json)s</td></tr>
 <tr><td class="h"><a href="%(site)s/map/graph.json"><code>/map/graph.json</code></a></td><td>The day’s network: every x402-settled line between a wallet and a seller.</td></tr></table></div>
+<p class="muted">In the seller, buyer and group lists, <code>as_of</code> is the day the registry listing was read and <code>chain_day</code> is the day the payment counts are for.</p>
 <p class="muted">A wallet is not a person, and nothing in any of these files says who holds one.</p></main>""" % {
         "who_price": esc(sw.PRICE), "read_price": esc(sw.page_reader.PRICE), "api": esc(api), "who_json": esc(who), "header": esc(pro.HEADER),
         "per_hour": pro.PER_HOUR, "x402_path": esc(pro.X402_PATH), "exports": exports, "sample": esc(sample),

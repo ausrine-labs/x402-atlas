@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 400e511). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
 """buyer_pages.py — a page for every buyer wallet: what one wallet paid for, and to whom.
 
 Sellers have pages, wallet groups have pages; the wallets that pay them did not.
@@ -238,7 +238,7 @@ def build(out, chain, A, ctx, as_of, n_sellers, site="", head="", foot="", issue
     with open(os.path.join(bdir, "index.html"), "w") as fh:
         fh.write("".join(page))
     with open(os.path.join(bdir, "index.json"), "w") as fh:        # the front door's search will read this
-        json.dump({"as_of": as_of, "buyers": [{"wallet": r["wallet"], "x402": r["x402"], "usdc_x402": r["usdc_x402"],
+        json.dump({"as_of": as_of, "chain_day": atlas_style.chain_iso(chain), "buyers": [{"wallet": r["wallet"], "x402": r["x402"], "usdc_x402": r["usdc_x402"],
                                                "sellers": r["sellers"], "agent": r["agent"]} for r in shown]},
                   fh, separators=(",", ":"))
     return pages, listing

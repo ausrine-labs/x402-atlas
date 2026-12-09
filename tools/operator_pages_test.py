@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 5da3472). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
 """operator_pages_test.py — a page for every wallet group, from a synthetic rollup. No network.
 
     python3 operator_pages_test.py
@@ -102,6 +102,10 @@ class Unclaimed(unittest.TestCase):
 
     def page(self, *parts):
         return open(os.path.join(self.out, *parts)).read()
+
+    def test_the_search_index_names_the_chain_day_next_to_as_of(self):
+        idx = json.loads(self.page("o", "index.json"))
+        self.assertEqual((idx["as_of"], idx["chain_day"]), ("2026-01-02", "2026-01-02"))     # the rollup's newest day
 
     def test_a_page_per_group_named_and_listed(self):
         self.assertEqual(self.r["groups"], 2)

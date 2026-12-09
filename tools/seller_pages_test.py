@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 61e2850). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
 """seller_pages_test.py — the public pages, from a synthetic store. No network.
 
     python3 seller_pages_test.py
@@ -83,6 +83,7 @@ class Pages(unittest.TestCase):
         idx = json.loads(self.page("s", "index.json"))
         self.assertEqual(idx["as_of"], "2026-01-02")
         self.assertIn("replace(/[&<>\"']/g", self.page("s", "index.html"))     # client-side escape exists
+        self.assertIsNone(idx["chain_day"])                                    # no chain pull: null, not a guess
 
     def test_numbers_and_replay(self):
         html = self.page("s", "evil.example", "index.html")
@@ -307,6 +308,10 @@ class WhoActuallyPaid(unittest.TestCase):
 
     def page(self, host):
         return open(os.path.join(self.out, "s", host, "index.html")).read()
+
+    def test_the_search_index_names_the_chain_day_next_to_as_of(self):
+        idx = json.load(open(os.path.join(self.out, "s", "index.json")))
+        self.assertEqual((idx["as_of"], idx["chain_day"]), ("2026-01-02", "2026-01-02"))   # the rollup's as_of: it has no dates list
 
     def test_one_payer_is_said_with_the_wallet_and_the_operator(self):
         html = self.page("anchor.example")
