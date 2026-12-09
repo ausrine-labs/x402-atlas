@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 61e2850). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
 """atlas_style.py — the one look of the Infoharmoni Atlas: stylesheet, header, footer.
 
 Every page the site build writes carries the same three things, written here once:
@@ -553,6 +553,13 @@ def chain_day(chain, as_of=""):
     if not dates:
         return long_date((chain or {}).get("as_of") or as_of)
     return long_date(dates[0]) if len(dates) == 1 else "%s – %s" % (long_date(dates[0]), long_date(dates[-1]))
+
+
+def chain_iso(chain):
+    """The newest day the on-chain window covers, as an ISO date string, or None when the chain
+    summary names no day. The files that carry as_of (the day the registry was read) also carry this."""
+    dates = [d for d in ((chain or {}).get("dates") or []) if d]
+    return dates[-1] if dates else ((chain or {}).get("as_of") or None)
 
 
 UNSAID = re.compile(r"\S*verified\S*", re.I)
