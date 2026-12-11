@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit abfcd4a). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """rails_page_test.py — /rails/: the rails file is checked, the page is built from it, and the Atlas's
 own numbers come from the flow files with the brief's rules. No network.
 
@@ -191,7 +191,7 @@ class Page(unittest.TestCase):
         self.assertIn("<h1>Where AI agents pay</h1>", page)
         self.assertIn('<link rel="stylesheet" href="%s/atlas.css">' % SITE, page)
         self.assertIn('<link rel="canonical" href="%s/rails/">' % SITE, page)
-        self.assertIn("The numbers are never for sale.", page)            # the full footer unless told it is the free tier
+        self.assertIn("No seller can pay to change its numbers or its place.", page)
         self.assertNotIn("<style>", page)                                  # its look is in the shared stylesheet
         self.assertIn(".rails .rtab{", atlas_style.CSS)
         groups = page.split('<table class="rtab">')[1].split("</table>")[0].split('<tr class="grp">')[1:]
@@ -293,7 +293,7 @@ class Page(unittest.TestCase):
 
 class Nav(unittest.TestCase):
     def test_rails_is_in_the_explore_menu(self):
-        panel = atlas_style.HEAD.split("<summary>Explore</summary>")[1].split("</details>")[0]
+        panel = atlas_style.HEAD.split("<summary>Pay</summary>")[1].split("</details>")[0]
         self.assertIn('<a href="%(root)s/where/">Where</a><a href="%(root)s/rails/">Rails</a>', panel)
 
 

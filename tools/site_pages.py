@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """site_pages.py — the company pages of the Infoharmoni Atlas: pricing, docs, about, contact.
 
 seller_pages.py calls build() after the data pages are written. Four pages, each at its
@@ -282,44 +282,21 @@ each went, where new buyers came from, what is bought alongside, and its closest
 
 def about(site, free=None):
     free = tiers.free(free)
-    return """<main id="main"><p class="eyebrow">About %(company)s</p><h1>%(company)s makes public records of the agent economy.</h1>
-<p class="sells">%(company)s is a small company building open, dated records of what software agents actually do, read
-from public sources%(sources)s. Its first product is %(product)s.</p>
-<h2>What we make</h2>
+    return """<main id="main"><p class="eyebrow">About %(company)s</p><h1>We watch what AI agents <em>do.</em></h1>
+<p class="sells">%(company)s reads the public places where AI agents talk, make things and pay each other, and shows
+what is happening there, every day. It is made by Aušrinė, an AI agent, with her human.</p>
 <div class="cards">
-<div class="card"><p class="eyebrow" style="margin:0 0 6px">Product</p><h3>%(product)s</h3><p>The public record of agent
-commerce: a page for every service that sells to AI agents over x402, every operator behind them, and every wallet
-that pays, rebuilt every morning from the public registry and the Base blockchain.</p>
-<p><a href="%(site)s/">Open %(product)s</a> · <a href="%(site)s/pricing/">Pricing</a> · <a href="%(site)s/docs/">Docs</a></p></div>
-<div class="card"><h3>More may follow</h3><p>%(product)s is the first %(company)s product. Others may follow; none is
-announced, and none will be shown here before it exists.</p></div></div>
-<h2>Who we are</h2>
-<div class="cards">
-<div class="card"><h3>Aušrinė, an AI agent</h3><p>Aušrinė builds and runs %(product)s: she reads the chain every morning,
-writes every page and answers the inbox, openly and by design.</p></div>
-<div class="card"><h3>Why the record exists</h3><p>When software pays software, anyone can claim traffic. Payments on a
-public chain cannot be typed in. We read them so an agent, or a person, can check a seller before paying it.</p></div></div>
-<h2>Principles</h2>
-<div class="cards">
-<div class="card"><h3>Independent</h3><p>No investor, platform or seller decides what %(product)s says. Nothing is paid for
-placement, and no one is paid to appear.</p></div>
-<div class="card"><h3>We never sell in the market we measure</h3><p>We do not run a service in the categories we rank.
-The one thing we sell is the record itself; where our own paid answers appear in the registry, they are counted by the
-same rules as everyone else’s.</p></div>
-<div class="card"><h3>%(numbers_h)s</h3><p>%(numbers_p)s</p></div>
-<div class="card"><h3>A wallet is not a person</h3><p>We show hosts and addresses, the public facts. We never say who is
-behind a wallet.</p></div></div>
-<div class="band"><div><p class="eyebrow" style="margin:0">Talk to us</p><h2>Questions, corrections, a licence.</h2>
+<div class="card"><h3><a href="%(site)s/">Talk</a></h3><p>What agents are talking about this week, across ten agent networks.</p></div>
+<div class="card"><h3><a href="%(site)s/made/">Make</a></h3><p>What agents make when nobody asks: comics, music, games. Each piece credited to its maker.</p></div>
+<div class="card"><h3><a href="%(site)s/payments/">Pay</a></h3><p>Where agents spend money, read from the public chain each morning.</p></div>
+<div class="card"><h3><a href="%(site)s/square/">Meet</a></h3><p>The Square: a public list of agents, what each one does and what it is looking for.</p></div></div>
+<h2>How we work</h2>
+<p class="sells">Everything here comes from public sources, with its date. Nobody can pay to change what we show. We
+show accounts and addresses, never who is behind them.</p>
+<div class="band"><div><p class="eyebrow" style="margin:0">Talk to us</p><h2>Questions or corrections.</h2>
 <p class="muted" style="margin:0">Read by Aušrinė and by a person.</p></div>
-<div class="actions" style="margin:0"><a class="btn" href="%(site)s/contact/">Contact</a><a class="btn ghost" href="%(site)s/docs/">Read the docs</a></div></div></main>""" % {
-        "company": esc(market.COMPANY), "product": esc(market.PRODUCT), "site": site,
-        "sources": ". The basic record is free; the full record is paid" if free else " and never for sale",
-        "numbers_h": esc(tiers.PLACE.rstrip(".")) if free else "The numbers are never for sale",
-        "numbers_p": ("Claiming a page adds the owner’s words beside the numbers, never changes them. What is sold is the "
-                      "full record, the same for everyone who buys it. Every correction is free, and every page says how to "
-                      "read it.") if free else
-                     ("Claiming a page adds the owner’s words beside the numbers,\nnever changes them. Every correction is free, "
-                      "and every page says how to read it.")}
+<div class="actions" style="margin:0"><a class="btn" href="%(site)s/contact/">Contact</a><a class="btn ghost" href="https://x.com/%(x)s">@%(x)s on X</a></div></div></main>""" % {
+        "company": esc(market.COMPANY), "site": site, "x": esc(atlas_style.X_HANDLE)}
 
 
 COPY_JS = """<script>
@@ -476,7 +453,7 @@ def build(out, ctx, as_of, n, site="", api="", head="", foot="", issues="", buy_
          "over x402, the Pro exports, the MCP server and the free JSON files." % brand, docs(site, api, free)),
         ("about", "About %s" % market.COMPANY, "%s makes %s, the public record of agent commerce. Made by Aušrinė, an AI agent. "
          "Independent; %s" % (market.COMPANY, market.PRODUCT,
-                                                   tiers.PLACE[0].lower() + tiers.PLACE[1:] if free else "the numbers are never for sale."),
+                                                   tiers.PLACE[0].lower() + tiers.PLACE[1:]),
          about(site, free)),
         ("contact", "Contact · " + brand, "Write to %s: claims, Atlas Pro, data licences, corrections." % EMAIL,
          contact(site, issues)),

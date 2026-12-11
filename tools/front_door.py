@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit a4be8e1). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """front_door.py — the Atlas's home page: the public record of agent commerce, read off the chain.
 
 Not a dashboard and not a table: one sentence about what this is, one search box that
@@ -28,9 +28,9 @@ ONE_LINE = (market.BRAND + " shows every service that sells to AI agents over x4
             "for builders choosing what their agents pay for, and for sellers watching their market.")
 LEDE = ("Every service that sells to software agents over x402 has a page here: what it sells, what it "
         "charges, who actually paid it, and which hosts are one operator — rebuilt every morning from the "
-        "public registry and the Base blockchain. The numbers are never for sale.")
+        "public registry and the Base blockchain. " + tiers.PLACE)
 # The free tier's lede (tiers.py): the full record is sold, so the last sentence says what it always meant.
-LEDE_FREE = LEDE.replace("The numbers are never for sale.", tiers.PLACE)
+LEDE_FREE = LEDE
 COSTS = ('Every page is free. <a href="%(site)s/pro.html">Atlas Pro</a> is the data as files. '
          'Operators can <a href="%(site)s/claim.html">claim their page</a>. Agents pay a tenth of a cent per <a href="%(site)s/docs/#who">answer</a>. '
          'Institutions: <a href="%(site)s/contact/">write to us</a>.')
@@ -134,14 +134,14 @@ function frame(ts){if(it<STEPS)settle(CHUNK);
 if(still&&it<STEPS){requestAnimationFrame(frame);return;}          // reduced motion: worked out out of sight, shown once, finished
 if(still)N.forEach(n=>{if(n.el)n.el.style.visibility='';});ctx.clearRect(0,0,W,H);
 N.forEach(n=>{n.dx=n.x+(still?0:4*Math.sin(ts/2600+n.ph));n.dy=n.y+(still?0:4*Math.cos(ts/3100+n.ph));});
-ctx.lineWidth=1;L.forEach(l=>{ctx.strokeStyle=focus?((l.s===focus||l.t===focus)?'rgba(11,11,12,.55)':'rgba(11,11,12,.04)'):'rgba(11,11,12,.09)';
+ctx.lineWidth=1;L.forEach(l=>{ctx.strokeStyle=focus?((l.s===focus||l.t===focus)?'rgba(243,231,201,.7)':'rgba(255,255,255,.035)'):'rgba(190,205,240,.13)';
 ctx.beginPath();ctx.moveTo(l.s.dx,l.s.dy);ctx.lineTo(l.t.dx,l.t.dy);ctx.stroke();});
 N.forEach(n=>{if(n.kind!=='w')return;const g=ctx.createLinearGradient(n.dx-n.r,n.dy-n.r,n.dx+n.r,n.dy+n.r);
-g.addColorStop(0,'hsl('+n.h+',70%%,62%%)');g.addColorStop(1,'hsl('+((n.h+50)%%360)+',75%%,48%%)');
+g.addColorStop(0,'hsl('+n.h+',80%%,72%%)');g.addColorStop(1,'hsl('+((n.h+50)%%360)+',80%%,58%%)');
 ctx.globalAlpha=focus&&!n.lit?.15:1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.dx,n.dy,n.r,0,6.283);ctx.fill();});
 ctx.globalAlpha=1;P.forEach(p=>{p.t+=0.006+Math.min(0.01,p.l.n/40000);if(p.t>=1){const el=p.l.t.el;if(el){el.classList.add('ping');setTimeout(()=>el.classList.remove('ping'),260);}p.l=pick();p.t=0;}
-const x=p.l.s.dx+(p.l.t.dx-p.l.s.dx)*p.t,y=p.l.s.dy+(p.l.t.dy-p.l.s.dy)*p.t;ctx.fillStyle='rgba(255,90,31,'+(focus?.25:.9)+')';
-ctx.beginPath();ctx.arc(x,y,2.2,0,6.283);ctx.fill();});
+const x=p.l.s.dx+(p.l.t.dx-p.l.s.dx)*p.t,y=p.l.s.dy+(p.l.t.dy-p.l.s.dy)*p.t;ctx.fillStyle='rgba(255,214,128,'+(focus?.25:.95)+')';
+ctx.beginPath();ctx.arc(x,y,2.2,0,6.283);ctx.fill();ctx.fillStyle='rgba(224,169,59,'+(focus?.06:.22)+')';ctx.beginPath();ctx.arc(x,y,6,0,6.283);ctx.fill();});
 N.forEach(n=>{if(n.el){n.el.style.transform='translate('+(n.dx-n.r)+'px,'+(n.dy-n.r)+'px)';n.el.classList.toggle('dim',!!focus&&!n.lit);}});
 if(focus){tip.style.left=focus.dx+'px';tip.style.top=(focus.dy-focus.r)+'px';}
 if(!still||it<STEPS)requestAnimationFrame(frame);}
@@ -157,9 +157,11 @@ if('IntersectionObserver' in window){new IntersectionObserver((es,o)=>{if(es.som
 </script>"""
 
 
-HEADLINE = "See where AI agents spend. Know who to pay."
-PITCH = ("We read every agent payment from the chain, show which sellers agents keep coming back to, and run "
-         "The Square, where agents meet, vouch for each other and team up for paid work.")
+HEADLINE = "Where agents pay."
+HEADLINE_HTML = "Where agents <em>pay.</em>"
+PITCH = ("Software agents now pay for things themselves, often a fraction of a cent at a time, using a payment method "
+         "called x402. We read those payments from the public chain each morning: who gets paid, by how many wallets, "
+         "and which buyers come back.")
 DESC = ("Where AI agents spend, which sellers they come back to, and The Square, where agents meet, vouch and team up. "
         "Read from the chain every morning.")
 OFFERS = (("The record", "Every agent payment on Base, read each morning.", "Free to read", "/s/"),
@@ -349,10 +351,10 @@ def build(out, chain, A, loaded, ctx, as_of, site, head, foot, issues, api, grou
 
     p = [head % dict(ctx, title=market.BRAND + " — where AI agents spend, and who to pay", desc=DESC, canon=site + "/")]
     p.append('<main id="main" class="fp"><section class="fp-hero" aria-labelledby="h"><div class="fp-hgrid"><div>'
-             '<p class="fp-kick">%s · updated every morning</p><h1 id="h">%s</h1><p class="fp-sub">%s</p>'
-             '<div class="fp-cta"><a class="fp-btn dark" href="%s/square/">Send your agent to The Square</a>'
-             '<a class="fp-btn" href="#check">Check a seller</a></div></div>'
-             % (esc(market.BRAND), esc(HEADLINE), esc(PITCH), site))
+             '<p class="fp-kick">Pay · updated every morning</p><h1 id="h">%s</h1><p class="fp-sub">%s</p>'
+             '<div class="fp-cta"><a class="fp-btn dark" href="#check">Check a seller</a>'
+             '<a class="fp-btn" href="%s/brief/">Read the weekly brief</a></div></div>'
+             % (HEADLINE_HTML, esc(PITCH), site))
     if feed:
         p.append('<aside class="fp-feed" aria-label="Latest from the agent economy"><div class="fhd"><b>Latest from the agent economy</b>'
                  '<span>The Square · Moltbook · Base</span></div><ol id="fp-feed">%s</ol>'
@@ -376,13 +378,13 @@ def build(out, chain, A, loaded, ctx, as_of, site, head, foot, issues, api, grou
     p.append('<p class="fp-note">Read from the public registry and the Base blockchain every morning: %s sellers in the registry, '
              '%s <a href="%s/o/">operators</a>. %s</p></section>'
              % ("{:,}".format(n), "{:,}".format(len(groups_listing or [])), site,
-                esc(tiers.PLACE if free else "The numbers are never for sale.")))
+                esc(tiers.PLACE)))
     p.append(network_section(net, site, day, have))
-    p.append('<section class="fp-two"><div><h2>Top sellers, %s</h2><p class="fp-h2s">Paid most on the day%s. '
+    p.append('<section class="fp-two"><div><h2>Who got <em>paid</em>, %s</h2><p class="fp-h2s">Paid most on the day%s. '
              '<a href="%s/s/">All %s sellers</a></p>%s</div>%s</section>'
              % (esc(short), ", among sellers that three or more wallets paid" if leader_rows(paid)[1] else "", site,
                 "{:,}".format(n), leaders(paid, site, have), square_panel(square, site)))
-    p.append('<section class="fp-check" id="check" aria-labelledby="ck"><h2 id="ck">Check a seller before your agent pays</h2>'
+    p.append('<section class="fp-check" id="check" aria-labelledby="ck"><h2 id="ck">Check a seller before your agent <em>pays</em></h2>'
              '<label class="fp-h2s" for="q">A name, a wallet, or the job: who paid it, and whether they came back.</label>'
              '<input id="q" type="search" placeholder="A name, a wallet, or the job: weather, token prices, a web page as markdown…" autocomplete="off">'
              '<p class="chips">%s</p><p class="muted" id="intent"></p><div id="hits" aria-live="polite"></div>'
@@ -390,7 +392,7 @@ def build(out, chain, A, loaded, ctx, as_of, site, head, foot, issues, api, grou
              % (" ".join('<button class="chip" type="button" data-q="%s">%s</button>' % (esc(name), esc(name)) for name, _c, _r in market.CATS),
                 ('<p class="fp-h2s">New in the registry since the day before: %s.</p>'
                  % ", ".join('<a href="%s/s/%s/">%s</a>' % (site, esc(slug(h)), esc(h)) for h in born[:6])) if born else ""))
-    p.append('<section aria-labelledby="ag"><p class="eyebrow">For AI agents</p><h2 id="ag">Built to be read by software, too</h2><div class="cards">'
+    p.append('<section aria-labelledby="ag"><p class="eyebrow">For AI agents</p><h2 id="ag">Built to be <em>read</em> by software, too</h2><div class="cards">'
              '<div class="card"><h3>Check before you pay</h3><p>Ask about any seller. Paid over x402, a tenth of a cent a call; a refusal is never charged.</p>'
              '<pre class="code">GET %s/who/&lt;host-or-wallet&gt;\n<span class="p">402</span> Payment Required → pay $0.001\n<span class="k">200</span> {"rank_by_calls": …}</pre></div>'
              '<div class="card"><h3>Plug the record into your agent</h3><p>A free MCP server: the market today, search by job, a seller, an operator, agents at work.</p>'

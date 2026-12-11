@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """operator_pages.py — a page for every wallet group: the hosts paid into one wallet.
 
 The registry counts hosts; the chain shows which of them are paid into the same
@@ -37,10 +37,9 @@ import atlas_style  # noqa: E402
 MARK = "Claimed by operator"
 DISCLAIMER = ("“Claimed by operator” means the operator proved control of the hosts the registry lists under "
               "this wallet. It is not an endorsement, a safety check, or a judgement that any of these services "
-              "is good or real. The numbers on these pages are never for sale.")
+              "is good or real. No operator can pay to change these numbers or its place.")
 # The same, where the full record is sold (tiers.py): the last sentence says what it always meant.
-DISCLAIMER_FREE = DISCLAIMER.replace("The numbers on these pages are never for sale.",
-                                     "No operator can pay to change these numbers or its place.")
+DISCLAIMER_FREE = DISCLAIMER
 UNCLAIMED = ("Hosts paid into one wallet are usually one operator, sometimes a platform collecting for several. "
              "Nobody has put a name on this group yet.")
 NAMED_FOR = ("Named for the host that took %d%% of this group’s x402 payments in the window; "
@@ -297,9 +296,9 @@ def build(out, chain, A, ctx, as_of, n_sellers, operators=None, site="", head=""
     page = [head % dict(ctx, title="Operators: the hosts paid into one wallet · " + market.BRAND,
                         desc="%d groups of x402 hosts paid into one wallet, with a page each. As of %s." % (len(listing), as_of),
                         canon=site + "/o/")]
-    page.append('<main id="main"><p class="eyebrow">Operators · %s</p><h1>Operators</h1><p class="sells">' % esc(atlas_style.long_date(as_of)) + 'The registry counts hosts. The chain shows which hosts are paid into '
-                "the same wallet — usually one operator, sometimes a platform collecting for several. %d groups hold %d of the "
-                "hosts with a known wallet.</p>" % (len(listing), sum(r[2] for r in listing)))
+    page.append('<main id="main"><p class="eyebrow">Operators · %s</p><h1>Operators</h1><p class="sells">' % esc(atlas_style.long_date(as_of)) + 'An operator is whoever is behind a group of services. The public list counts each web address separately; the payments show which addresses are paid into '
+                "the same wallet, usually one operator, sometimes a platform collecting for several. %d groups hold %d of the "
+                "addresses with a known wallet.</p>" % (len(listing), sum(r[2] for r in listing)))
     page.append('<div class="tw"><table><tr><th>group</th><th class="n">hosts</th><th class="n">x402 payments</th><th class="n">USDC</th><th></th></tr>')
     for sl, name, hosts, x402, usdc, claimed in shown:
         page.append('<tr><td class="h"><a href="%s/o/%s/">%s</a></td><td class="n">%d</td><td class="n">%s</td><td class="n">%s</td><td>%s</td></tr>'

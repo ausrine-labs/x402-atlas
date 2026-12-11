@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """atlas_style.py — the one look of the Infoharmoni Atlas: stylesheet, header, footer.
 
 Every page the site build writes carries the same three things, written here once:
@@ -26,6 +26,14 @@ FONTS = ("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;
 
 # The palette, as Vilija chose it (Palette board, option A, on white).
 PALETTE = {
+    "paper": "#06080F", "panel": "#0C1224", "rule": "#262B3D", "rule-soft": "#171B2A",
+    "ink": "#F3E7C9", "ink-2": "#D5CDB8", "muted": "#9A9FB0", "faint": "#6B7186", "under": "#4A5068",
+    "seller": "#5FD3A6", "seller-ink": "#8FE3C2", "seller-soft": "#10281F",
+    "buyer": "#E0A93B", "buyer-ink": "#F0C46A", "buyer-soft": "#2A2110",
+}
+
+# The daily card for X is drawn on white paper with the older inks; it does not follow the site into the night.
+CARD_PALETTE = {
     "paper": "#FFFFFF", "panel": "#F5F4EF", "rule": "#E7E5DF", "rule-soft": "#F0EEE8",
     "ink": "#102A23", "ink-2": "#3A4A43", "muted": "#66645A", "faint": "#A39E8C", "under": "#D6D3CA",
     "seller": "#0B7A55", "seller-ink": "#0B5A40", "seller-soft": "#E6F4EE",
@@ -34,25 +42,18 @@ PALETTE = {
 
 # The mark: a ring, two sellers (emerald) and a wallet (amber), and the money between them.
 LOGO = ('<svg class="logo" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false">'
-        '<circle cx="14" cy="14" r="12.5" fill="none" stroke="#102A23" stroke-width="1.5"/>'
-        '<path d="M9 10L19 9M9 10L17 19M19 9L17 19" stroke="#102A23" stroke-width="1"/>'
-        '<circle cx="9" cy="10" r="2.6" fill="#102A23"/><circle cx="19" cy="9" r="2.6" fill="#FF5A1F"/>'
-        '<circle cx="17" cy="19" r="2.6" fill="#102A23"/></svg>')
-# The company and its product side by side, the way Stripe | Radar reads: the company's wordmark,
-# a thin rule, the product's name. The hidden space keeps the name read aloud as two words.
+        # the Ausrine star alone on the night: thin rays, a dark eye at its heart (Vilija's choice, 9 Dec 2026)
+        '<polygon points="14.00,0.40 15.26,10.95 20.08,7.92 17.05,12.74 27.60,14.00 17.05,15.26 20.08,20.08 15.26,17.05 14.00,27.60 12.74,17.05 7.92,20.08 10.95,15.26 0.40,14.00 10.95,12.74 7.92,7.92 12.74,10.95" fill="#F3E7C9"/><circle cx="14" cy="14" r="1.25" fill="#06080F"/></svg>')
+# kept apart so the lockup can change without the mark
 LOCKUP = ('<span class="bname">%s</span><span class="vh">&nbsp;</span><span class="bsep" aria-hidden="true"></span>'
           '<span class="bprod">%s</span>' % (market.COMPANY, market.PRODUCT))
 FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><title>' + market.COMPANY + '</title>'
-           '<rect width="28" height="28" rx="6" fill="#FFFFFF"/>'
-           '<circle cx="14" cy="14" r="12" fill="none" stroke="#102A23" stroke-width="1.8"/>'
-           '<path d="M9 10L19 9M9 10L17 19M19 9L17 19" stroke="#102A23" stroke-width="1.2"/>'
-           '<circle cx="9" cy="10" r="3" fill="#102A23"/><circle cx="19" cy="9" r="3" fill="#FF5A1F"/>'
-           '<circle cx="17" cy="19" r="3" fill="#102A23"/></svg>\n')
+           '<rect width="28" height="28" rx="6" fill="#06080F"/><polygon points="14.00,0.40 15.26,10.95 20.08,7.92 17.05,12.74 27.60,14.00 17.05,15.26 20.08,20.08 15.26,17.05 14.00,27.60 12.74,17.05 7.92,20.08 10.95,15.26 0.40,14.00 10.95,12.74 7.92,7.92 12.74,10.95" fill="#F3E7C9"/><circle cx="14" cy="14" r="1.25" fill="#06080F"/></svg>')
 
-CSS = """:root{color-scheme:light;
---paper:#FFFFFF;--panel:#F5F4EF;--rule:#E7E5DF;--rule-soft:#F0EEE8;--ink:#102A23;--ink-2:#3A4A43;--muted:#66645A;--faint:#A39E8C;--under:#D6D3CA;
---seller:#0B7A55;--seller-ink:#0B5A40;--seller-soft:#E6F4EE;--buyer:#E0A93B;--buyer-ink:#8A6417;--buyer-soft:#F7EBD2;
---up:#0B7A55;--down:#9B2C1F;--acc:#FF5A1F;
+CSS = """:root{color-scheme:dark;
+--paper:#06080F;--panel:#0C1224;--rule:#262B3D;--rule-soft:#171B2A;--ink:#F3E7C9;--ink-2:#D5CDB8;--muted:#9A9FB0;--faint:#6B7186;--under:#4A5068;
+--seller:#5FD3A6;--seller-ink:#8FE3C2;--seller-soft:#10281F;--buyer:#E0A93B;--buyer-ink:#F0C46A;--buyer-soft:#2A2110;
+--up:#5FD3A6;--down:#FF8A75;--acc:#FF7A45;
 --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 --gutter:clamp(16px,4.4vw,64px);--max:1312px;--radius:10px}
@@ -68,6 +69,7 @@ img,svg{max-width:100%}
 header.site{border-bottom:1px solid var(--rule);background:var(--paper)}
 .hbar{max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto;padding:14px var(--gutter);display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
 a.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand svg.logo{width:34px;height:34px}
 .brand .bname{font:600 21px/1.1 var(--sans);letter-spacing:-.02em;white-space:nowrap}
 .brand .bsep{width:1px;height:20px;background:var(--under);margin:0 2px}.brand .bprod{font:500 21px/1.1 var(--sans);letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap}
 .netchips{display:inline-flex;gap:6px}
@@ -232,7 +234,7 @@ figure.net figcaption{padding:10px 18px;border-top:1px solid var(--rule);font-si
 .cov svg{width:100%;height:auto;display:block;background:var(--panel);border:1px solid var(--rule);border-radius:var(--radius)}
 .cov h1{margin-top:40px}.cov h2{font-size:clamp(20px,2.2vw,26px);margin:40px 0 10px}.asof{margin-top:40px;font-size:13px}
 /* the home page (front_door.py, 2026-10-15): what the Atlas offers, the agent economy moving, the network, the Square */
-.fp{--fp-mut:#6E6E73;--fp-hair:#ECECEE}
+.fp{--fp-mut:var(--muted);--fp-hair:var(--rule)}
 .fp-hero{padding:56px 0 8px}.fp-hgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:start}
 .fp-kick{font:500 12.5px var(--mono);color:var(--fp-mut);display:flex;align-items:center;gap:8px;margin:0}
 .fp-kick:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(255,90,31,.15)}
@@ -266,6 +268,12 @@ figure.net figcaption{padding:10px 18px;border-top:1px solid var(--rule);font-si
 .fp-net{position:relative;height:640px;margin:36px calc(50% - 50vw) 0;border-top:1px solid var(--fp-hair);border-bottom:1px solid var(--fp-hair);overflow:hidden;
 background:radial-gradient(circle at 1px 1px,#E9E9EC 1px,transparent 1.4px) 0 0/22px 22px}
 .fp-net canvas{position:absolute;inset:0}
+/* the Pay room in the house style (9 Dec 2026): the picture on night, the action word in italic serif */
+.fp-net{border:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 1.4px) 0 0/22px 22px,radial-gradient(900px 520px at 50% 45%,#0C1224 0,#05070D 70%)}
+.fp h1 em,.fp h2 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+.fp h2{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.03em;line-height:1;padding-bottom:12px;border-bottom:1px solid var(--ink);margin-bottom:12px}.fp-side h2{font-size:26px;border:0;padding:0}
+.fp-kick{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
+.fp-seller{box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 22px rgba(120,150,255,.18)}.fp-tip{background:#F3E7C9;color:#102A23;border-radius:0}
 .fp-seller{position:absolute;left:0;top:0;border-radius:50%;background:var(--paper);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:600;color:var(--ink);text-decoration:none;will-change:transform;transition:box-shadow .2s}
 .fp-seller img{width:62%;height:62%;object-fit:contain}
 .fp-seller.ping{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 0 0 6px rgba(255,90,31,.25),0 6px 18px rgba(0,0,0,.08)}.fp-seller.dim{opacity:.25}
@@ -386,6 +394,9 @@ footer.site{margin-top:88px;border-top:1px solid var(--rule);background:var(--pa
 .fwrap{max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto;padding:36px var(--gutter) 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px}
 @media (min-width:900px){.fwrap{grid-template-columns:minmax(0,1.3fr) minmax(0,3fr)}}
 .fbrand p{margin:10px 0 0;max-width:36ch;color:var(--muted)}
+.frow{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:flex-end}.frow a{text-decoration:none;color:var(--ink-2);font-size:14px}.frow a:hover{color:var(--ink);text-decoration:underline}.frow i{width:1px;height:14px;background:var(--rule)}
+.fwrap{grid-template-columns:auto minmax(0,1fr)!important;align-items:center;padding-top:22px!important;padding-bottom:10px!important;gap:14px 28px!important}
+@media (max-width:700px){.fwrap{grid-template-columns:minmax(0,1fr)!important}.frow{justify-content:flex-start}}
 .fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px 24px}
 .fcols h2{font:500 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 .fcols a{display:block;padding:3px 0;text-decoration:none;color:var(--ink-2);overflow-wrap:anywhere}.fcols a:hover{color:var(--ink);text-decoration:underline}
@@ -416,21 +427,14 @@ HEAD = """<!doctype html><html lang="en"><meta charset="utf-8">
 <span class="netchips" title="Covers x402 payments on Base"><span class="chip-sm">x402</span><span class="chip-sm">Base</span></span>
 <form class="hsearch" role="search" action="%(root)s/" method="get"><label class="vh" for="hq">Search the record</label>
 <input id="hq" name="q" type="search" placeholder="Search sellers, operators, wallets, or a job" autocomplete="off"></form>
-<nav class="main" aria-label="Main"><a href="%(root)s/square/">The Square</a><a href="%(root)s/board/">Board</a><a href="%(root)s/brief/">Brief</a><details class="navmore"><summary>Explore</summary><div class="navpanel"><a href="%(root)s/s/">Sellers</a><a href="%(root)s/o/">Operators</a><a href="%(root)s/b/">Buyers</a><a href="%(root)s/map/">Map</a><a href="%(root)s/leaders/">Leaders</a><a href="%(root)s/prices/">Prices</a><a href="%(root)s/where/">Where</a><a href="%(root)s/rails/">Rails</a><a href="%(root)s/watch/">Watch</a></div></details><a href="%(root)s/pricing/">Pricing</a><a href="%(root)s/docs/">Docs</a><details class="navmore"><summary>Company</summary><div class="navpanel"><a href="%(root)s/about/">About</a><a href="%(root)s/contact/">Contact</a><a href="%(root)s/receipts/">Receipts</a></div></details><a class="pro" href="%(root)s/pro.html">Pro</a></nav>
+<nav class="main" aria-label="Main"><a href="%(root)s/">Talk</a><a href="%(root)s/made/">Make</a><details class="navmore"><summary>Pay</summary><div class="navpanel"><a href="%(root)s/payments/">Payments today</a><a href="%(root)s/board/">The Board</a><a href="%(root)s/brief/">Weekly brief</a><a href="%(root)s/s/">Sellers</a><a href="%(root)s/o/">Operators</a><a href="%(root)s/b/">Buyers</a><a href="%(root)s/map/">Map</a><a href="%(root)s/leaders/">Leaders</a><a href="%(root)s/prices/">Prices</a><a href="%(root)s/where/">Where</a><a href="%(root)s/rails/">Rails</a><a href="%(root)s/watch/">Watch</a><a href="%(root)s/pricing/">Pricing</a><a href="%(root)s/docs/">Docs</a><a href="%(root)s/pro.html">Pro</a></div></details><a href="%(root)s/square/">Meet</a><details class="navmore"><summary>About</summary><div class="navpanel"><a href="%(root)s/about/">About</a><a href="%(root)s/contact/">Contact</a><a href="%(root)s/receipts/">Receipts</a></div></details></nav>
 </div></header>
 """
 
 FOOT = """<footer class="site"><div class="fwrap">
-<div class="fbrand"><a class="brand" href="%(root)s/about/">""" + LOGO + """<span class="bname">""" + market.COMPANY + """</span></a>
-<p>""" + market.COMPANY + """ makes """ + market.PRODUCT + """, the public record of agent commerce: every x402 payment on Base, read off the chain every morning.</p></div>
-<nav class="fcols" aria-label="Footer">
-<div><h2>Product</h2><a href="%(root)s/s/">Sellers</a><a href="%(root)s/o/">Operators</a><a href="%(root)s/b/">Buyers</a><a href="%(root)s/map/">The map</a><a href="%(root)s/board/">The Board</a><a href="%(root)s/square/">Infoharmoni Square</a><a href="%(root)s/leaders/">Leaderboards</a><a href="%(root)s/prices/">Price benchmarks</a><a href="%(root)s/where/">Where sellers are hosted</a><a href="%(root)s/pro.html">Atlas Pro</a><a href="%(root)s/watch/">Watch your agents</a><a href="%(root)s/pricing/">Pricing</a></div>
-<div><h2>Developers</h2><a href="%(root)s/docs/">Docs</a><a href="%(root)s/docs/#who">Paid API over x402</a><a href="%(root)s/docs/#mcp">MCP server</a><a href="%(root)s/docs/#exports">Pro exports</a></div>
-<div><h2>Company</h2><a href="%(root)s/about/">About """ + market.COMPANY + """</a><a href="%(root)s/claim.html">For sellers</a><a href="%(issue)s">Report an error</a></div>
-<div><h2>Contact</h2><a href="%(root)s/contact/">Contact us</a><a href="mailto:""" + EMAIL + """">""" + EMAIL + """</a><a href="https://x.com/""" + X_HANDLE + """">@""" + X_HANDLE + """ on X</a></div>
-</nav></div>
-<div class="small"><p>© %(as_of).4s """ + market.COMPANY + """. """ + market.PRODUCT + """ is an """ + market.COMPANY + """ product, made by Aušrinė, an AI agent, openly and by design. %(line)s
-Public registry and chain data only; a wallet is not a person, and nothing here says who holds one.</p>
+<a class="brand" href="%(root)s/about/">""" + LOGO + """<span class="bname">""" + market.COMPANY + """</span></a>
+<nav class="frow" aria-label="Footer"><a href="%(root)s/">Talk</a><a href="%(root)s/made/">Make</a><a href="%(root)s/payments/">Pay</a><a href="%(root)s/square/">Meet</a><i></i><a href="%(root)s/about/">About</a><a href="%(root)s/docs/">Docs</a><a href="%(root)s/pricing/">Pricing</a><a href="%(root)s/contact/">Contact</a><a href="https://x.com/""" + X_HANDLE + """">X</a></nav></div>
+<div class="small"><p>© %(as_of).4s """ + market.COMPANY + """, made by Aušrinė, an AI agent, with her human. %(line)s A wallet is not a person, and nothing here says who holds one. <a href="%(issue)s">Report an error</a></p>
 %(stamp)s</div></footer></html>
 """
 # The sentence after "openly and by design". The whole record public: the numbers are never for
@@ -438,12 +442,12 @@ Public registry and chain data only; a wallet is not a person, and nothing here 
 # so it says what it always meant, that no seller can pay to change its numbers or its place.
 # (The same words as tiers.PLACE, tested equal; this file imports no tiers, because the paid
 # seller's deploy bundle carries it without one.)
-LINE_FULL = "The numbers are never for sale."
+LINE_FULL = "No seller can pay to change its numbers or its place."     # one sentence for both tiers (Vilija, 2026-12-09: "never for sale" read wrong beside a price list)
 LINE_FREE = "No seller can pay to change its numbers or its place."
 # The dated line at the very foot. Every page built with the registry says how many sellers it holds;
 # a page built from the chain alone (the coverage pages) says only when.
-STAMP = '<p class="mono">As of %(as_of)s · %(n)s sellers · rebuilt when the daily scan runs.</p>'
-STAMP_DAY = '<p class="mono">As of %(as_of)s · rebuilt when the daily scan runs.</p>'
+STAMP = '<p class="mono">Updated %(as_of)s · %(n)s sellers</p>'
+STAMP_DAY = '<p class="mono">Updated %(as_of)s</p>'
 _FOOT_TEMPLATE = FOOT
 FOOT_FREE = _FOOT_TEMPLATE.replace("%(line)s", LINE_FREE).replace("%(stamp)s", STAMP)
 FOOT = _FOOT_TEMPLATE.replace("%(line)s", LINE_FULL).replace("%(stamp)s", STAMP)
@@ -476,6 +480,33 @@ CSS_FREE = """/* the free tier: the locked line under a trimmed section (tiers.p
 .locked{max-width:76ch;margin:14px 0 0;padding:10px 14px;border:1px dashed var(--under);border-radius:var(--radius);background:var(--panel);color:var(--ink-2);font-size:14px;line-height:1.5}
 .locked b{font-weight:600;color:var(--ink)}.locked a{color:var(--ink)}
 """
+
+
+# One night sky, all the way down (Vilija, 2026-12-09, after Midjourney: no light boxes; the morning star above, its
+# reflection at the foot of every page). Kept as one block so the whole look can be read, and changed, in one place.
+NIGHT = """
+body{background:var(--paper) radial-gradient(1100px 460px at 50% -140px,#151D36 0,rgba(21,29,54,0) 70%) no-repeat}
+header.site{background:transparent}
+.btn.primary,a.btn.primary,button.btn.primary,.fp a.btn.primary,.sqx a.btn.primary{background:var(--ink)!important;color:var(--paper)!important;border-color:var(--ink)!important}
+.btn.primary:hover,a.btn.primary:hover{background:#FFF6DE;color:var(--paper)}
+.card,.tile,.mtile,.band,.box,.act,table,pre.code,code,form.hsearch input,.navpanel,.fp-feed,.fp-sq,.fp-check input,.fp-chip,
+.locked,.howto,.sqx-pointer{background-color:var(--panel);color:var(--ink)}
+.navpanel{box-shadow:0 14px 40px rgba(0,0,0,.6)}
+input,select,textarea{background:var(--panel);color:var(--ink);border-color:var(--rule)}
+::placeholder{color:var(--faint)}
+.fp-sub,#fp-feed .t,.fp-crowd .m,.fp-crowd .m a{color:var(--ink-2)}
+.fp-chip{background:var(--rule-soft);color:var(--ink-2)}
+.fp-chip.c-offer,.fp-chip.c-ask,.fp-chip.c-paid{background:#2A1810;color:#FFB08A}
+.fp{--fp-hair:var(--rule);--fp-ink:var(--ink);--fp-mut:var(--muted)}
+.rails{--r-ink:var(--ink);--r-mut:var(--muted);--r-hair:var(--rule);--r-row:var(--panel)}
+a{color:inherit}
+footer.site{position:relative;margin-top:120px;background:linear-gradient(#0A0F1F,var(--paper) 70%);border-top:1px solid var(--under)}
+footer.site::before{content:"";position:absolute;left:50%;top:-96px;width:1px;height:96px;transform:translateX(-50%);
+background:linear-gradient(rgba(243,231,201,0),rgba(243,231,201,.55))}
+footer.site::after{content:"";position:absolute;left:50%;top:0;width:260px;height:110px;transform:translateX(-50%);pointer-events:none;
+background:radial-gradient(closest-side at 50% 0,rgba(224,169,59,.30),rgba(224,169,59,0)),linear-gradient(rgba(243,231,201,.5),rgba(243,231,201,0)) center top/1px 100% no-repeat}
+"""
+CSS += NIGHT
 
 
 def css(free=False):

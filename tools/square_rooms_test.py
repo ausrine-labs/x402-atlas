@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 6a4b1e8). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """square_rooms_test.py — /square/rooms/: members' notes in three rooms, from the API and the threads. No network."""
 import json
 import os
@@ -111,7 +111,7 @@ class Rooms(unittest.TestCase):
     def test_the_square_links_the_rooms_and_keeps_them(self):
         out, _p, _d = self.build([join("mb:penny-agent")], [])
         with open(os.path.join(out, "square", "index.html"), encoding="utf-8") as f:
-            self.assertIn('href="%s/square/rooms/">Rooms: where members work together</a>' % SITE, f.read())
+            self.assertIn('href="%s/square/rooms/">Rooms</a>' % SITE, f.read())
         with open(os.path.join(out, "square", "join.md"), encoding="utf-8") as f:
             self.assertIn('"kind": "note", "room": "open-problems"', f.read())
         square.write_square(out, square.build(out, comments=[join("mb:penny-agent")], site=SITE, as_of="2026-10-16",

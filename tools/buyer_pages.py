@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """buyer_pages.py — a page for every buyer wallet: what one wallet paid for, and to whom.
 
 Sellers have pages, wallet groups have pages; the wallets that pay them did not.
@@ -206,7 +206,7 @@ def build(out, chain, A, ctx, as_of, n_sellers, site="", head="", foot="", issue
                         desc="%d wallets paid x402 sellers in the last %s, %d of them three or more sellers. As of %s."
                         % (len(listing), window, len(at_work), as_of), canon=site + "/b/")]
     page.append('<main id="main"><p class="eyebrow">Buyers · %s</p><h1>Buyers</h1><p class="sells">' % esc(day) + 'Every wallet that made an x402 payment to a seller in the last %s '
-                "(%s): %s wallets. %s of them paid three or more sellers — agents at work. A wallet is not a person, and "
+                "(%s): %s wallets. %s of them paid three or more sellers, which is what an agent at work looks like. A wallet is not a person, and "
                 "nothing here says who holds one.</p>" % (esc(window), esc(day), "{:,}".format(len(listing)), "{:,}".format(len(at_work))))
 
     def table(rows):

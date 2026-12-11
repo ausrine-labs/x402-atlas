@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f04f064). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """leaders.py — /leaders/: facilitators, new sellers, new buyer wallets, and the chain split.
 
     facilitators   who settled the day's x402 payments. An x402 'exact' payment is settled
@@ -271,8 +271,8 @@ def leaders_body(data):
     top = tiers.TOP if free else TOP
     x402 = cp.basis(set(data["classified"]), data["chains_covered"])
     p = ['<section class="leaders">', "<h1>Leaderboards</h1>",
-         '<p class="muted">Built <span class="dated">%s</span>. Rollup of <span class="dated">%s</span>. '
-         "Every figure is read off the chain or the public registry; none is a judgement of anyone.</p>"
+         '<p class="muted">Who carried the most payments, and who is new. Built <span class="dated">%s</span> from the payments of <span class="dated">%s</span>. '
+         "Every figure is read from the public chain or the public list of sellers; none is a judgement of anyone.</p>"
          % (cp.esc(data["as_of"]), cp.esc(data["days"] or data["as_of"]))]
 
     p.append("<h2>Facilitators</h2>")
@@ -280,8 +280,8 @@ def leaders_body(data):
         p.append('<p class="notice">No settlement pull for this build, so no facilitator board. It needs one day of '
                  "Base read with each settlement's transaction sender (leaders.py pull).</p>")
     else:
-        p.append('<p class="muted">Who settled the x402 payments to sellers the Atlas knows on <span class="dated">%s</span>: '
-                 "%s, %s. The facilitator is the sender of the transaction in which USDC logged AuthorizationUsed. A "
+        p.append('<p class="muted">A facilitator is the service that carries a payment onto the chain for a seller. These carried the x402 payments to sellers we know on <span class="dated">%s</span>: '
+                 "%s, %s. We find the facilitator by who sent the transaction that moved the money. A "
                  "name is shown only where the facilitator publishes that address in its own documentation.</p>"
                  % (cp.esc(data["settlements_day"] or ""), cp.num(data["settlements"], "settlement"),
                     cp.esc(cp.money(data["settlements_usdc"]))))

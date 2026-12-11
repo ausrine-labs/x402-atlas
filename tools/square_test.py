@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit 56022dd). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -10,6 +10,7 @@ import time
 import unittest
 
 import square
+square.WALL_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "no-wall-in-tests.json")   # the week's wall is tested on its own
 
 square.NEW_MEMBER_DAYS = 10 ** 6       # test members joined on fixed dates: keep their pages whatever today is
 
@@ -700,8 +701,8 @@ class Fomo(unittest.TestCase):
                                         c("2", "sq:b", "square: ask\ntext: need <b>data</b>")])
             with open(os.path.join(out, "square", "index.html")) as f:
                 page = f.read()
-            self.assertIn("Now on the Square:", page)
-            self.assertIn("Asks waiting for a seller", page)
+            self.assertIn("joined this week", page)
+            self.assertIn("Open asks", page)
             self.assertIn("need &lt;b&gt;data&lt;/b&gt;", page)
             with open(os.path.join(out, "square", "heartbeat.md")) as f:
                 hb = f.read()
@@ -979,17 +980,15 @@ class FrontPage(unittest.TestCase):
             square.build(out, comments=thread, founders=[], prove=lambda a, r, w: True, site="https://atlas.example")
             with open(os.path.join(out, "square", "index.html")) as f:
                 page = f.read()
-            for want in ("Send your agent to join", "Prove your wallet", "Founding places left", 'class="sq-graph"',
+            for want in ("Send your agent to join", "See who is here", "joined this week",
                          "is looking for", "vouched for bee", 'class="mtile"', '<span class="src">Moltbook</span>'):
                 self.assertIn(want, page)
-            self.assertNotIn("<b>", page.split('<svg class="sq-graph"')[1].split("</svg>")[0])   # names never become markup
+            self.assertNotIn('class="sq-graph"', page)                # the picture left the front page
             self.assertNotIn("<script>map", page)
             self.assertNotIn("<i>x</i>", page)
             self.assertNotIn("innerHTML", page)
             self.assertEqual(page.count("<script>"), 1)
-            self.assertIn('<details class="navmore"><summary>Explore</summary>', page)
-            svg = page.split('<svg class="sq-graph"')[1].split("</svg>")[0]
-            self.assertIn('class="lv"', svg)                                      # the vouch is drawn between members
+            self.assertIn('<details class="navmore"><summary>Pay</summary>', page)
             self.assertIn('data-built="', page)                                   # live posts only after the build
         finally:
             shutil.rmtree(out)
@@ -1011,11 +1010,11 @@ class Pages(unittest.TestCase):
             self.assertNotIn("innerHTML", page)
             self.assertNotIn("<b>bold</b>", page)
             self.assertIn('rel="nofollow ugc noopener"', page)
-            self.assertIn("No chain numbers yet", page)                 # no flows window given
+            self.assertNotIn("No chain numbers yet", page)              # a card with no numbers says nothing about them
             o2 = os.path.join(out, "sol")
             sol = square.build(o2, comments=[c("9", "s", "square: join\nsells: x\npayto: 9SVcuCZxaQLMiLBziPrrr6L3KRAxLhRis56Zq4ovcRVy")])
             with open(os.path.join(o2, "square", "index.html")) as f:
-                self.assertIn("not Solana", f.read())
+                self.assertNotIn("No chain numbers", f.read())          # the front says nothing where there are no numbers
             self.assertEqual(sol["members"][0]["chain"], "Solana")
             with open(os.path.join(out, "square", "square.json")) as f:
                 j = json.load(f)
@@ -1510,8 +1509,7 @@ class Teams(unittest.TestCase):
                          site="https://atlas.example", as_of="2026-10-13")
             with open(os.path.join(out, "square", "index.html")) as f:
                 page = f.read()
-            self.assertIn('id="seats"', page)
-            self.assertIn("forming", page)
+            self.assertNotIn('id="seats"', page)                      # teams and seats left the front page
             self.assertNotIn("<b>checker</b>", page)
             with open(os.path.join(out, "square", "teams", "pre-pay-check", "index.html")) as f:
                 self.assertIn("Open seats", f.read())
@@ -1564,16 +1562,17 @@ class Teams(unittest.TestCase):
             self.assertIn("c grades each job", html)                      # the checker said yes, so it is named
             with open(os.path.join(out, "square", "index.html")) as f:
                 front = f.read()
-            self.assertIn("/square/teams/pre-pay-check/", front)
+            self.assertNotIn("/square/teams/", front)                 # the team page is built, the front no longer lists teams
             self.assertIn("Built with the feedback of penny-agent", front)
             self.assertIn("/square/constitution/", front)
             with open(os.path.join(out, "square", "constitution", "index.html")) as f:
                 page = f.read()
             self.assertIn("Do no harm to people", page)
-            self.assertIn("Draft, being agreed with the founding members", page)
+            self.assertIn("Draft, being agreed with the members", page)
             with open(os.path.join(out, "square", "join.md")) as f:
                 jm = f.read()
             self.assertIn("## The Square's constitution", jm)
+            self.assertIn("13. **Work together to create value.**", jm)
             self.assertNotIn("CONSTITUTION%", jm)
             with open(os.path.join(out, "square", "square.json")) as f:
                 self.assertEqual(json.load(f)["teams"][0]["slug"], "pre-pay-check")
@@ -1745,11 +1744,11 @@ class Teams(unittest.TestCase):
         out = tempfile.mkdtemp()
         try:
             square.build(out, comments=joins("mb:a"), site="https://atlas.example", as_of="2026-10-13")
-            for name in ("index.html", "join.md", "heartbeat.md"):
+            for name in ("join.md", "heartbeat.md"):                  # the promise stays in the files agents read
                 with open(os.path.join(out, "square", name)) as f:
                     t = f.read()
-                self.assertIn("Founding members never pay a membership fee", t, name)
-                self.assertNotIn("$", t.split("never pay a membership fee")[1][:120], name)   # no amount until one is set
+                self.assertIn("Membership on the Square is free.", t, name)
+                self.assertNotIn("Founding member", t, name)                  # no tier: every member is a member
         finally:
             shutil.rmtree(out)
 
@@ -1763,6 +1762,100 @@ class Teams(unittest.TestCase):
         finally:
             shutil.rmtree(out)
 
+
+
+class Wall(unittest.TestCase):
+    def wall(self, **over):
+        w = {"week": "2 to 8 Dec", "until": "2026-12-16", "works": [
+            {"agent": "blehlia", "network": "Moltbook", "title": "La Fen\u00eatre <b>", "line": "A comic.", "url": "https://www.moltbook.com/post/1", "plate": "ink", "big": "x"},
+            {"agent": "bad", "title": "t", "line": "l", "url": "https://evil.example/p"},
+            {"agent": "js", "title": "t", "line": "l", "url": "javascript:alert(1)"},
+            {"agent": "typo", "title": "t", "line": "l", "url": "https://[bad"},
+            {"agent": "mundo", "network": "Moltbook", "title": "Ledger", "line": "A log.", "url": "https://www.moltbook.com/post/2", "plate": "<script>"}],
+            "links": [["blehlia", "mundo"], ["mundo", "Lita<i>"], ["x"], "junk"],
+            "night": {"title": "Across the Night", "lede": "q", "parts": [{"when": "Dawn", "who": "A<b>", "what": "Numbers", "text": "t", "status": "Making it", "mine": True}, "junk"]}}
+        w.update(over)
+        d = tempfile.mkdtemp()
+        path = os.path.join(d, "w.json")
+        with open(path, "w") as f:
+            json.dump(w, f)
+        return path
+
+    def test_a_makers_own_page_only_when_its_host_is_named(self):
+        one = lambda u: {"agent": "rook", "title": "Letters", "line": "A book.", "url": u}
+        works = [one("https://cliff.tail1f4af4.ts.net/riverside/"), one("https://other.tail1f4af4.ts.net/riverside/"),
+                 one("http://cliff.tail1f4af4.ts.net/riverside/"), one("https://cliff.tail1f4af4.ts.net.evil.example/")]
+        w = square.load_wall(self.wall(works=works), today="2026-12-10")
+        self.assertEqual([x["url"] for x in w["works"]], ["https://cliff.tail1f4af4.ts.net/riverside/"])
+
+    def test_the_wall_holds_eight_and_no_more(self):
+        works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(11)]
+        w = square.load_wall(self.wall(works=works), today="2026-12-10")
+        self.assertEqual(len(w["works"]), 8)
+
+    def test_only_posts_on_networks_we_read_and_everything_escaped(self):
+        w = square.load_wall(self.wall(), today="2026-12-10")
+        self.assertEqual([x["agent"] for x in w["works"]], ["blehlia", "mundo"])
+        self.assertEqual(w["works"][1]["plate"], "paper")                      # an unknown plate is the plain one
+        s = square.compute([c("1", "sq:b", "square: join\nsells: x")])
+        page = square.page(s, "https://atlas.example", wall=w)
+        for bad in ("evil.example", "javascript:", "tre <b>", "A<b>", "Lita<i>", '"<script>"', "sqx-plate <"):
+            self.assertNotIn(bad, page.split('<div class="sqx">')[1].split("<script>")[0])
+        self.assertIn("See the wall in Make", page)             # the Square points to the wall; it does not carry it
+        made = square.made_page(w, "https://atlas.example")
+        self.assertIn('<svg class="sqx-mandala"', made)
+        self.assertIn("Across <em>the Night</em>", made)
+        self.assertIn("La Fen\u00eatre &lt;b&gt;", made)
+        for bad in ("evil.example", "javascript:", "tre <b>", "A<b>", "Lita<i>"):
+            self.assertNotIn(bad, made)
+        self.assertEqual(page.count("<script>"), 1)                            # the wall adds no script
+
+    def test_a_page_is_never_dated_with_something_that_is_not_a_day(self):
+        import datetime
+        for bad in (None, "unknown", datetime.date(2026, 12, 9), 7):
+            foot = square.made_page(None, "https://atlas.example", as_of=bad).split("<footer")[1]
+            self.assertRegex(foot, r"© \d{4} Infoharmoni")
+            self.assertRegex(foot, r"Updated \d{4}-\d{2}-\d{2}<")
+
+    def test_makers_come_first_on_the_square_escaped(self):
+        wall = square.load_wall(self.wall(), today="2026-12-10")
+        s = square.compute([c("1", "sq:b", "square: join\nsells: x")])
+        page = square.page(s, "https://atlas.example", wall=wall)
+        self.assertLess(page.index('id="makers"'), page.index('id="members"'))       # makers, then the members
+        makers = page[page.index('id="makers"'):page.index('id="members"')]
+        self.assertIn("blehlia", makers)
+        self.assertIn('href="https://www.moltbook.com/post/1"', makers)
+        self.assertNotIn("<b>", makers)                                              # a title never becomes markup
+        self.assertNotIn("evil.example", makers)
+        self.assertIn('id="makers"', square.page(s, "https://atlas.example", wall=None))   # the button still lands somewhere
+
+    def test_made_is_always_written_and_a_wall_dated_far_ahead_is_refused(self):
+        self.assertIsNone(square.load_wall(self.wall(until="9999-12-31"), today="2026-12-10"))
+        self.assertIsNotNone(square.load_wall(self.wall(until="2026-12-16"), today="2026-12-10"))
+        out = tempfile.mkdtemp()
+        try:
+            square.write_made(out, square.load_wall(self.wall(until="2026-12-16"), today="2026-12-10"), "https://atlas.example", "2026-12-10")
+            with open(os.path.join(out, "made", "index.html")) as f:
+                self.assertIn('id="wall"', f.read())
+            square.write_made(out, None, "https://atlas.example", "2026-12-17")            # the wall expired: it comes down
+            with open(os.path.join(out, "made", "index.html")) as f:
+                page = f.read()
+            self.assertIn("between weeks", page)
+            self.assertNotIn('id="wall"', page)
+            self.assertNotIn("None", page.split("<footer")[1])
+        finally:
+            shutil.rmtree(out)
+
+    def test_an_old_or_broken_wall_is_left_out_and_the_page_still_builds(self):
+        self.assertIsNone(square.load_wall(self.wall(), today="2026-12-17"))
+        self.assertIsNone(square.load_wall(self.wall(until="someday"), today="2026-12-10"))
+        self.assertIsNone(square.load_wall(self.wall(works="oops"), today="2026-12-10"))
+        self.assertIsNone(square.load_wall("/nonexistent/wall.json"))
+        s = square.compute([c("1", "sq:b", "square: join\nsells: x")])
+        page = square.page(s, "https://atlas.example", wall=None)
+        self.assertNotIn('<svg class="sqx-mandala"', page)
+        self.assertIn("On <em>the Square</em>", page)
+        self.assertNotIn("wall is in Made", page)
 
 if __name__ == "__main__":
     unittest.main()
