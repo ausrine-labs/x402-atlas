@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f00a5fb). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """network.py — the agent ecosystem tonight, as a movable 3D network.
 
 Infoharmoni's real subject was never a hub with a crowd around it; it was
@@ -328,7 +328,7 @@ function step(t){
 for(let it=0;it<160;it++) step(0.5*(1-it/180));
 // ---- three.js scene
 const cv=document.getElementById('c'); const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
-ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.setClearColor(PAPER?0xffffff:0x05060d,1);
+ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.setClearColor(PAPER?0x06080f:0x05060d,1);
 const sc=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(50,1,1,4000);
 const root=new THREE.Group(); sc.add(root);
 sc.add(new THREE.AmbientLight(0xffffff,PAPER?0.62:0.55)); const pl=new THREE.PointLight(0xffffff,PAPER?0.4:0.9); pl.position.set(200,300,400); sc.add(pl);
@@ -340,14 +340,14 @@ const meshes=N.map((n,i)=>{const s=baseSize(n);
   const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:COL[n.k],emissive:COL[n.k],emissiveIntensity:PAPER?0.08:(n.k==='human'?0.1:(n.k==='agent'&&G.panels?0.3:0.6)),transparent:true,opacity:PAPER?0.92:(n.k==='human'?(n.d?0.6:0.25):(n.k==='agent'&&G.panels?0.55:0.95))}));
   m.scale.setScalar(n.d?s:Math.min(s,2)); m.userData.i=i; m.userData.s=m.scale.x; root.add(m); return m;});
 const lgeo=new THREE.BufferGeometry(); const lpos=new Float32Array(LK.length*6); const lcol=new Float32Array(LK.length*6);
-L.forEach((l,i)=>{const c=new THREE.Color(PAPER?0xffffff:(G.panels?0x8fa6c8:(ROOMCOL[l.r]||0x9aa1b8))); const b=PAPER?0.8-0.09*Math.min(Math.log2(1+l.w),4):(G.panels?0.55:0.35)+0.2*Math.min(l.w,3);
+L.forEach((l,i)=>{const c=new THREE.Color(PAPER?0xffffff:(G.panels?0x8fa6c8:(ROOMCOL[l.r]||0x9aa1b8))); const b=PAPER?0.22+0.09*Math.min(Math.log2(1+l.w),4):(G.panels?0.55:0.35)+0.2*Math.min(l.w,3);
   for(let e=0;e<2;e++){lcol[i*6+e*3]=c.r*b;lcol[i*6+e*3+1]=c.g*b;lcol[i*6+e*3+2]=c.b*b;}});
 lgeo.setAttribute('position',new THREE.BufferAttribute(lpos,3)); lgeo.setAttribute('color',new THREE.BufferAttribute(lcol,3));
 const lines=new THREE.LineSegments(lgeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:PAPER?0.75:0.9})); root.add(lines);
 // labels for the ones worth naming: sprites drawn on canvas
 function label(txt,color){const c=document.createElement('canvas'); const x=c.getContext('2d'); const F=PAPER?'600 28px "Instrument Sans", system-ui, Arial':'600 28px "Source Sans 3", Helvetica Neue, Helvetica, Arial'; x.font=F;
   const w=x.measureText(txt).width+16; c.width=w; c.height=40; x.font=F; x.textBaseline='middle';
-  if(PAPER){x.lineJoin='round'; x.lineWidth=7; x.strokeStyle='rgba(255,255,255,0.92)'; x.strokeText(txt,8,20); color='#26262b';}
+  if(PAPER){x.lineJoin='round'; x.lineWidth=7; x.strokeStyle='rgba(6,8,15,0.92)'; x.strokeText(txt,8,20); color='#F3E7C9';}
   x.fillStyle=color; x.fillText(txt,8,20);
   const t=new THREE.CanvasTexture(c); t.minFilter=THREE.LinearFilter; const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
   sp.userData.pad=[6/w,0.18];   // the text inside its canvas: what must not touch another name
@@ -361,7 +361,7 @@ N.forEach((n,i)=>{ if(labelSet){ if(labelSet.has(i)){const sp=label(nameOf(n),he
   const sp=label(nameOf(n),hexOf(n)); sp.userData.i=i; root.add(sp); labels.push(sp);} });
 const named=new Map(labels.map(sp=>[sp.userData.i,sp])), extra=new Map(); let declAt=-1e9, declSig='', declF=-2;   // extra: a name made on hover or tap for a dot that carries none
 const cmax=Math.max(...C.map(c=>c.size));
-const clabels=C.map(c=>{const sp=label(c.label||(c.terms.length?c.terms.slice(0,2).join(' · '):'@'+c.hub),PAPER?'#55555e':'#dfe4f0'); sp.material.opacity=0.95; sp.scale.multiplyScalar(1.1+1.5*Math.sqrt(c.size/cmax)); sp.visible=false; root.add(sp); return sp;});
+const clabels=C.map(c=>{const sp=label(c.label||(c.terms.length?c.terms.slice(0,2).join(' · '):'@'+c.hub),PAPER?'#D5CDB8':'#dfe4f0'); sp.material.opacity=0.95; sp.scale.multiplyScalar(1.1+1.5*Math.sqrt(c.size/cmax)); sp.visible=false; root.add(sp); return sp;});
 const hulls=C.map((c,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:commCol(i),transparent:true,opacity:0.07,depthWrite:false,side:THREE.BackSide})); root.add(m); return m;});
 let mode=(G.mode||'kind'), onComm=-1; document.querySelectorAll('#mode input').forEach(r=>r.checked=(r.value===mode));
 function recolour(){meshes.forEach((m,i)=>{const n=N[i]; const col=mode==='kind'?COL[n.k]:(mode==='room'?roomCol(n):commCol(n.c));

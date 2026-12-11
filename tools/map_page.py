@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f00a5fb). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """map_page.py — the Atlas map, rebuilt each morning from the day's real flows.
 
 The map at /map/ was a copy of a page drawn once, on 2026-09-11. Every other
@@ -74,25 +74,25 @@ TWICE = ("A wallet that both paid and was paid is drawn twice: green as a payee,
          "paid. Its green dot carries the longer form of its address.")
 
 # The renderer's own style is the dark field of the older pages; this lays the paper over it.
-PAPER = """:root{color-scheme:light;--bg:#FFFFFF;--ink:#102A23;--muted:#66645A;--line:#E7E5DF;--pink:#E0A93B;--gold:#0B7A55;--grey:#A39E8C}
+PAPER = """:root{color-scheme:dark;--bg:#06080F;--ink:#F3E7C9;--muted:#9A9FB0;--line:#262B3D;--pink:#E0A93B;--gold:#5FD3A6;--grey:#6B7186}
 html,body{font-family:"Instrument Sans",system-ui,Arial,sans-serif}
-#key{background:#ffffffee;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px #0000000d;backdrop-filter:none;color:#3A4A43}
+#key{background:#0C1224ee;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px #0000000d;backdrop-filter:none;color:#D5CDB8}
 #key .t,#side .t{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-#key .kr{color:#3A4A43}#key .kr b{color:var(--ink)}#key #sizeBy{border-top-color:var(--line)}
-#key #sizeBy label:has(input:checked){color:var(--ink)}#key #sizeBy label:has(input:checked)::before{color:#0B7A55}
-#tip{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px #0000001a;color:var(--ink)}
-#tip .kd{font-family:"IBM Plex Mono",monospace;letter-spacing:.06em;font-size:11px}#tip a{color:#0B5A40}#tip .q{color:var(--muted)}
-#bar{background:#fffffff2;border-top:1px solid var(--line);color:var(--muted)}
+#key .kr{color:#D5CDB8}#key .kr b{color:var(--ink)}#key #sizeBy{border-top-color:var(--line)}
+#key #sizeBy label:has(input:checked){color:var(--ink)}#key #sizeBy label:has(input:checked)::before{color:#5FD3A6}
+#tip{background:#0C1224;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px #0000001a;color:var(--ink)}
+#tip .kd{font-family:"IBM Plex Mono",monospace;letter-spacing:.06em;font-size:11px}#tip a{color:#8FE3C2}#tip .q{color:var(--muted)}
+#bar{background:#0C1224f2;border-top:1px solid var(--line);color:var(--muted)}
 #bar label,#mode label,#qsort label{border-color:var(--line);color:var(--muted)}
-#bar label:has(input:checked),#mode label:has(input:checked),#qsort label:has(input:checked){color:var(--ink);border-color:#A39E8C;background:#F5F4EF}
-#side{background:#fffffff5;border:1px solid var(--line);border-radius:10px;backdrop-filter:none;color:var(--ink)}
-#side a,#side .row{border-top-color:var(--line)}#side .row a,#side a{color:var(--ink)}#side .row a:hover,#side a:hover{color:#0B5A40}
+#bar label:has(input:checked),#mode label:has(input:checked),#qsort label:has(input:checked){color:var(--ink);border-color:#A39E8C;background:#151D36}
+#side{background:#0C1224f5;border:1px solid var(--line);border-radius:10px;backdrop-filter:none;color:var(--ink)}
+#side a,#side .row{border-top-color:var(--line)}#side .row a,#side a{color:var(--ink)}#side .row a:hover,#side a:hover{color:#8FE3C2}
 #side .row .m{color:var(--muted);font-family:"IBM Plex Mono",monospace}
-#side input#q{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:8px;margin:4px 0;height:auto;padding:7px 10px;font-size:13px}
-#comms .c{border-top-color:var(--line)}#comms .c:hover,#comms .c.on{color:#0B5A40}
-.btn{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:8px;backdrop-filter:none;font:14px "Instrument Sans",sans-serif;min-height:0}
-.btn:hover{border-color:var(--ink);background:#fff}
-.legend{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:14px;color:#3A4A43;margin:10px 0 0;max-width:none}
+#side input#q{background:#0C1224;border:1px solid var(--line);color:var(--ink);border-radius:8px;margin:4px 0;height:auto;padding:7px 10px;font-size:13px}
+#comms .c{border-top-color:var(--line)}#comms .c:hover,#comms .c.on{color:#8FE3C2}
+.btn{background:#0C1224;border:1px solid var(--line);color:var(--ink);border-radius:8px;backdrop-filter:none;font:14px "Instrument Sans",sans-serif;min-height:0}
+.btn:hover{border-color:var(--ink);background:#0C1224}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:14px;color:#D5CDB8;margin:10px 0 0;max-width:none}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .legend s{display:inline-block;width:24px;height:0;border-top:1.5px solid #D6D3CA;margin-right:6px;vertical-align:4px;text-decoration:none}
 """
@@ -101,7 +101,7 @@ CSS = PAPER + """html,body{height:auto;overflow:auto;background:var(--bg)}
 .maphead h1{margin:10px 0 10px}.maphead .sells{margin:0 0 8px}.maphead p.muted{margin:0}
 .chainsw{display:flex;gap:8px;align-items:baseline;font:500 13px/1.4 "IBM Plex Mono",monospace;color:var(--muted);margin:0 0 12px}
 .chainsw b{color:var(--ink);font-weight:600}.chainsw a{color:var(--muted)}.chainsw a:hover{color:var(--ink)}
-#stage{position:relative;height:calc(100vh - 20px);min-height:520px;max-height:860px;margin:18px auto 0;overflow:hidden;background:#fff;
+#stage{position:relative;height:calc(100vh - 20px);min-height:520px;max-height:860px;margin:18px auto 0;overflow:hidden;background:#0C1224;
   border:1px solid var(--line);border-radius:12px;width:calc(100% - 2*clamp(16px,4.4vw,64px));max-width:1312px}
 #stage #c,#stage #key,#stage #bar,#stage #side,#stage #tog,#stage #ctl{position:absolute}
 #stage #c{inset:0;width:100%;height:100%}
@@ -113,11 +113,11 @@ CSS = PAPER + """html,body{height:auto;overflow:auto;background:var(--bg)}
 """
 
 # The frame on the home page: the picture alone, turning slowly, a legend and nothing else.
-EMBED_CSS = PAPER + """html,body{background:#fff}
+EMBED_CSS = PAPER + """html,body{background:#0C1224}
 #c{touch-action:pan-y;width:100%;height:100%}
 #hd,#ft,#bar,#side,#tog,#key{display:none!important}
 #ctl{bottom:12px;right:12px;flex-direction:row}#ctl #pause{display:none}
-#lg{position:fixed;left:12px;top:10px;z-index:3;pointer-events:none;margin:0;background:#ffffffd9;padding:3px 8px;border-radius:3px}
+#lg{position:fixed;left:12px;top:10px;z-index:3;pointer-events:none;margin:0;background:#0C1224d9;padding:3px 8px;border-radius:3px}
 #tip{max-width:260px}
 """
 

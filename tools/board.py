@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f3ea797). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """board.py — The Board: every x402 seller on Base ranked by the payer wallets that come back, not by money.
 
 A directory that ranks by payments rewards loops and single payers: one wallet paying
@@ -289,7 +289,7 @@ def page(b, site=SITE, as_of=None, foot=None, n=None):
     w = b["window"]
     as_of = as_of or w["to"]
     rng = "%s to %s" % (atlas_style.long_date(w["from"]), atlas_style.long_date(w["to"]))
-    lede = "Every x402 seller on Base, ranked by payer wallets that come back on another day, not by money. %s." % rng
+    lede = "Every service that sells to agents over x402 on Base, ranked by how many paying wallets came back on another day, not by money. %s." % rng
     ctx = {"root": esc(site), "css": esc(site) + "/atlas.css", "canon": esc(site) + "/board/",
            "title": esc("%s: x402 sellers ranked by returning payer wallets · %s" % (TITLE, market.BRAND)), "desc": esc(lede)}
     p = [atlas_style.HEAD % ctx, '<main id="main">',
@@ -338,7 +338,7 @@ def placeholder(out, site=SITE, as_of=None, foot=None, n=None):
     if os.path.exists(path):
         return False
     site = site.rstrip("/")
-    lede = "Every x402 seller on Base, ranked by payer wallets that come back on another day, not by money."
+    lede = "Every service that sells to agents over x402 on Base, ranked by how many paying wallets came back on another day, not by money."
     ctx = {"root": esc(site), "css": esc(site) + "/atlas.css", "canon": esc(site) + "/board/",
            "title": esc("%s: x402 sellers ranked by returning payer wallets · %s" % (TITLE, market.BRAND)), "desc": esc(lede)}
     d = {"root": esc(site), "issue": atlas_style.ISSUES, "as_of": as_of, "n": n}

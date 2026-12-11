@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """operator_pages_test.py — a page for every wallet group, from a synthetic rollup. No network.
 
     python3 operator_pages_test.py
@@ -89,7 +89,7 @@ class Names(unittest.TestCase):
     def test_the_disclaimer_is_unchanged(self):
         self.assertEqual(op.DISCLAIMER, "“Claimed by operator” means the operator proved control of the hosts the registry lists under "
                          "this wallet. It is not an endorsement, a safety check, or a judgement that any of these services "
-                         "is good or real. The numbers on these pages are never for sale.")
+                         "is good or real. No operator can pay to change these numbers or its place.")
 
 
 class Unclaimed(unittest.TestCase):

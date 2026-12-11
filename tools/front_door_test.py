@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit aab5de7). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """front_door_test.py — the home page, from a synthetic store, rollup, flows day and Square. No network.
 
     python3 front_door_test.py
@@ -89,7 +89,7 @@ class Door(unittest.TestCase):
         cls.html = open(os.path.join(cls.out, "index.html")).read()
 
     def test_the_door_says_what_the_atlas_offers(self):
-        self.assertIn('<h1 id="h">See where AI agents spend. Know who to pay.</h1>', self.html)
+        self.assertIn('<h1 id="h">Where agents <em>pay.</em></h1>', self.html)
         self.assertIn(front_door.PITCH, self.html)
         for name, _what, _price, url in front_door.OFFERS:
             self.assertIn('<a href="%s%s"><span class="on">%s</span>' % (SITE, url, name), self.html)
@@ -104,7 +104,7 @@ class Door(unittest.TestCase):
         self.assertIn('<a href="%s/o/">operators</a>' % SITE, self.html)
 
     def test_the_top_sellers_link_to_their_pages(self):
-        self.assertIn("<h2>Top sellers, 2 Jan 2026</h2>", self.html)
+        self.assertIn("<h2>Who got <em>paid</em>, 2 Jan 2026</h2>", self.html)
         self.assertIn('<a href="%s/s/alpha.aslan.example/">alpha.aslan.example</a>' % SITE, self.html)
         self.assertEqual(self.r["door"]["leaders"], 2)                # fewer than three wide sellers: every seller paid
 
@@ -120,10 +120,10 @@ class Door(unittest.TestCase):
         self.assertNotIn('<ol id="fp-feed">', self.html)
 
     def test_the_rooms_and_the_map_moved(self):
-        self.assertIn('href="%s/map/">The map</a>' % SITE, self.html)
+        self.assertIn('href="%s/map/">Map</a>' % SITE, self.html)
         self.assertIn("GET https://ausrine-who.onrender.com/who/", self.html)
         self.assertIn('<a class="brand" href="%s/">' % SITE, self.html)
-        self.assertIn('<a href="%s/square/">The Square</a>' % SITE, self.html)          # the header says "The Square"
+        self.assertIn('<a href="%s/square/">Meet</a>' % SITE, self.html)          # the header says "Meet"
         sm = open(os.path.join(self.out, "sitemap-sellers.xml")).read()
         self.assertIn("<loc>%s/</loc>" % SITE, sm)
 
@@ -260,7 +260,7 @@ class Live(unittest.TestCase):
             raise OSError("down")
         r, page, out = self.build(icons=True, get=get)
         self.assertEqual(r["icons"], 0)
-        self.assertIn("Top sellers", page)
+        self.assertIn("Who got <em>paid</em>", page)
 
     def test_a_png_must_be_a_png(self):
         self.assertTrue(front_live._png_ok(png()))

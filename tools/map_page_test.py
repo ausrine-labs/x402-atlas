@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 400e511). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """map_page_test.py — the live map, from a synthetic day of flows. No network.
 
     python3 map_page_test.py
@@ -117,7 +117,7 @@ class Map(unittest.TestCase):
     def test_house_header_and_footer(self):
         self.assertIn('<a href="%s/map/">Map</a>' % SITE, self.page)
         self.assertIn('<a href="%s/b/">Buyers</a>' % SITE, self.page)
-        self.assertIn("As of %s" % DAY, self.page)
+        self.assertIn("Updated %s" % DAY, self.page)
         self.assertIn('<link rel="canonical" href="%s/map/">' % SITE, self.page)
         self.assertLess(self.page.index("<header"), self.page.index('<canvas id="c">'))
         self.assertLess(self.page.index('<canvas id="c">'), self.page.index("<footer"))

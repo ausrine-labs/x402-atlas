@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f04f064). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
 """prices.py — /prices/: what a call costs in each kind of x402 service.
 
 Per category (market.py's categories, sorted the way whales.py sorts a seller):
@@ -87,7 +87,7 @@ def prices_body(data):
     x402 = cp.basis(set(data["classified"]), data["chains_covered"])
     site = data.get("site", "")
     p = ['<section class="prices">', "<h1>Price benchmarks</h1>",
-         '<p class="muted">Listed prices per call from the registry of <span class="dated">%s</span>; paid on chain means %s on '
+         '<p class="muted">What sellers charge an agent for one call, from the public list of sellers on <span class="dated">%s</span>; "paid on chain" means %s on '
          '<span class="dated">%s</span>. Built <span class="dated">%s</span>.</p>'
          % (cp.esc(data["listed_on"]), cp.esc(x402), cp.esc(data["days"] or "—"), cp.esc(data["as_of"])),
          '<div class="wrap"><table><thead><tr><th>category</th><th class="num">sellers</th><th class="num">25th</th>'
@@ -105,8 +105,8 @@ def prices_body(data):
     if data.get("free"):
         p.append(tiers.more_line(len(rows), total, "categories, each with its percentiles and its cheapest and dearest seller paid on chain",
                                  site, tiers.LIST_WAYS))
-    p.append('<p class="muted">Each seller counts once, at the median of the prices it lists. Percentiles interpolate between '
-             "neighbouring sellers. \"Below median\" counts sellers listing less than their category's median. A category "
+    p.append('<p class="muted">Each seller counts once, at the middle (median) of the prices it lists. Where a figure falls between two '
+             "sellers it is worked out from both. \"Below median\" counts sellers listing less than their category's median. A category "
              "comes from what the seller says it sells, sorted by fixed rules; a seller can fit more than one and is put "
              "in the first. The average paid is USDC received over payments counted, and can differ from the listed "
              "price where a price varies per call.</p>")
