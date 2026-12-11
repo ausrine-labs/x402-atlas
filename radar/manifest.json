@@ -1,13 +1,6 @@
 {
  "files": [
   {
-   "bytes": 536033,
-   "date": "2026-12-02",
-   "name": "market-2026-12-02.json.gz",
-   "sellers": 3224,
-   "sha256": "c35c8f1f7b2ead9336ddac3393bfbafc43342a4f412f24ee58f9a0a255bcdd2f"
-  },
-  {
    "bytes": 537271,
    "date": "2026-12-03",
    "name": "market-2026-12-03.json.gz",
@@ -55,10 +48,17 @@
    "name": "market-2026-12-09.json.gz",
    "sellers": 3538,
    "sha256": "8d37a55f2f3862e3a5c92af21e06a7897bd87692a309cf395de472c95ee22ba8"
+  },
+  {
+   "bytes": 589557,
+   "date": "2026-12-11",
+   "name": "market-2026-12-11.json.gz",
+   "sellers": 3595,
+   "sha256": "477399614867b049e24f8f22135d07e5d3b81d07e654af3e9483ed50a0d9c35b"
   }
  ],
  "floor": 1000,
  "keep": 8,
- "published_at": "2026-12-09T23:01:22+00:00",
+ "published_at": "2026-12-11T00:58:00+00:00",
  "skipped": []
 }
