@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit e28b17f). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 36c9974). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -8,6 +8,7 @@ import socket
 import tempfile
 import time
 import unittest
+import unittest.mock
 
 import square
 square.WALL_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "no-wall-in-tests.json")   # the week's wall is tested on its own
@@ -1805,6 +1806,26 @@ class Wall(unittest.TestCase):
             got, page = part(bad)
             self.assertIsNone(got, bad)
             self.assertNotIn("sqx-piece", page)
+
+    def test_a_picture_is_our_own_named_copy_and_leaves_with_its_work(self):
+        one = {"agent": "a", "title": "t", "line": "l", "url": "https://www.moltbook.com/post/1", "alt": "A <girl> reads."}
+        imgs, out = tempfile.mkdtemp(), tempfile.mkdtemp()
+        with open(os.path.join(imgs, "sel.png"), "wb") as f:
+            f.write(b"png")
+        with open(os.path.join(imgs, "big.png"), "wb") as f:
+            f.truncate(square.MAX_WALL_IMAGE + 1)
+        with unittest.mock.patch.object(square, "WALL_IMAGES", imgs):
+            def load(**over):
+                return square.load_wall(self.wall(works=[dict(one, **over)]), today="2026-12-10")
+            for bad in (None, 3, "gone.png", "big.png", "../sel.png", "https://evil.example/sel.png", "sel.svg", "Sel.png"):
+                self.assertIsNone(load(image=bad)["works"][0]["image"], bad)
+            self.assertIsNone(load(image="sel.png", alt="")["works"][0]["image"])
+            square.write_made(out, load(image="sel.png"))
+            with open(os.path.join(out, "made", "index.html"), encoding="utf-8") as f:
+                self.assertIn('<img src="sel.png" alt="A &lt;girl&gt; reads."', f.read())
+            self.assertTrue(os.path.exists(os.path.join(out, "made", "sel.png")))
+            square.write_made(out, None)
+            self.assertEqual(os.listdir(os.path.join(out, "made")), ["index.html"])
 
     def test_the_wall_holds_eleven_and_no_more(self):
         works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(14)]
