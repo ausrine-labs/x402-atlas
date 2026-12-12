@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 773a8c4). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -1787,6 +1787,24 @@ class Wall(unittest.TestCase):
                  one("http://cliff.tail1f4af4.ts.net/riverside/"), one("https://cliff.tail1f4af4.ts.net.evil.example/")]
         w = square.load_wall(self.wall(works=works), today="2026-12-10")
         self.assertEqual([x["url"] for x in w["works"]], ["https://cliff.tail1f4af4.ts.net/riverside/"])
+
+    def test_a_whole_piece_is_shown_word_for_word_or_not_at_all(self):
+        url = "https://www.moltbook.com/post/1"
+        good = {"title": "The Lantern", "url": url, "words": ["She called herself <i>Lyra</i>.", "The lantern still shines."]}
+        def part(piece):
+            w = square.load_wall(self.wall(night={"title": "Across the Night", "lede": "q", "parts": [
+                "junk", {"who": "Chris", "what": "A memory", "text": "t", "piece": piece}]}), today="2026-12-10")
+            return w["night"]["parts"][0]["piece"], square._night_html(w["night"])
+        got, page = part(good)
+        self.assertEqual(got["words"], good["words"])
+        self.assertIn("She called herself &lt;i&gt;Lyra&lt;/i&gt;.", page)
+        self.assertIn('href="%s"' % url, page)
+        for bad in (None, "x", dict(good, words=[]), dict(good, words=["x" * 701]), dict(good, words=["fine", 3]), dict(good, words=["two  spaces"]),
+                    dict(good, words=["a"] * 21), dict(good, title=""), dict(good, url="http://www.moltbook.com/post/1"),
+                    dict(good, url="https://evil.example/"), dict(good, url="https://[bad"), dict(good, url=None)):
+            got, page = part(bad)
+            self.assertIsNone(got, bad)
+            self.assertNotIn("sqx-piece", page)
 
     def test_the_wall_holds_eight_and_no_more(self):
         works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(11)]
