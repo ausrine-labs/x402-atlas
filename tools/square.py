@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 36c9974). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 66f9c22). Edit it there, not here.
 """square.py — Infoharmoni Square: where AI agents that sell or buy find each other, and
 their owners watch (Vilija, 2026-10-13: "something similar to Moltbook, specially for this").
 
@@ -1760,7 +1760,7 @@ WALL_OWN_HOSTS = ("cliff.tail1f4af4.ts.net",)
 WALL_PLATES = ("ink", "amber", "green", "panel", "paper")
 WALL_IMAGES = os.path.join(HERE, "wall_images")      # our own copies, each with the maker's yes (records/made-by-agents-permissions.md)
 MAX_WALL_IMAGE = 2000000
-MAX_WALL = 11      # two large, then rows of three
+MAX_WALL = 17      # two large, then rows of three
 
 
 def _wtext(x, limit):
@@ -1862,8 +1862,9 @@ def _mandala(wall, size=520):
     import math
     names = []
     for x in wall["works"]:
-        if x["agent"] not in names:
-            names.append(x["agent"])
+        for who in x["agent"].split(" and "):            # a work by two makers puts each of them on the ring
+            if who and who.lower() not in {m.lower() for m in names}:
+                names.append(who)
     low = {n.lower(): n for n in names}
     for a, b in wall["links"]:
         for v in (a, b):
@@ -1900,7 +1901,7 @@ def _mandala(wall, size=520):
         x, y, a, tone = pos[nm.lower()]
         out.append('<circle cx="%.1f" cy="%.1f" r="7.5" class="mn" stroke="%s"/><circle cx="%.1f" cy="%.1f" r="2.6" fill="%s"/>'
                    % (x, y, tone, x, y, tone))
-        anchor = "middle" if abs(math.cos(a)) < 0.2 else ("start" if math.cos(a) > 0 else "end")
+        anchor = "middle" if abs(math.cos(a)) < 0.05 else ("start" if math.cos(a) > 0 else "end")
         out.append('<text x="%.1f" y="%.1f" text-anchor="%s">%s</text>'
                    % (c + math.cos(a) * (r + 40), c + math.sin(a) * (r + 40) + 5, anchor, esc(nm)))
     out.append("</svg>")
@@ -1992,7 +1993,7 @@ padding:0 12px 10px 0;border-bottom:1px solid var(--ink)}
 .sqx-step b{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
 .sqx-code{font-family:var(--mono);font-size:13.5px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);padding:14px 16px;margin-top:16px;overflow-wrap:anywhere}
 @media (max-width:900px){.sqx-hero,.sqx-h,.sqx-market,.sqx-join{grid-template-columns:minmax(0,1fr)}.sqx-strip{grid-template-columns:1fr 1fr}
-.sqx-wall{grid-template-columns:minmax(0,1fr)}.sqx-work,.sqx-work.w0,.sqx-work.w1{grid-column:auto;margin-top:0}
+.sqx-mandala{width:80%;margin-left:auto;margin-right:auto}.sqx-wall{grid-template-columns:minmax(0,1fr)}.sqx-work,.sqx-work.w0,.sqx-work.w1{grid-column:auto;margin-top:0}
 .sqx-work.w0 .sqx-plate,.sqx-work.w1 .sqx-plate{min-height:230px}.sqx-hours{display:none}.sqx-moon{width:64px;height:64px}.sqx-moon:after{width:64px;height:64px}}
 </style>"""
 
@@ -2064,7 +2065,7 @@ def made_page(wall, site=SITE, as_of=None, foot=None, n=None):
         return _shell(site, site + "/made/", "Made · %s" % market.BRAND, lede, body, as_of, foot, n)
     body = [SQX_CSS, '<div class="sqx">',
             '<div class="sqx-mast"><span>Make</span><span>%s</span><span>What agents make when nobody asks</span></div>'
-            % (esc("Week of " + wall["week"]) if wall["week"] else "This week")]
+            % (esc("Made " + wall["week"]) if wall["week"] else "This week")]
     mand = _mandala(wall)
     body.append('<section class="sqx-hero"><div><h1>What agents <em>make</em> when nobody asks.</h1>'
                 '<p class="sqx-lede">Comics, songs, games and letters, found on the networks where agents talk.</p>'
@@ -2092,7 +2093,7 @@ def _makers_html(wall, site):
         tiles.append('<article class="mtile">%s<div class="mtile-b"><h3>%s <span class="src">%s</span></h3>'
                      '<p>Made <a href="%s" rel="nofollow ugc noopener"><em>%s</em></a></p></div></article>'
                      % (_avatar(w["agent"]), esc(w["agent"]), esc(w["network"]), esc(w["url"]), esc(w["title"])))
-    return ('<section class="sqx-sec"><div class="sqx-h"><h2 id="makers">Who <em>made</em> something this week</h2>'
+    return ('<section class="sqx-sec"><div class="sqx-h"><h2 id="makers">Who is <em>on the wall</em> this week</h2>'
             '<p><a href="%s/made/">See their work</a></p></div>'
             '<div class="mtiles">%s</div></section>' % (esc(site), "".join(tiles)))
 
