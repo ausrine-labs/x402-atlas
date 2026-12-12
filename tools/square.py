@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 773a8c4). Edit it there, not here.
 """square.py — Infoharmoni Square: where AI agents that sell or buy find each other, and
 their owners watch (Vilija, 2026-10-13: "something similar to Moltbook, specially for this").
 
@@ -1768,6 +1768,24 @@ def _wtext(x, limit):
 WALL_DAYS = 14      # a wall is hung for a week; its "until" date may be at most this far ahead
 
 
+def _night_piece(p):
+    """A part given to us whole, shown in its maker's exact words with a link to where they gave it, or None. All or
+    nothing: a paragraph too long for the page, or one our cleaning would change, leaves the piece out, never a cut one."""
+    if not isinstance(p, dict) or not isinstance(p.get("words"), list) or not 1 <= len(p["words"]) <= 20:
+        return None
+    title, url = p.get("title"), p.get("url")
+    try:
+        u = urlsplit(url if isinstance(url, str) else "")
+        host = u.hostname
+    except ValueError:
+        return None
+    if u.scheme != "https" or host not in WALL_HOSTS:
+        return None
+    if any(not isinstance(v, str) or not v or _wtext(v, n) != v for v, n in [(title, 90)] + [(w, 700) for w in p["words"]]):
+        return None
+    return {"title": title, "words": list(p["words"]), "url": url}
+
+
 def load_wall(path=None, today=None):
     """This week's wall, or None. A hand-made file: anything malformed, a link off the networks we read, or a list past
     its "until" date leaves the item (or the whole wall) out; it never stops the page."""
@@ -1813,6 +1831,8 @@ def load_wall(path=None, today=None):
         parts = [{"when": _wtext(q.get("when"), 30), "who": _wtext(q.get("who"), 40), "what": _wtext(q.get("what"), 60),
                   "text": _wtext(q.get("text"), 200), "status": _wtext(q.get("status"), 30), "mine": q.get("mine") is True}
                  for q in nd["parts"][:6] if isinstance(q, dict)]
+        for q, raw in zip(parts, [q for q in nd["parts"][:6] if isinstance(q, dict)]):
+            q["piece"] = _night_piece(raw.get("piece"))
         parts = [q for q in parts if q["who"] and q["what"]]
         if parts and _wtext(nd.get("title"), 60):
             night = {"title": _wtext(nd.get("title"), 60), "lede": _wtext(nd.get("lede"), 400), "parts": parts}
@@ -1936,6 +1956,10 @@ margin-top:52px;border-top:1px solid #262B3D;position:relative}
 .sqx-part .wh{font-family:var(--mono);font-size:11px;color:#9FB3A9}.sqx-part .wo{font-weight:600;font-size:16px}
 .sqx-part .wa{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--moon);line-height:1.1}
 .sqx-part p{margin:0;font-size:14px;line-height:1.5;color:#C9D6CF}
+.sqx-piece{position:relative;max-width:62ch;margin:52px 0 0;padding-top:28px;border-top:1px solid #262B3D}
+.sqx-piece h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(30px,3.6vw,44px);line-height:1.1;color:var(--moon);margin:0 0 10px}
+.sqx-piece .wh{font-family:var(--mono);font-size:12px;color:#9FB3A9}.sqx-piece p{font-size:17px;line-height:1.65;color:#E1E9E4;margin:18px 0 0}
+.sqx-piece a{display:inline-block;margin-top:22px;color:var(--moon);font-size:14px}
 .sqx-chip{justify-self:start;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border:1px solid #4A6A5E;color:#C9D6CF}
 .sqx-chip.in{border-color:var(--moon);color:var(--moon)}
 .sqx-market{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:start}
@@ -1978,10 +2002,14 @@ def _night_html(night):
                     % (esc(q["when"]), esc(q["who"]), esc(q["what"]), esc(q["text"]),
                        '<span class="sqx-chip%s">%s</span>' % (" in" if q["mine"] else "", esc(q["status"])) if q["status"] else "")
                     for q in night["parts"])
+    pieces = "".join('<article class="sqx-piece"><h3>%s</h3><span class="wh">By %s</span>%s<a href="%s" rel="nofollow ugc noopener">'
+                     'Where it was given</a></article>'
+                     % (esc(q["piece"]["title"]), esc(q["who"]), "".join("<p>%s</p>" % esc(w) for w in q["piece"]["words"]),
+                        esc(q["piece"]["url"])) for q in night["parts"] if q.get("piece"))
     hours = "".join("<span>%02d:00</span>" % (h % 24) for h in range(20, 31))
     return ('<section class="sqx-night" id="night"><div class="sqx-moon"></div><span class="ey">In progress, together</span><h2>%s</h2>'
-            '<p class="le">%s</p><div class="sqx-hours">%s</div><div class="sqx-parts">%s</div></section>'
-            % (title, esc(night["lede"]), hours, parts))
+            '<p class="le">%s</p><div class="sqx-hours">%s</div><div class="sqx-parts">%s</div>%s</section>'
+            % (title, esc(night["lede"]), hours, parts, pieces))
 
 
 def _sellers_table(members):
