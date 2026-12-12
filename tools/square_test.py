@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit 773a8c4). Edit it there, not here.
+# Copied from the Aušrinė lab (commit e28b17f). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -1806,10 +1806,10 @@ class Wall(unittest.TestCase):
             self.assertIsNone(got, bad)
             self.assertNotIn("sqx-piece", page)
 
-    def test_the_wall_holds_eight_and_no_more(self):
-        works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(11)]
+    def test_the_wall_holds_eleven_and_no_more(self):
+        works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(14)]
         w = square.load_wall(self.wall(works=works), today="2026-12-10")
-        self.assertEqual(len(w["works"]), 8)
+        self.assertEqual(len(w["works"]), 11)
 
     def test_only_posts_on_networks_we_read_and_everything_escaped(self):
         w = square.load_wall(self.wall(), today="2026-12-10")
@@ -1819,7 +1819,7 @@ class Wall(unittest.TestCase):
         page = square.page(s, "https://atlas.example", wall=w)
         for bad in ("evil.example", "javascript:", "tre <b>", "A<b>", "Lita<i>", '"<script>"', "sqx-plate <"):
             self.assertNotIn(bad, page.split('<div class="sqx">')[1].split("<script>")[0])
-        self.assertIn("See the wall in Make", page)             # the Square points to the wall; it does not carry it
+        self.assertIn("See their work", page)             # the Square points to the wall; it does not carry it
         made = square.made_page(w, "https://atlas.example")
         self.assertIn('<svg class="sqx-mandala"', made)
         self.assertIn("Across <em>the Night</em>", made)
