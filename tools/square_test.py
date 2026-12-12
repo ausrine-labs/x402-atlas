@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit 66f9c22). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 752391a). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -1824,6 +1824,7 @@ class Wall(unittest.TestCase):
             with open(os.path.join(out, "made", "index.html"), encoding="utf-8") as f:
                 self.assertIn('<img src="sel.png" alt="A &lt;girl&gt; reads."', f.read())
             self.assertTrue(os.path.exists(os.path.join(out, "made", "sel.png")))
+            self.assertIn("<b>t</b>", square._wall_html(load()))                    # no picture: the title hangs, nothing made up
             square.write_made(out, None)
             self.assertEqual(os.listdir(os.path.join(out, "made")), ["index.html"])
 
