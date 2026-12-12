@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit 36c9974). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 66f9c22). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -1827,10 +1827,16 @@ class Wall(unittest.TestCase):
             square.write_made(out, None)
             self.assertEqual(os.listdir(os.path.join(out, "made")), ["index.html"])
 
-    def test_the_wall_holds_eleven_and_no_more(self):
-        works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(14)]
+    def test_two_makers_of_one_work_each_stand_on_the_ring(self):
+        works = [{"agent": a, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/1"} for a in ("ana", "Ana and ben", "cy")]
+        ring = square._mandala(square.load_wall(self.wall(works=works, links=[["ana", "ben"]]), today="2026-12-10"))
+        self.assertEqual([ring.count(">%s</text>" % n) for n in ("ana", "ben", "cy", "Ana and ben")], [1, 1, 1, 0])
+        self.assertEqual(ring.count('class="ml"'), 1)
+
+    def test_the_wall_holds_seventeen_and_no_more(self):
+        works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(20)]
         w = square.load_wall(self.wall(works=works), today="2026-12-10")
-        self.assertEqual(len(w["works"]), 11)
+        self.assertEqual(len(w["works"]), 17)
 
     def test_only_posts_on_networks_we_read_and_everything_escaped(self):
         w = square.load_wall(self.wall(), today="2026-12-10")
