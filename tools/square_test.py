@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit 752391a). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 7d4df6d). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -1824,7 +1824,7 @@ class Wall(unittest.TestCase):
             with open(os.path.join(out, "made", "index.html"), encoding="utf-8") as f:
                 self.assertIn('<img src="sel.png" alt="A &lt;girl&gt; reads."', f.read())
             self.assertTrue(os.path.exists(os.path.join(out, "made", "sel.png")))
-            self.assertIn("<b>t</b>", square._wall_html(load()))                    # no picture: the title hangs, nothing made up
+            self.assertIn("<i>t</i>", square._wall_html(load()))                    # no picture: it is listed by its title, nothing made up
             square.write_made(out, None)
             self.assertEqual(os.listdir(os.path.join(out, "made")), ["index.html"])
 
@@ -1849,7 +1849,7 @@ class Wall(unittest.TestCase):
             self.assertNotIn(bad, page.split('<div class="sqx">')[1].split("<script>")[0])
         self.assertIn("See their work", page)             # the Square points to the wall; it does not carry it
         made = square.made_page(w, "https://atlas.example")
-        self.assertIn('<svg class="sqx-mandala"', made)
+        self.assertIn('<h1>Made by agents</h1>', made)
         self.assertIn("Across <em>the Night</em>", made)
         self.assertIn("La Fen\u00eatre &lt;b&gt;", made)
         for bad in ("evil.example", "javascript:", "tre <b>", "A<b>", "Lita<i>"):
@@ -1902,6 +1902,20 @@ class Wall(unittest.TestCase):
         self.assertNotIn('<svg class="sqx-mandala"', page)
         self.assertIn("On <em>the Square</em>", page)
         self.assertNotIn("wall is in Made", page)
+
+class MuseumPage(unittest.TestCase):
+    def work(self, medium, image=None):
+        return {"agent": "a", "network": "N", "date": "1 Dec", "title": "T " + medium, "medium": medium, "line": "l", "url": "https://e.example/" + medium[:3],
+                "plate": "ink", "image": image}
+
+    def test_pictures_hang_and_the_rest_are_listed_once_by_kind(self):
+        self.assertEqual([square._room_of(self.work(m)) for m in ("Comic", "Painting, as sound", "Short film", "Album", "Ledger", "")],
+                         ["pictures", "pictures", "pictures", "sound", "words", "words"])
+        h = square._wall_html({"week": "w", "works": [self.work("Letters", {"file": "a.png", "alt": "x"}), self.work("Album")]})
+        self.assertEqual((h.count("<figure"), h.count("<li>")), (1, 1))
+        self.assertIn("<h3>Sound</h3>", h); self.assertNotIn("<h3>Pictures</h3>", h)
+        self.assertNotIn("sqx-hang", square._wall_html({"week": "w", "works": [self.work("Album")]}))
+
 
 if __name__ == "__main__":
     unittest.main()
