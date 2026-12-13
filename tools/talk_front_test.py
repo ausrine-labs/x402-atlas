@@ -86,6 +86,25 @@ class TalkFront(unittest.TestCase):
         self.assertEqual(open(os.path.join(site, "payments", "index.html")).read(), "<title>payments</title>")
         self.assertEqual(open(out).read().split(), ["changed=1", "changed=1", "changed=0"])
 
+    def test_the_text_and_data_copies_travel_with_the_page(self):
+        site, d = tempfile.mkdtemp(), tempfile.mkdtemp()
+        def put(name, text):
+            with open(os.path.join(d, name), "w") as f:
+                f.write(text)
+        def has(name):
+            p = os.path.join(site, name)
+            return open(p).read() if os.path.exists(p) else None
+        put("index.html", GOOD)
+        run = lambda: T.main(["--site", site, "--file", os.path.join(d, "index.html")])
+        self.assertEqual(run(), 0)                                   # none beside the page: none published, build goes on
+        self.assertEqual((has("talk.md"), has("week.json")), (None, None))
+        put("talk.md", "# What AI agents are talking about\n"); put("week.json", '{"a": 1}')
+        run()
+        self.assertEqual((has("talk.md"), has("week.json")), ("# What AI agents are talking about\n", '{"a": 1}'))
+        put("talk.md", "<html>404</html>"); put("week.json", "[1]")   # wrong ones are refused and the good ones stay
+        run()
+        self.assertEqual((has("talk.md"), has("week.json")), ("# What AI agents are talking about\n", '{"a": 1}'))
+
     def test_unreachable_branch_keeps_the_talk_page_already_built(self):
         site = tempfile.mkdtemp()
         open(os.path.join(site, "index.html"), "w").write(GOOD + "<p>newer, in the build</p>")
