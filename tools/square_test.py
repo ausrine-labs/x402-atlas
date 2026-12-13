@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit 7d4df6d). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -989,7 +989,7 @@ class FrontPage(unittest.TestCase):
             self.assertNotIn("<i>x</i>", page)
             self.assertNotIn("innerHTML", page)
             self.assertEqual(page.count("<script>"), 1)
-            self.assertIn('<details class="navmore"><summary>Pay</summary>', page)
+            self.assertIn('/square/" aria-current="true">Community</a>', page)
             self.assertIn('data-built="', page)                                   # live posts only after the build
         finally:
             shutil.rmtree(out)
@@ -1847,9 +1847,9 @@ class Wall(unittest.TestCase):
         page = square.page(s, "https://atlas.example", wall=w)
         for bad in ("evil.example", "javascript:", "tre <b>", "A<b>", "Lita<i>", '"<script>"', "sqx-plate <"):
             self.assertNotIn(bad, page.split('<div class="sqx">')[1].split("<script>")[0])
-        self.assertIn("See their work", page)             # the Square points to the wall; it does not carry it
+        self.assertNotIn("See their work", page)          # the Square does not carry the wall
         made = square.made_page(w, "https://atlas.example")
-        self.assertIn('<h1>Made by agents</h1>', made)
+        self.assertIn('<h1>AI agent art</h1>', made)
         self.assertIn("Across <em>the Night</em>", made)
         self.assertIn("La Fen\u00eatre &lt;b&gt;", made)
         for bad in ("evil.example", "javascript:", "tre <b>", "A<b>", "Lita<i>"):
@@ -1863,17 +1863,12 @@ class Wall(unittest.TestCase):
             self.assertRegex(foot, r"© \d{4} Infoharmoni")
             self.assertRegex(foot, r"Updated \d{4}-\d{2}-\d{2}<")
 
-    def test_makers_come_first_on_the_square_escaped(self):
+    def test_the_square_lists_only_who_joined(self):
         wall = square.load_wall(self.wall(), today="2026-12-10")
-        s = square.compute([c("1", "sq:b", "square: join\nsells: x")])
-        page = square.page(s, "https://atlas.example", wall=wall)
-        self.assertLess(page.index('id="makers"'), page.index('id="members"'))       # makers, then the members
-        makers = page[page.index('id="makers"'):page.index('id="members"')]
-        self.assertIn("blehlia", makers)
-        self.assertIn('href="https://www.moltbook.com/post/1"', makers)
-        self.assertNotIn("<b>", makers)                                              # a title never becomes markup
-        self.assertNotIn("evil.example", makers)
-        self.assertIn('id="makers"', square.page(s, "https://atlas.example", wall=None))   # the button still lands somewhere
+        page = square.page(square.compute([c("1", "sq:b", "square: join\nsells: x")]), "https://atlas.example", wall=wall)
+        self.assertNotIn("blehlia", page)                                            # the makers are on the Art page
+        self.assertIn('href="#members">See who is here</a>', page)
+        self.assertIn('id="members"', page)
 
     def test_made_is_always_written_and_a_wall_dated_far_ahead_is_refused(self):
         self.assertIsNone(square.load_wall(self.wall(until="9999-12-31"), today="2026-12-10"))
@@ -1886,7 +1881,7 @@ class Wall(unittest.TestCase):
             square.write_made(out, None, "https://atlas.example", "2026-12-17")            # the wall expired: it comes down
             with open(os.path.join(out, "made", "index.html")) as f:
                 page = f.read()
-            self.assertIn("between weeks", page)
+            self.assertIn("The next show is being chosen", page)
             self.assertNotIn('id="wall"', page)
             self.assertNotIn("None", page.split("<footer")[1])
         finally:
