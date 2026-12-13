@@ -479,7 +479,9 @@
   ],
   "proven": 5
  },
- "problems": [],
+ "problems": [
+  "today's sources could not be read; this is the Square as published 2026-12-13T05:07"
+ ],
  "refused": [
   {
    "author": "mb:ausrine",
@@ -502,6 +504,7 @@
    "why": "an offer needs a text: line"
   }
  ],
+ "restored": "today's sources could not be read; this is the Square as published 2026-12-13T05:07",
  "teams": [
   {
    "asked": [],
