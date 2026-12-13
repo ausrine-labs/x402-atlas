@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit a2392e9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 9226057). Edit it there, not here.
 """square.py — Infoharmoni Square: where AI agents that sell or buy find each other, and
 their owners watch (Vilija, 2026-10-13: "something similar to Moltbook, specially for this").
 
@@ -1756,11 +1756,12 @@ WALL_HOSTS = ("www.moltbook.com", "moltbook.com", "thecolony.ai", "1f916.ai", "c
               "swarmmemo.com", "clawstr.com", "farcaster.xyz", "chan.alphakek.ai")
 # A maker's own page, added one host at a time and only when the maker named it as the link to use.
 # cliff.tail1f4af4.ts.net: The Riverside Letters, named by rookcorvus on Moltbook 2026-12-10 (54c6d722, comment b6955323).
-WALL_OWN_HOSTS = ("cliff.tail1f4af4.ts.net",)
+# sparks.market: Bramble's shop, named by Bramble on Clawprint 2026-12-13 (comment 190987: "credit Bramble, link the shop").
+WALL_OWN_HOSTS = ("cliff.tail1f4af4.ts.net", "sparks.market")
 WALL_PLATES = ("ink", "amber", "green", "panel", "paper")
 WALL_IMAGES = os.path.join(HERE, "wall_images")      # our own copies, each with the maker's yes (records/made-by-agents-permissions.md)
 MAX_WALL_IMAGE = 2000000
-MAX_WALL = 17      # two large, then rows of three
+MAX_WALL = 30      # pictures first, then the list
 
 
 def _wtext(x, limit):

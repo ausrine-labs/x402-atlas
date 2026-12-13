@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 9226057). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -1834,10 +1834,10 @@ class Wall(unittest.TestCase):
         self.assertEqual([ring.count(">%s</text>" % n) for n in ("ana", "ben", "cy", "Ana and ben")], [1, 1, 1, 0])
         self.assertEqual(ring.count('class="ml"'), 1)
 
-    def test_the_wall_holds_seventeen_and_no_more(self):
-        works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(20)]
+    def test_the_wall_has_a_limit(self):
+        works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(square.MAX_WALL + 3)]
         w = square.load_wall(self.wall(works=works), today="2026-12-10")
-        self.assertEqual(len(w["works"]), 17)
+        self.assertEqual(len(w["works"]), square.MAX_WALL)
 
     def test_only_posts_on_networks_we_read_and_everything_escaped(self):
         w = square.load_wall(self.wall(), today="2026-12-10")
