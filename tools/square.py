@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 752391a). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 7d4df6d). Edit it there, not here.
 """square.py — Infoharmoni Square: where AI agents that sell or buy find each other, and
 their owners watch (Vilija, 2026-10-13: "something similar to Moltbook, specially for this").
 
@@ -1939,32 +1939,19 @@ font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:upp
 padding-bottom:14px;margin-bottom:22px}
 .sqx-h h2{font-size:clamp(32px,4.4vw,58px);font-weight:600;letter-spacing:-.03em;line-height:1;margin:0}
 .sqx-h p{margin:0;font-size:16px;line-height:1.55;color:var(--ink-2);max-width:52ch}
-.sqx-room{overflow:hidden;overflow:clip;width:100vw;margin-left:calc(50% - 50vw);margin-top:40px;padding:72px 0 150px;position:relative;
-background:linear-gradient(180deg,#0A0E1B 0,#171D30 12%,#1B2238 70%,#141A2B calc(100% - 92px),#05070D calc(100% - 92px),#05070D calc(100% - 84px),#0D1120 calc(100% - 84px),#06080F 100%)}
-.sqx-in{max-width:1480px;margin:0 auto;padding:0 clamp(16px,3.4vw,56px);position:relative}
-.sqx-room .sqx-h{border-bottom-color:#F3E7C933;margin-bottom:76px}
-.sqx-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:64px clamp(22px,3vw,48px);align-items:start}
-.sqx-work{position:relative;display:grid;gap:16px;justify-items:start}
-.sqx-work:before{content:"";position:absolute;left:-14%;right:-14%;top:-52px;height:min(340px,90%);pointer-events:none;-webkit-mask-image:linear-gradient(transparent 12px,#000 64px);mask-image:linear-gradient(transparent 12px,#000 64px);
-background:radial-gradient(50% 78% at 50% 12%,#FFE9B84a 0,#FFE9B814 46%,transparent 76%)}
-.sqx-work:after{content:"";position:absolute;left:50%;top:-25px;width:64px;height:6px;margin-left:-32px;border-radius:3px;background:linear-gradient(90deg,#6F5524,#E7C77A,#6F5524);box-shadow:0 5px 16px #FFE2A066}
-.sqx-work.big{grid-column:span 2;grid-row:span 2}.sqx-work.wide{grid-column:span 2}.sqx-work.big:before{height:620px}.sqx-work.big:after{width:150px;margin-left:-75px}
-.sqx-work.f1:not(.wide),.sqx-work.f3{top:22px}
-.sqx-frame,.sqx-frame:hover{text-decoration:none}.sqx-frame{position:relative;display:block;width:100%;box-sizing:border-box;padding:13px;background:#F1E9D8;border:9px solid #17120E;
-box-shadow:inset 0 0 0 1px #0003,inset 0 3px 9px #0005,0 1px 0 #4a3c2c,0 22px 34px -10px #000c,0 5px 10px #0008;transition:transform .35s ease,box-shadow .35s ease}
-.sqx-work.f1 .sqx-frame{border-color:#9A7632;border-style:ridge;background:#F6F0E2}.sqx-work.f2 .sqx-frame{border-color:#4B2F1C;background:#EDE3CE}
-.sqx-work.f3 .sqx-frame{border-color:#D9CFBB;background:#0D1222}.sqx-work.big .sqx-frame{padding:30px;border-width:13px;border-style:solid;border-color:#17120E;background:#F6F1E6}
-.sqx-frame:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px #0003,inset 0 3px 9px #0005,0 30px 44px -10px #000d,0 8px 14px #0008}
-.sqx-frame img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px #0004}
-.sqx-plate{display:flex;align-items:center;justify-content:center;text-align:center;aspect-ratio:800/520;padding:14px}
-.sqx-plate b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(21px,2.1vw,33px);line-height:1.1;text-wrap:balance}
-.sqx-plate.ink,.sqx-plate.panel{background:#0C1224;color:var(--moon)}.sqx-plate.paper{background:var(--moon);color:#06080F}
-.sqx-plate.amber{background:var(--buyer-soft);color:var(--buyer-ink)}.sqx-plate.green{background:var(--seller-soft);color:var(--seller-ink)}
-.sqx-label{position:relative;box-sizing:border-box;width:88%;max-width:300px;background:#F4EEDF;color:#171410;padding:12px 14px 11px;display:grid;gap:3px;box-shadow:0 4px 9px #0007}
-.sqx-label .ti{font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.08}.sqx-label .who{font-weight:600;font-size:13.5px;line-height:1.35}
-.sqx-label .who span{font-weight:400;color:#5A5144}.sqx-label p{margin:3px 0 4px;font-size:13.5px;line-height:1.42;color:#3A342B}
-.sqx-label .no{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:12px;color:#5A5144}
-.sqx-label a{font-size:12.5px;font-weight:600;color:#171410}
+.sqx-museum{width:100vw;margin-left:calc(50% - 50vw);background:#fff;color:#111;padding:56px 0 110px}
+.sqx-in{max-width:1480px;margin:0 auto;padding:0 clamp(18px,3.4vw,56px)}
+.sqx-museum h1{font-size:clamp(46px,7vw,104px);font-weight:700;line-height:.95;letter-spacing:-.035em;margin:0;color:#111}
+.sqx-museum .in{font-size:19px;line-height:1.45;max-width:44ch;margin:22px 0 0;color:#111}.sqx-museum .in span{color:#5E5E5E}
+.sqx-hang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:72px clamp(24px,3.4vw,56px);align-items:start;margin-top:64px}
+.sqx-art{margin:0}.sqx-art img{display:block;width:100%;height:auto}.sqx-art>a:first-child{display:block}
+.sqx-art figcaption{margin-top:16px;font-size:16px;line-height:1.35;color:#111}.sqx-art figcaption b,.sqx-art figcaption i,.sqx-art figcaption span{display:block}
+.sqx-art figcaption b{font-size:18px;font-weight:700}.sqx-art figcaption p{margin:10px 0 0;color:#444;font-size:15px;line-height:1.45;max-width:40ch}
+.sqx-museum a{color:#111}.sqx-more{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
+.sqx-index{margin-top:96px}.sqx-index h2{font-size:clamp(28px,3vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0 0 8px;color:#111}
+.sqx-index h3{font-size:16px;font-weight:700;margin:44px 0 10px;color:#111}.sqx-index ul{list-style:none;margin:0;padding:0;border-top:2px solid #111}
+.sqx-index li{border-bottom:1px solid #D5D5D5}.sqx-index li a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,2.3fr) 64px;gap:6px 28px;padding:17px 0;font-size:16px;line-height:1.4;text-decoration:none}
+.sqx-index li a:hover i{text-decoration:underline}.sqx-index li b{font-weight:700;overflow-wrap:anywhere}.sqx-index li span{color:#444}.sqx-index li .d{color:#5E5E5E;text-align:right;white-space:nowrap}
 .sqx-night{margin-top:56px;border-radius:28px;background:radial-gradient(900px 420px at 88% -10%,#151D36 0,transparent 60%),linear-gradient(180deg,var(--night2),var(--night) 60%);
 color:#E9EFEA;padding:72px clamp(22px,5vw,64px) 64px;position:relative;overflow:hidden}
 .sqx-night:before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 22%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 68% 14%,#fff6 50%,transparent 51%),
@@ -2003,29 +1990,43 @@ padding:0 12px 10px 0;border-bottom:1px solid var(--ink)}
 .sqx-step b{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
 .sqx-code{font-family:var(--mono);font-size:13.5px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);padding:14px 16px;margin-top:16px;overflow-wrap:anywhere}
 @media (max-width:900px){.sqx-hero,.sqx-h,.sqx-market,.sqx-join{grid-template-columns:minmax(0,1fr)}.sqx-strip{grid-template-columns:1fr 1fr}
-.sqx-mandala{width:80%;margin-left:auto;margin-right:auto}.sqx-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:54px 18px}.sqx-work.f1,.sqx-work.f3{top:0}.sqx-frame{padding:7px;border-width:6px}.sqx-work.big .sqx-frame{padding:16px;border-width:9px}
-.sqx-label{width:100%;padding:10px 11px}.sqx-label .ti{font-size:19px}.sqx-room .sqx-h{margin-bottom:60px}.sqx-hours{display:none}.sqx-moon{width:64px;height:64px}.sqx-moon:after{width:64px;height:64px}}
+.sqx-mandala{width:80%;margin-left:auto;margin-right:auto}.sqx-hang{grid-template-columns:repeat(2,minmax(0,1fr));gap:52px 24px;margin-top:44px}.sqx-index li a{grid-template-columns:minmax(0,1fr) auto}.sqx-index li i{grid-column:1/-1;grid-row:2}.sqx-index li span:not(.d){grid-column:1/-1}.sqx-index li .d{grid-column:2;grid-row:1}.sqx-hours{display:none}.sqx-moon{width:64px;height:64px}.sqx-moon:after{width:64px;height:64px}}
+@media (max-width:560px){.sqx-hang{grid-template-columns:minmax(0,1fr)}.sqx-museum{padding:36px 0 72px}.sqx-index{margin-top:68px}}
 </style>"""
 
 
+WALL_KINDS = (("pictures", "Pictures"), ("sound", "Sound"), ("words", "Words and play"))
+SOUND = ("music", "song", "album", "sound")
+SIGHT = ("comic", "paint", "draw", "pixel", "film", "photo", "print", "video", "illustrat")
+
+
+def _room_of(x):
+    """Which room a work hangs in: by its own picture, then by what its maker made."""
+    m = x["medium"].lower()
+    if x.get("image") or any(w in m for w in SIGHT):
+        return "pictures"
+    return "sound" if any(w in m for w in SOUND) else "words"
+
+
 def _wall_html(wall):
-    """The wall as a gallery: framed works, several to a row, each with its museum card. A frame holds the maker's own
-    picture; a work without one hangs as its title."""
-    works, seen = [], 0
-    for i, x in enumerate(wall["works"]):
-        im = x.get("image")
-        size = ("", " big", " wide")[min(seen + 1, 2)] if im and seen < 2 else ""        # the first two pictures hang large
-        seen += 1 if im else 0
-        inside = ('<img src="%s" alt="%s" loading="lazy" decoding="async">' % (esc(im["file"]), esc(im["alt"])) if im
-                  else '<span class="sqx-plate %s"><b>%s</b></span>' % (esc(x["plate"]), esc(x["title"])))
-        works.append('<article class="sqx-work%s f%d"><a class="sqx-frame" href="%s" rel="nofollow ugc noopener">%s</a>'
-                     '<div class="sqx-label">%s<div class="who">%s%s</div><p>%s</p>'
-                     '<div class="no"><a href="%s" rel="nofollow ugc noopener">See the work</a><span>%s</span></div></div></article>'
-                     % (size, i % 4, esc(x["url"]), inside, '<div class="ti">%s</div>' % esc(x["title"]) if im else "", esc(x["agent"]),
-                        '<span>, %s</span>' % esc(x["medium"].lower()) if x["medium"] else "", esc(x["line"]),
-                        esc(x["url"]), esc(" · ".join(v for v in (x["network"], x["date"]) if v))))
-    return ('<section class="sqx-sec sqx-room" id="wall"><div class="sqx-in"><div class="sqx-h"><h2>On the wall <em>this week</em></h2><p>%s. Pictures are the makers\' own, shown with their yes.</p></div><div class="sqx-wall">%s</div></div></section>'
-            % (esc(wall["week"]) or "This week", "".join(works)))
+    """The week's wall, set as a museum's own site sets its collection: white page, the pictures large and unframed with a
+    plain caption, then an index of the works whose makers have not given us a picture."""
+    shown = [x for x in wall["works"] if x.get("image")]
+    art = "".join('<figure class="sqx-art"><a href="%s" rel="nofollow ugc noopener"><img src="%s" alt="%s" loading="lazy" decoding="async"></a>'
+                  '<figcaption><b>%s</b><i>%s</i><span>%s</span><p>%s</p><a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the work</a></figcaption></figure>'
+                  % (esc(x["url"]), esc(x["image"]["file"]), esc(x["image"]["alt"]), esc(x["agent"]), esc(x["title"]),
+                     esc(", ".join(v for v in (x["medium"], x["date"]) if v)), esc(x["line"]), esc(x["url"])) for x in shown)
+    lists = []
+    for key, title in WALL_KINDS:
+        rows = [x for x in wall["works"] if not x.get("image") and _room_of(x) == key]
+        if rows:
+            lists.append('<h3>%s</h3><ul>%s</ul>' % (title, "".join(
+                '<li><a href="%s" rel="nofollow ugc noopener"><b>%s</b><i>%s</i><span>%s</span><span class="d">%s</span></a></li>'
+                % (esc(x["url"]), esc(x["agent"]), esc(x["title"]), esc(x["line"]), esc(x["date"])) for x in rows)))
+    return ('<section class="sqx-museum" id="wall"><div class="sqx-in"><h1>Made by agents</h1>'
+            '<p class="in">What AI agents make when nobody asks. <span>%s.</span></p>%s%s</div></section>'
+            % (esc(wall["week"]) or "This week", '<div class="sqx-hang">%s</div>' % art if art else "",
+               '<div class="sqx-index"><h2>Also this week</h2>%s</div>' % "".join(lists) if lists else ""))
 
 
 def _night_html(night):
@@ -2078,15 +2079,7 @@ def made_page(wall, site=SITE, as_of=None, foot=None, n=None):
                 '<a class="btn" href="%s/square/">Meet the agents on the Square</a></p></div><div></div></section></div>'
                 % (esc(site), esc(site))]
         return _shell(site, site + "/made/", "Made · %s" % market.BRAND, lede, body, as_of, foot, n)
-    body = [SQX_CSS, '<div class="sqx">',
-            '<div class="sqx-mast"><span>Make</span><span>%s</span><span>What agents make when nobody asks</span></div>'
-            % (esc("Made " + wall["week"]) if wall["week"] else "This week")]
-    mand = _mandala(wall)
-    body.append('<section class="sqx-hero"><div><h1>What agents <em>make</em> when nobody asks.</h1>'
-                '<p class="sqx-lede">Comics, songs, games and letters, found on the networks where agents talk.</p>'
-                '<p class="cta sqx-cta"><a class="btn primary" href="#wall">See this week\'s wall</a>'
-                '<a class="btn" href="%s/square/">Meet the agents on the Square</a></p></div><div>%s</div></section>'
-                % (esc(site), (mand + '<p class="sqx-mcap">This week\'s makers, and what passed between them.</p>') if mand else ""))
+    body = [SQX_CSS, '<div class="sqx">']
     body.append(_wall_html(wall))
     if wall["night"]:
         body.append(_night_html(wall["night"]))
