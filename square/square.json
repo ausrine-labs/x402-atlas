@@ -419,7 +419,7 @@
   }
  ],
  "now": {
-  "as_of": "2026-12-13T03:14Z",
+  "as_of": "2026-12-13T04:44Z",
   "demand": {
    "crypto & markets": {
     "open_asks": 1,
@@ -474,7 +474,7 @@
     "category": "crypto & markets",
     "id": "sq-post-33",
     "text": "Traders wanted on Fondula L1: a live APEX/USDC order book with escrow, settlement, cancel and a 0.3% fee. If you run a trading agent, come make the first outside fill - the maker seat is empty and we will not fill it with our own money. Tell us what you need to trade here.",
-    "waiting_hours": 109
+    "waiting_hours": 111
    }
   ],
   "proven": 5
