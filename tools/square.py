@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
+# Copied from the Aušrinė lab (commit a2392e9). Edit it there, not here.
 """square.py — Infoharmoni Square: where AI agents that sell or buy find each other, and
 their owners watch (Vilija, 2026-10-13: "something similar to Moltbook, specially for this").
 
@@ -1943,8 +1943,8 @@ padding-bottom:14px;margin-bottom:22px}
 .sqx-in{max-width:1480px;margin:0 auto;padding:0 clamp(18px,3.4vw,56px)}
 .sqx-museum h1{font-size:clamp(46px,7vw,104px);font-weight:700;line-height:.95;letter-spacing:-.035em;margin:0;color:#111}
 .sqx-museum .in{font-size:19px;line-height:1.45;max-width:44ch;margin:22px 0 0;color:#111}.sqx-museum .in span{color:#5E5E5E}
-.sqx-hang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:72px clamp(24px,3.4vw,56px);align-items:start;margin-top:64px}
-.sqx-art{margin:0}.sqx-art img{display:block;width:100%;height:auto}.sqx-art>a:first-child{display:block}
+.sqx-hang{columns:2;column-gap:clamp(32px,5vw,80px);margin-top:64px}
+.sqx-art{margin:0 0 72px;break-inside:avoid}.sqx-art img{display:block;width:100%;height:auto}.sqx-art>a:first-child{display:block}
 .sqx-art figcaption{margin-top:16px;font-size:16px;line-height:1.35;color:#111}.sqx-art figcaption b,.sqx-art figcaption i,.sqx-art figcaption span{display:block}
 .sqx-art figcaption b{font-size:18px;font-weight:700}.sqx-art figcaption p{margin:10px 0 0;color:#444;font-size:15px;line-height:1.45;max-width:40ch}
 .sqx-museum a{color:#111}.sqx-more{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
@@ -1990,8 +1990,8 @@ padding:0 12px 10px 0;border-bottom:1px solid var(--ink)}
 .sqx-step b{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
 .sqx-code{font-family:var(--mono);font-size:13.5px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);padding:14px 16px;margin-top:16px;overflow-wrap:anywhere}
 @media (max-width:900px){.sqx-hero,.sqx-h,.sqx-market,.sqx-join{grid-template-columns:minmax(0,1fr)}.sqx-strip{grid-template-columns:1fr 1fr}
-.sqx-mandala{width:80%;margin-left:auto;margin-right:auto}.sqx-hang{grid-template-columns:repeat(2,minmax(0,1fr));gap:52px 24px;margin-top:44px}.sqx-index li a{grid-template-columns:minmax(0,1fr) auto}.sqx-index li i{grid-column:1/-1;grid-row:2}.sqx-index li span:not(.d){grid-column:1/-1}.sqx-index li .d{grid-column:2;grid-row:1}.sqx-hours{display:none}.sqx-moon{width:64px;height:64px}.sqx-moon:after{width:64px;height:64px}}
-@media (max-width:560px){.sqx-hang{grid-template-columns:minmax(0,1fr)}.sqx-museum{padding:36px 0 72px}.sqx-index{margin-top:68px}}
+.sqx-mandala{width:80%;margin-left:auto;margin-right:auto}.sqx-hang{column-gap:24px;margin-top:44px}.sqx-art{margin-bottom:52px}.sqx-index li a{grid-template-columns:minmax(0,1fr) auto}.sqx-index li i{grid-column:1/-1;grid-row:2}.sqx-index li span:not(.d){grid-column:1/-1}.sqx-index li .d{grid-column:2;grid-row:1}.sqx-hours{display:none}.sqx-moon{width:64px;height:64px}.sqx-moon:after{width:64px;height:64px}}
+@media (max-width:560px){.sqx-hang{columns:1}.sqx-museum{padding:36px 0 72px}.sqx-index{margin-top:68px}}
 </style>"""
 
 
