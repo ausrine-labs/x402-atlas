@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
 """rails_page_test.py — /rails/: the rails file is checked, the page is built from it, and the Atlas's
 own numbers come from the flow files with the brief's rules. No network.
 
@@ -292,9 +292,9 @@ class Page(unittest.TestCase):
 
 
 class Nav(unittest.TestCase):
-    def test_rails_is_in_the_explore_menu(self):
-        panel = atlas_style.HEAD.split("<summary>Pay</summary>")[1].split("</details>")[0]
-        self.assertIn('<a href="%(root)s/where/">Where</a><a href="%(root)s/rails/">Rails</a>', panel)
+    def test_rails_is_on_the_payments_page(self):
+        import front_door
+        self.assertIn("/rails/", [u for _w, _d, u in front_door.MORE])
 
 
 if __name__ == "__main__":

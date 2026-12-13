@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
 """operator_pages_test.py — a page for every wallet group, from a synthetic rollup. No network.
 
     python3 operator_pages_test.py
@@ -147,7 +147,6 @@ class Unclaimed(unittest.TestCase):
     def test_the_host_page_links_to_its_group(self):
         html = self.page("s", "gamma.aslan.example", "index.html")
         self.assertIn('The group’s page: <a href="https://example.test/atlas/o/aslan.example/">aslan.example</a>', html)
-        self.assertIn("Operators</a>", html)                                          # the nav has the room
 
     def test_the_sitemap_lists_the_group_pages(self):
         sm = self.page("sitemap-sellers.xml")

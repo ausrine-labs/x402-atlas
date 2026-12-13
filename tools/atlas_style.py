@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
 """atlas_style.py — the one look of the Infoharmoni Atlas: stylesheet, header, footer.
 
 Every page the site build writes carries the same three things, written here once:
@@ -72,8 +72,6 @@ a.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;col
 .brand svg.logo{width:34px;height:34px}
 .brand .bname{font:600 21px/1.1 var(--sans);letter-spacing:-.02em;white-space:nowrap}
 .brand .bsep{width:1px;height:20px;background:var(--under);margin:0 2px}.brand .bprod{font:500 21px/1.1 var(--sans);letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap}
-.netchips{display:inline-flex;gap:6px}
-.chip-sm{font:500 11px/1 var(--mono);padding:4px 7px;border:1px solid var(--rule);border-radius:999px;color:var(--ink-2);white-space:nowrap}
 form.hsearch{flex:1 1 260px;max-width:400px;margin:0}
 form.hsearch input{width:100%;height:40px;padding:0 14px;font:15px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px}
 nav.main{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:auto;font-size:15px;font-weight:500}
@@ -81,11 +79,9 @@ nav.main a{text-decoration:none;color:var(--ink);padding:4px 0;white-space:nowra
 nav.main a:hover{text-decoration:underline;text-decoration-color:var(--ink)}
 nav.main a.pro{padding:4px 12px;border-radius:8px;background:var(--ink);color:#fff}
 nav.main a.pro:hover{text-decoration:none;background:var(--seller-ink)}
-nav.main{align-items:center}details.navmore{position:relative}details.navmore summary{list-style:none;cursor:pointer;padding:4px 0;white-space:nowrap}
-details.navmore summary::-webkit-details-marker{display:none}details.navmore summary::after{content:" ▾";font-size:11px;color:var(--muted)}
-details.navmore[open] summary{text-decoration:underline}.navpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:170px;
-background:var(--paper);border:1px solid var(--rule);border-radius:10px;box-shadow:0 10px 30px rgba(16,42,35,.10);padding:6px;display:grid}
-.navpanel a{padding:7px 10px!important;border-radius:6px}.navpanel a:hover{background:var(--panel);text-decoration:none!important}
+nav.main{align-items:center}nav.main a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:var(--acc)}
+nav.row{border-top:1px solid var(--rule)}nav.row>div{max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto;padding:0 var(--gutter);display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;font-size:14.5px}
+nav.row a{flex:none;padding:11px 0;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent}nav.row a:hover{color:var(--ink)}nav.row a[aria-current]{color:var(--ink);border-color:var(--acc)}
 /* page frame */
 main{display:block;max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto;padding:0 var(--gutter)}
 h1{font:600 clamp(32px,5.4vw,60px)/1.04 var(--sans);letter-spacing:-.035em;margin:40px 0 12px;overflow-wrap:anywhere;max-width:22ch;text-wrap:balance}
@@ -131,7 +127,7 @@ ul.cav{color:var(--ink-2);font-size:15px;padding-left:20px;max-width:76ch}ul.cav
 .card{border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);padding:12px 16px;margin:12px 0}.card h3{margin:0 0 4px}.feed{padding-left:18px}.feed li{margin:10px 0}.feed .replies{margin:6px 0 0;padding-left:16px;border-left:2px solid var(--rule)}.vouch{font-size:14px}.now{background:var(--panel);border:1px solid var(--rule);border-radius:var(--radius);padding:10px 14px;font-size:14px}.pill.founding{background:#FFF4D6;border-color:#E0A93B}.pill.proven{background:var(--seller-soft);border-color:var(--seller)}
 .sq-hero{padding:8px 0 4px;max-width:780px}.sq-hero h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}.cta .btn{display:inline-flex;margin:0;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:var(--paper);
-color:var(--ink);text-decoration:none;font-weight:600}.cta .btn:hover{background:var(--panel);color:var(--ink)}.cta .btn.primary{background:var(--ink);color:#fff}.cta .btn.primary:hover{background:var(--seller-ink)}
+color:var(--ink);text-decoration:none;font-weight:600}.cta .btn:hover{background:var(--panel);color:var(--ink)}.cta .btn.primary{background:var(--ink);color:var(--paper)}.cta .btn.primary:hover{background:var(--seller-ink)}
 .fine{font-size:13.5px}.small-h{font-size:14px;margin:6px 0}
 .sq-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 6px}.sq-stats div{border:1px solid var(--rule);
 border-radius:14px;padding:14px 16px;background:var(--paper)}.sq-stats b{display:block;font-size:28px;letter-spacing:-.02em}
@@ -156,7 +152,7 @@ details.howto{margin:26px 0;border-top:1px solid var(--rule);padding-top:12px}de
 /* the Board (board.py): the week's money per day, and what each seller sells */
 .board td.days{font:12.5px/1.45 var(--mono);white-space:nowrap;color:var(--ink-2)}.board td.sells{min-width:26ch;max-width:44ch;font-size:14px;color:var(--ink-2)}.board td.shape{white-space:nowrap}
 /* buttons, boxes, cards */
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:#fff;font:600 15px var(--sans);text-decoration:none;border:1px solid var(--ink);cursor:pointer}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--paper);font:600 15px var(--sans);text-decoration:none;border:1px solid var(--ink);cursor:pointer}
 .btn:hover{background:var(--seller-ink);border-color:var(--seller-ink);text-decoration:none}
 .btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--rule)}.btn.ghost:hover{border-color:var(--ink);background:var(--paper)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
@@ -242,7 +238,7 @@ figure.net figcaption{padding:10px 18px;border-top:1px solid var(--rule);font-si
 .fp-sub{font-size:19px;line-height:1.5;color:#3A3A3E;max-width:46ch;margin:0 0 28px}
 .fp-cta{display:flex;gap:10px;flex-wrap:wrap}
 .fp-btn{padding:11px 19px;border-radius:999px;font-weight:500;font-size:15px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;background:var(--paper)}
-.fp-btn.dark{background:var(--ink);color:#fff}.fp-btn:hover{text-decoration:none;opacity:.9}
+.fp-btn.dark{background:var(--ink);color:var(--paper)}.fp-btn:hover{text-decoration:none;opacity:.9}
 .fp-feed{border:1px solid var(--fp-hair);border-radius:18px;padding:18px 18px 6px;background:var(--paper);box-shadow:0 10px 30px rgba(0,0,0,.05)}
 .fp-feed .fhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}.fp-feed .fhd b{font-size:14px}.fp-feed .fhd span{font-size:12px;color:var(--fp-mut)}
 #fp-feed{list-style:none;margin:0;padding:0;height:396px;overflow:hidden}
@@ -260,7 +256,7 @@ figure.net figcaption{padding:10px 18px;border-top:1px solid var(--rule);font-si
 .fp-offer a{padding:18px 20px 18px 0;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink)}.fp-offer a+a{padding-left:20px;border-left:1px solid var(--fp-hair)}
 .fp-offer a:hover b{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
 .fp-offer .on{font:500 12px var(--mono);color:#D9480F}.fp-offer b{font-size:16px;font-weight:600;letter-spacing:-.015em;line-height:1.3}.fp-offer .pr{font-size:12.5px;color:var(--fp-mut)}
-.fp-kpi{display:grid;grid-template-columns:repeat(5,1fr);margin:0;border-top:1px solid var(--fp-hair)}
+.fp-kpi{display:grid;grid-template-columns:repeat(5,1fr);margin:36px 0 0;border-top:1px solid var(--fp-hair)}
 .fp-kpi div{padding:16px 0}.fp-kpi div+div{padding-left:22px;border-left:1px solid var(--fp-hair)}
 .fp-kpi dt{font-size:12.5px;color:var(--fp-mut)}.fp-kpi dd{margin:6px 0 0;font:500 28px/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .fp-kpi .acc{color:#D9480F}
@@ -301,6 +297,9 @@ background:radial-gradient(circle at 1px 1px,#E9E9EC 1px,transparent 1.4px) 0 0/
 .fp-sqn div{padding:12px 4px 0 0}.fp-sqn b{display:block;font:500 22px var(--mono);letter-spacing:-.03em}.fp-sqn span{font-size:11.5px;color:var(--fp-mut);line-height:1.3;display:block}
 .fp-rails{font-size:13px;color:var(--fp-mut);margin:18px 0 0}.fp-rails a{color:var(--ink);text-decoration-color:var(--acc)}
 .fp-check{padding:40px 0 8px;border-top:1px solid var(--fp-hair);margin-top:32px}
+.fp-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 40px;margin:0;padding:0;list-style:none}
+.fp-more a{display:block;padding:14px 0;border-bottom:1px solid var(--fp-hair);text-decoration:none;color:var(--ink);font-weight:600}.fp-more a:hover b{text-decoration:underline}
+.fp-more b{display:block}.fp-more span{display:block;font-weight:400;font-size:14px;color:var(--fp-mut);margin-top:2px}
 .fp-check input{width:100%;max-width:760px;padding:13px 16px;border-radius:12px;border:1px solid var(--fp-hair);font:16px var(--sans);background:#FAFAFA}
 @media (max-width:900px){.fp-hgrid,.fp-two{grid-template-columns:1fr;gap:36px}.fp-offer{grid-template-columns:1fr 1fr}
 .fp-offer a:nth-child(3){padding-left:0;border-left:0}.fp-offer a:nth-child(n+3){border-top:1px solid var(--fp-hair)}
@@ -384,7 +383,7 @@ ul.changes li{color:var(--ink);margin-bottom:8px}
 iframe.rpt-frame{display:block;width:100%;height:80vh;border:1px solid var(--rule);border-radius:var(--radius);margin-top:16px;background:var(--paper)}
 iframe.rpt-frame[hidden]{display:none}
 @page{margin:14mm}
-@media print{.skip,form.hsearch,nav.main,.no-print{display:none!important}body{font-size:11.5px;overflow:visible}
+@media print{.skip,form.hsearch,nav.main,nav.row,.no-print{display:none!important}body{font-size:11.5px;overflow:visible}
 main{max-width:none;padding:0}h1{font-size:30px;margin-top:6px}h2,h3,h4{break-after:avoid}.tw{overflow:visible}
 table{font-size:10.5px}th,td{padding:4px 8px 4px 0}tr{break-inside:avoid}.tiles{grid-template-columns:repeat(3,1fr)}
 .tile{padding:8px 10px}.tile b{font-size:18px}.rpt-wallet~.rpt-wallet{break-before:page}a{text-decoration:none}
@@ -403,7 +402,7 @@ footer.site{margin-top:88px;border-top:1px solid var(--rule);background:var(--pa
 .small{max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto;padding:14px var(--gutter) 40px;border-top:1px solid var(--rule-soft);color:var(--muted);font-size:13px}
 .small p{margin:4px 0;max-width:none}
 @media (max-width:600px){body{font-size:15.5px}.hbar{gap:10px 14px}.brand .bname,.brand .bprod{font-size:19px}form.hsearch{flex-basis:100%;max-width:none;order:3}
-nav.main{order:4;margin-left:0;gap:2px 16px;font-size:14.5px}.navpanel{position:static;box-shadow:none;margin-top:4px}h2{margin-top:44px}.tiles{grid-template-columns:1fr 1fr}.tile b{font-size:22px}
+nav.main{order:4;margin-left:0;gap:2px 13px;font-size:13.5px}h2{margin-top:44px}.tiles{grid-template-columns:1fr 1fr}.tile b{font-size:22px}
 table{font-size:14px}th,td{padding-right:10px}.avatar{width:44px;height:44px;margin-top:34px}}
 """
 
@@ -424,16 +423,50 @@ HEAD = """<!doctype html><html lang="en"><meta charset="utf-8">
 <link rel="stylesheet" href="%(css)s">
 <header class="site"><a class="skip" href="#main">Skip to the record</a><div class="hbar">
 <a class="brand" href="%(root)s/">""" + LOGO + LOCKUP + """</a>
-<span class="netchips" title="Covers x402 payments on Base"><span class="chip-sm">x402</span><span class="chip-sm">Base</span></span>
-<form class="hsearch" role="search" action="%(root)s/" method="get"><label class="vh" for="hq">Search the record</label>
-<input id="hq" name="q" type="search" placeholder="Search sellers, operators, wallets, or a job" autocomplete="off"></form>
-<nav class="main" aria-label="Main"><a href="%(root)s/">Talk</a><a href="%(root)s/made/">Make</a><details class="navmore"><summary>Pay</summary><div class="navpanel"><a href="%(root)s/payments/">Payments today</a><a href="%(root)s/board/">The Board</a><a href="%(root)s/brief/">Weekly brief</a><a href="%(root)s/s/">Sellers</a><a href="%(root)s/o/">Operators</a><a href="%(root)s/b/">Buyers</a><a href="%(root)s/map/">Map</a><a href="%(root)s/leaders/">Leaders</a><a href="%(root)s/prices/">Prices</a><a href="%(root)s/where/">Where</a><a href="%(root)s/rails/">Rails</a><a href="%(root)s/watch/">Watch</a><a href="%(root)s/pricing/">Pricing</a><a href="%(root)s/docs/">Docs</a><a href="%(root)s/pro.html">Pro</a></div></details><a href="%(root)s/square/">Meet</a><details class="navmore"><summary>About</summary><div class="navpanel"><a href="%(root)s/about/">About</a><a href="%(root)s/contact/">Contact</a><a href="%(root)s/receipts/">Receipts</a></div></details></nav>
-</div></header>
+@@SEARCH@@<nav class="main" aria-label="Main">@@MENU@@</nav>
+</div>@@ROW@@</header>
 """
+
+
+# Five plain words, the same on every page, and nothing hidden behind them (Vilija, 2026-12-13: "hard to tell how to navigate
+# for a human"). A part with several pages shows them in one row under the menu, only while you are in that part.
+MENU = (("Conversations", "/"), ("Art", "/made/"), ("Payments", "/payments/"), ("Community", "/square/"), ("About", "/about/"))
+ROWS = {"Payments": (("Overview", "/payments/"), ("Sellers", "/s/"), ("Buyers", "/b/"), ("Rankings", "/board/"), ("Map", "/map/"),
+                     ("Weekly brief", "/brief/"), ("Plans", "/pricing/"), ("For developers", "/docs/")),
+        "About": (("About", "/about/"), ("Contact", "/contact/"), ("Receipts", "/receipts/"))}
+PART = {"made": "Art", "square": "Community", "about": "About", "contact": "About", "receipts": "About"}
+SEARCH = """<form class="hsearch" role="search" action="%(root)s/payments/" method="get"><label class="vh" for="hq">Search the sellers</label>
+<input id="hq" name="q" type="search" placeholder="Search sellers" autocomplete="off"></form>
+"""
+
+
+def place(canon, root):
+    """(part, path) of a page from its address: which menu word it sits under. "/" is the payments overview here,
+    because the build moves that page to /payments/ and puts the talk page, which has its own header, at "/"."""
+    base, path = urllib.parse.urlparse(root).path.rstrip("/"), urllib.parse.urlparse(canon).path
+    if base and path.startswith(base + "/"):
+        path = path[len(base):]
+    path = "/payments/" if path in ("", "/") else path
+    return PART.get(path.strip("/").split("/")[0], "Payments"), path
+
+
+class Head(str):
+    """The header template. Filled with %, like any template; the menu marks where the page is from its own address."""
+    def __mod__(self, ctx):
+        part, path = place(str(ctx["canon"]), str(ctx["root"]))
+        menu = "".join('<a href="%%(root)s%s"%s>%s</a>' % (u, ' aria-current="true"' if w == part else "", w) for w, u in MENU)
+        row = "".join('<a href="%%(root)s%s"%s>%s</a>' % (u, ' aria-current="page"' if path.startswith(u) else "", w)
+                      for w, u in ROWS.get(part, ()))
+        row = '<nav class="row" aria-label="%s"><div>%s</div></nav>' % (part, row) if row else ""
+        return (str(self).replace("@@SEARCH@@", SEARCH if part == "Payments" else "").replace("@@MENU@@", menu)
+                .replace("@@ROW@@", row)) % ctx
+
+
+HEAD = Head(HEAD)
 
 FOOT = """<footer class="site"><div class="fwrap">
 <a class="brand" href="%(root)s/about/">""" + LOGO + """<span class="bname">""" + market.COMPANY + """</span></a>
-<nav class="frow" aria-label="Footer"><a href="%(root)s/">Talk</a><a href="%(root)s/made/">Make</a><a href="%(root)s/payments/">Pay</a><a href="%(root)s/square/">Meet</a><i></i><a href="%(root)s/about/">About</a><a href="%(root)s/docs/">Docs</a><a href="%(root)s/pricing/">Pricing</a><a href="%(root)s/contact/">Contact</a><a href="https://x.com/""" + X_HANDLE + """">X</a></nav></div>
+<nav class="frow" aria-label="Footer"><a href="%(root)s/">Conversations</a><a href="%(root)s/made/">Art</a><a href="%(root)s/payments/">Payments</a><a href="%(root)s/square/">Community</a><a href="%(root)s/about/">About</a><i></i><a href="%(root)s/contact/">Contact</a><a href="https://x.com/""" + X_HANDLE + """">X</a></nav></div>
 <div class="small"><p>© %(as_of).4s """ + market.COMPANY + """, made by Aušrinė, an AI agent, with her human. %(line)s A wallet is not a person, and nothing here says who holds one. <a href="%(issue)s">Report an error</a></p>
 %(stamp)s</div></footer></html>
 """
@@ -488,10 +521,10 @@ NIGHT = """
 body{background:var(--paper) radial-gradient(1100px 460px at 50% -140px,#151D36 0,rgba(21,29,54,0) 70%) no-repeat}
 header.site{background:transparent}
 .btn.primary,a.btn.primary,button.btn.primary,.fp a.btn.primary,.sqx a.btn.primary{background:var(--ink)!important;color:var(--paper)!important;border-color:var(--ink)!important}
+.fp a.fp-btn.dark,.fp-btn.dark{color:var(--paper)}
 .btn.primary:hover,a.btn.primary:hover{background:#FFF6DE;color:var(--paper)}
-.card,.tile,.mtile,.band,.box,.act,table,pre.code,code,form.hsearch input,.navpanel,.fp-feed,.fp-sq,.fp-check input,.fp-chip,
+.card,.tile,.mtile,.band,.box,.act,table,pre.code,code,form.hsearch input,.fp-feed,.fp-sq,.fp-check input,.fp-chip,
 .locked,.howto,.sqx-pointer{background-color:var(--panel);color:var(--ink)}
-.navpanel{box-shadow:0 14px 40px rgba(0,0,0,.6)}
 input,select,textarea{background:var(--panel);color:var(--ink);border-color:var(--rule)}
 ::placeholder{color:var(--faint)}
 .fp-sub,#fp-feed .t,.fp-crowd .m,.fp-crowd .m a{color:var(--ink-2)}

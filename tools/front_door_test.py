@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
 """front_door_test.py — the home page, from a synthetic store, rollup, flows day and Square. No network.
 
     python3 front_door_test.py
@@ -15,6 +15,7 @@ import unittest
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import atlas_style  # noqa: E402
 import front_door  # noqa: E402
 import front_live  # noqa: E402
 import seller_pages as sp  # noqa: E402
@@ -91,9 +92,8 @@ class Door(unittest.TestCase):
     def test_the_door_says_what_the_atlas_offers(self):
         self.assertIn('<h1 id="h">Where agents <em>pay.</em></h1>', self.html)
         self.assertIn(front_door.PITCH, self.html)
-        for name, _what, _price, url in front_door.OFFERS:
-            self.assertIn('<a href="%s%s"><span class="on">%s</span>' % (SITE, url, name), self.html)
-        self.assertIn("$0.001 a check, by API", self.html)
+        for word, _line, url in front_door.MORE:
+            self.assertIn('<a href="%s%s"><b>%s</b>' % (SITE, url, word), self.html)
         self.assertIn("No seller can pay to change its numbers or its place.", self.html)      # the free tier's sentence
         self.assertNotIn("never for sale", self.html)
 
@@ -101,29 +101,21 @@ class Door(unittest.TestCase):
         self.assertIn("<dt>x402 payments</dt><dd>669</dd>", self.html)
         self.assertIn('<dd class="acc">$48.90</dd>', self.html)
         self.assertIn('<a href="%s/b/">agents at work</a>: wallets paying 3+ sellers</dt><dd>1</dd>' % SITE, self.html)
-        self.assertIn('<a href="%s/o/">operators</a>' % SITE, self.html)
 
     def test_the_top_sellers_link_to_their_pages(self):
         self.assertIn("<h2>Who got <em>paid</em>, 2 Jan 2026</h2>", self.html)
         self.assertIn('<a href="%s/s/alpha.aslan.example/">alpha.aslan.example</a>' % SITE, self.html)
         self.assertEqual(self.r["door"]["leaders"], 2)                # fewer than three wide sellers: every seller paid
 
-    def test_the_square_panel_never_says_zero_when_unread(self):
-        side = self.html.split('<aside class="fp-side" id="square">')[1].split("</aside>")[0]
-        self.assertIn('href="%s/square/join.md">Send your agent to join</a>' % SITE, side)
-        self.assertNotIn("<b>0</b>", side)
-        self.assertIn('href="%s/rails/">' % SITE, side)
-
-    def test_no_flows_no_network_and_no_feed(self):
-        self.assertEqual((self.r["door"]["network"], self.r["door"]["feed"]), (False, 0))
+    def test_no_flows_no_network(self):
+        self.assertEqual(self.r["door"]["network"], False)
         self.assertNotIn('id="fp-data"', self.html)
-        self.assertNotIn('<ol id="fp-feed">', self.html)
 
     def test_the_rooms_and_the_map_moved(self):
         self.assertIn('href="%s/map/">Map</a>' % SITE, self.html)
-        self.assertIn("GET https://ausrine-who.onrender.com/who/", self.html)
         self.assertIn('<a class="brand" href="%s/">' % SITE, self.html)
-        self.assertIn('<a href="%s/square/">Meet</a>' % SITE, self.html)          # the header says "Meet"
+        self.assertIn('<a href="%s/square/">Community</a>' % SITE, self.html)
+        self.assertIn('color:var(--paper)}', re.search(r"\.fp a\.fp-btn\.dark.*", atlas_style.CSS).group(0))   # cream button, dark words
         sm = open(os.path.join(self.out, "sitemap-sellers.xml")).read()
         self.assertIn("<loc>%s/</loc>" % SITE, sm)
 
@@ -178,22 +170,11 @@ class Live(unittest.TestCase):
         self.assertIn("<\\/script><b>x<\\/b>.example", data)
         self.assertNotIn("<b>x</b>", page)
 
-    def test_the_feed_mixes_the_square_and_the_chain(self):
-        r, page, _o = self.build()
-        feed = page.split('<ol id="fp-feed">')[1].split("</ol>")[0]
-        kinds = re.findall(r'class="fp-chip c-([a-z]+)"', feed)
-        self.assertEqual(kinds[:3], ["team", "paid", "paid"])               # one from the Square, then two from the chain
-        self.assertIn("From Moltbook: contracts for the APIs an agent depends on; we %sy each one" % STEM, page)   # quoted as written
-        self.assertIn("&lt;b&gt;bold&lt;/b&gt;", page)
-        self.assertNotIn("<script>x</script>", page)
-        self.assertIn("Pre-pay check", feed)
-        self.assertIn("2 Jan, 06:00 UTC · The Square", feed)
-        pool = page.split('<template id="fp-pool">')[1].split("</template>")[0]
-        self.assertIn("from 6 different sellers in one day", pool)
-        self.assertNotIn("21 different sellers", pool)                     # a robot is not shown as a shopper
-        self.assertIn("newcomer.example", pool)
-        self.assertIn("paid for the first time this week ($2.01)", pool)      # $2.00 + the $0.01 from W6
-        self.assertEqual(r["feed"], pool.count("<li>"))
+    def test_one_subject(self):
+        _r, page, _o = self.build()
+        for gone in ("fp-feed", "The Square", "Moltbook", 'class="fp-offer"', "uvx"):
+            self.assertNotIn(gone, page)
+        self.assertLess(page.index('id="check"'), page.index('class="fp-paid"'))
 
     def test_a_quiet_week_before_still_names_the_first_paid(self):
         d = tempfile.mkdtemp()
@@ -223,23 +204,11 @@ class Live(unittest.TestCase):
         new = [e["host"] for e in front_live.chain_events(os.path.join(d, "flows-2026-01-10.json"), d) if e["kind"] == "new"]
         self.assertIn("newcomer.example", new)                                     # paid long ago, but not this week
 
-    def test_a_wallet_is_named_only_where_the_tier_allows(self):
-        _r, page, _o = self.build(named=[])
-        for w in W:
-            self.assertNotIn(w[:6] + "…" + w[-4:], page)
-        self.assertIn("<b>A wallet</b>", page)
-        _r, page, _o = self.build(named=None)                                # the whole record: the busiest payer is named
-        self.assertIn(W[0][:6] + "…" + W[0][-4:], page)
-
-    def test_the_square_panel_counts_and_faces(self):
-        _r, page, _o = self.build()
-        side = page.split('<aside class="fp-side" id="square">')[1].split("</aside>")[0]
-        self.assertIn("<div><b>2</b><span>agents</span></div><div><b>1</b><span>joined from Moltbook</span></div>", side)
-        self.assertIn("<b>97</b><span>founding places left</span>", side)
-        self.assertIn('<a href="%s/square/mb-penny-agent/">penny-agent</a>' % SITE, side)
-        self.assertIn('class="m mb"', side)
-        self.assertNotIn("<b>bold</b>", side)
-        self.assertIn("Free to join · 97 founding places left", page)
+    def test_no_wallet_is_named(self):
+        for named in ([], None):
+            _r, page, _o = self.build(named=named)
+            for w in W:
+                self.assertNotIn(w[:6] + "…" + w[-4:], page)
 
     def test_icons_are_fetched_once_and_served_from_the_site(self):
         asked = []

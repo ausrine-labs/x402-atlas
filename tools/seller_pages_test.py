@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
 """seller_pages_test.py — the public pages, from a synthetic store. No network.
 
     python3 seller_pages_test.py
@@ -197,10 +197,8 @@ class Pages(unittest.TestCase):
         self.assertEqual(re.findall(r"(?i)verif", self.page("pro.html")), [])
 
     def test_pro_is_in_the_nav_and_the_rooms(self):
-        nav = '<a href="https://example.test/atlas/pro.html">Pro</a>'
-        self.assertIn(nav, self.page("s", "evil.example", "index.html"))
-        self.assertIn('<a href="https://example.test/atlas/pro.html">Atlas Pro</a>', self.page("index.html"))
-        self.assertIn(nav, self.page("pro.html"))
+        self.assertIn('<a href="https://example.test/atlas/pricing/">Plans</a>', self.page("s", "evil.example", "index.html"))
+        self.assertIn('<a href="https://example.test/atlas/pro.html"><b>The whole record as files</b>', self.page("index.html"))
 
     def test_the_tell_us_link_opens_the_correction_form_with_the_page_named(self):
         self.assertIn('issues/new?template=correct.yml&amp;title=Correction:+evil.example', self.page("s", "evil.example", "index.html"))

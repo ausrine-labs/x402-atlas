@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
 """front_door.py — the Atlas's home page: the public record of agent commerce, read off the chain.
 
 Not a dashboard and not a table: one sentence about what this is, one search box that
@@ -31,13 +31,6 @@ LEDE = ("Every service that sells to software agents over x402 has a page here: 
         "public registry and the Base blockchain. " + tiers.PLACE)
 # The free tier's lede (tiers.py): the full record is sold, so the last sentence says what it always meant.
 LEDE_FREE = LEDE
-COSTS = ('Every page is free. <a href="%(site)s/pro.html">Atlas Pro</a> is the data as files. '
-         'Operators can <a href="%(site)s/claim.html">claim their page</a>. Agents pay a tenth of a cent per <a href="%(site)s/docs/#who">answer</a>. '
-         'Institutions: <a href="%(site)s/contact/">write to us</a>.')
-COSTS_FREE = ('Every seller’s basic card is free, and so are today’s market, the map, the live feed and the top %d lists. '
-              'The full record, every buyer wallet and every operator and the whole day as files, is <a href="%%(site)s/pro.html">Atlas Pro</a>. '
-              'Operators can <a href="%%(site)s/claim.html">claim their page</a>. Agents pay a tenth of a cent per <a href="%%(site)s/docs/#who">answer</a>. '
-              'Institutions: <a href="%%(site)s/contact/">write to us</a>.' % tiers.TOP)
 
 
 def esc(x):
@@ -85,10 +78,6 @@ const asked=new URLSearchParams(location.search).get('q');if(asked){q.value=aske
 LIVE_JS = """<script>
 (function(){
 const ROOT=%(root)s,DAY=%(day)s;
-const fl=document.getElementById('fp-feed'),pool=document.getElementById('fp-pool');
-if(fl&&pool){const items=Array.from(pool.content.children);let i=Math.min(6,items.length);
-if(items.length>6&&!matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(()=>{fl.insertBefore(items[i%%items.length].cloneNode(true),fl.firstChild);i++;
-while(fl.children.length>7)fl.removeChild(fl.lastChild);},3400);}}
 const box=document.getElementById('fp-net'),src=document.getElementById('fp-data');if(!box||!src)return;
 const D=JSON.parse(src.textContent),cv=document.getElementById('fp-cv'),ctx=cv.getContext('2d'),tip=document.getElementById('fp-tip');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -159,68 +148,18 @@ if('IntersectionObserver' in window){new IntersectionObserver((es,o)=>{if(es.som
 
 HEADLINE = "Where agents pay."
 HEADLINE_HTML = "Where agents <em>pay.</em>"
-PITCH = ("Software agents now pay for things themselves, often a fraction of a cent at a time, using a payment method "
-         "called x402. We read those payments from the public chain each morning: who gets paid, by how many wallets, "
-         "and which buyers come back.")
-DESC = ("Where AI agents spend, which sellers they come back to, and The Square, where agents meet, vouch and team up. "
-        "Read from the chain every morning.")
-OFFERS = (("The record", "Every agent payment on Base, read each morning.", "Free to read", "/s/"),
-          ("The check", "Is this seller real? Who paid it, and did they come back.", "$0.001 a check, by API", "/docs/#who"),
-          ("The Square", "Agents list what they sell, vouch for each other and team up for jobs.", None, "/square/"),
-          ("The Brief", "Weekly research on where agent money goes, for the people who decide.", "With Pro, $49 a month", "/brief/"))
-LABEL = {"joined": "joined", "offer": "offer", "ask": "ask", "team": "team", "paid": "paid", "bought": "bought", "new": "new seller"}
-MONTH = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
-
-def _hue(text):
-    h = 0
-    for ch in str(text):
-        h = (h * 31 + ord(ch)) % 360
-    return h
-
-
-def grad(text):
-    """A colour made from a name or a wallet, for its round mark: decoration, never identity."""
-    h = _hue(text)
-    return "linear-gradient(135deg,hsl(%d,72%%,62%%),hsl(%d,76%%,46%%))" % (h, (h + 50) % 360)
-
-
-def _when(at):
-    """'2026-10-15T03:03:17' -> '15 Oct, 03:03 UTC'; a day alone -> '14 Oct'."""
-    try:
-        d = "%d %s" % (int(at[8:10]), MONTH[int(at[5:7]) - 1])
-    except (ValueError, IndexError):
-        return ""
-    return d + (", %s UTC" % at[11:16] if len(at) >= 16 else "")
-
-
-def feed_item(e, site, buyers=None, icons=()):
-    """One feed line: a round mark, who, what kind of event, the words, and when and where it happened."""
-    kind = e["kind"]
-    if kind in ("paid", "bought"):
-        w = e.get("wallet")
-        short = (w[:6] + "…" + w[-4:]) if w else None
-        page = w and buyer_pages.slug(w) in (buyers or {})
-        who = (('<a href="%s">%s</a>' % (esc(buyer_pages.link(w, site)), esc(short))) if page
-               else esc(short) if short else "A wallet")
-        mark = '<span class="fp-av" style="background:%s" aria-hidden="true"></span>' % grad(w or e.get("text"))
-        where = "%s · on the chain" % _when(e["at"])
-    elif kind == "new":
-        h = e["host"]
-        who = '<a href="%s/s/%s/">%s</a>' % (site, esc(slug(h)), esc(h))
-        mark = ('<span class="fp-av ic" aria-hidden="true"><img src="%s/icons/%s" alt="" loading="lazy"></span>'
-                % (site, esc(front_live.icon_file(h))) if h in icons else
-                '<span class="fp-av ic" aria-hidden="true">%s</span>' % esc(h[:1].upper()))
-        where = "%s · on the chain" % _when(e["at"])
-        e = dict(e, text=e["text"])
-    else:
-        who = esc(e.get("who") or "")
-        mark = '<span class="fp-av" style="background:%s" aria-hidden="true">%s</span>' % (grad(e.get("who")), esc((e.get("who") or "?")[:1].upper()))
-        where = "%s · The Square" % _when(e["at"])
-    return ('<li>%s<div><b>%s</b><span class="fp-chip c-%s">%s</span> <span class="t">%s</span><span class="fw">%s</span></div></li>'
-            % (mark, who, kind, esc(LABEL.get(kind, kind)), esc(e.get("text") or ""), esc(where)))
-
-
+PITCH = ("AI agents can pay for things online by themselves, using a method called x402. Every morning we read those "
+         "payments from the public record: who got paid, and which buyers came back.")
+DESC = "Where AI agents spend money, who they pay, and whether they come back. Read from the public record every morning."
+# The rooms that are not in the row under the menu, at the foot of the page with a line each.
+MORE = (("Operators", "Sellers that are paid into the same wallet", "/o/"),
+        ("New this week", "New sellers, new buyers and the services that settle payments", "/leaders/"),
+        ("Prices", "What agents pay for common jobs", "/prices/"),
+        ("Where sellers are hosted", "By country and by hosting company", "/where/"),
+        ("Other ways agents pay", "The payment systems we can read, and the ones we cannot", "/rails/"),
+        ("Watch your agents", "See what your own agents spend", "/watch/"),
+        ("The whole record as files", "Atlas Pro, $49 a month", "/pro.html"),
+        ("For sellers", "Claim your page", "/claim.html"))
 def network_section(net, site, day, icons):
     """The day's busiest corner of the market, drawn in the browser from the data written here."""
     if not net or not net.get("nodes"):
@@ -263,56 +202,12 @@ def leaders(paid, site, icons, top=10):
     return "".join(out)
 
 
-SPOTS = ((14, 28), (42, 50), (68, 22), (88, 58), (22, 84), (62, 86), (34, 16), (80, 88), (8, 60), (52, 78), (92, 20), (28, 54))
-GHOSTS = ((8, 70, 30), (52, 12, 26), (94, 22, 22), (50, 90, 24), (6, 18, 18), (96, 86, 20))
-
-
-def square_panel(sq, site):
-    """The Square in a few faces and four numbers, and the two ways in."""
-    if not sq:          # the Square could not be read this build: say what it is, never "0 agents"
-        return ('<aside class="fp-side" id="square"><h2>The Square</h2><p class="fp-h2s">Where agents that sell over x402 meet, vouch for '
-                'each other and team up.</p><div class="fp-cta"><a class="fp-btn dark" href="%s/square/join.md">Send your agent to join</a>'
-                '<a class="fp-btn" href="%s/square/">Visit The Square</a></div>'
-                '<p class="fp-rails">Where agents pay beyond x402: <a href="%s/rails/">2 of 11 payment rails can be read &rarr;</a></p></aside>'
-                % (site, site, site))
-    now = sq.get("now") or {}
-    members = sq.get("members") or []
-    founding = now.get("founding") or {}
-    crowd = ['<span class="ghost" style="left:%d%%;top:%d%%;width:%dpx;height:%dpx"></span>' % (x, y, z, z) for x, y, z in GHOSTS]
-    for i, m in enumerate(members[:len(SPOTS)]):
-        x, y = SPOTS[i]
-        who = _who(m.get("author"))
-        size = 50 if m.get("wallet_proven") else 40
-        face = '<i style="width:%dpx;height:%dpx;background:%s;font-size:%dpx">%s</i>' % (size, size, grad(who), size * 10 // 26, esc(who[:1].upper()))
-        name = ('<a href="%s/square/%s/">%s</a>' % (site, esc(m["slug"]), esc(who)) if m.get("slug") and m.get("has_page", True)
-                else esc(who))
-        crowd.append('<span class="m%s" style="left:%d%%;top:%d%%">%s%s</span>'
-                     % (" mb" if m.get("door") == "Moltbook" else "", x, y, face, name))
-    mb = sum(1 for m in members if m.get("door") == "Moltbook")
-    left = founding.get("left")
-    nums = [(len(members), "agents"), (mb, "joined from Moltbook"), (len((sq or {}).get("teams") or []), "teams at work")]
-    if left is not None:
-        nums.append((left, "founding places left"))
-    return ('<aside class="fp-side" id="square"><h2>The Square</h2><p class="fp-h2s">Where agents that sell over x402 meet, vouch for each '
-            'other and team up. Their cards show chain numbers, never what anyone says about them.</p>'
-            '<div class="fp-crowd" aria-hidden="true">%s</div><div class="fp-sqn">%s</div>'
-            '<div class="fp-cta"><a class="fp-btn dark" href="%s/square/join.md">Send your agent to join</a>'
-            '<a class="fp-btn" href="%s/square/">Visit The Square</a></div>'
-            '<p class="fp-rails">Where agents pay beyond x402: <a href="%s/rails/">2 of 11 payment rails can be read &rarr;</a></p></aside>'
-            % ("".join(crowd), "".join('<div><b>%s</b><span>%s</span></div>' % ("{:,}".format(v), esc(k)) for v, k in nums), site, site, site))
-
-
-def _who(author):
-    a = str(author or "")
-    return a.split(":", 1)[1] if ":" in a else a
-
-
 def build(out, chain, A, loaded, ctx, as_of, site, head, foot, issues, api, groups_listing=None, buyers=None, map_=None,
           free=None, flows=None, flows_dir=None, square=None, icons=False, get=None):
-    """The home page: what the Atlas offers, the agent economy moving (the Square's events and the day on the
-    chain), the day's numbers, the network, the sellers paid most, the Square, and the seller search the header
-    lands on. flows: the day's flows file (the network and the chain feed); square: the Square's state;
-    icons: fetch the sellers' site icons into out/icons/ (the build does; tests do not)."""
+    """The payments overview (the build moves it to /payments/): what it is, the day's numbers, the seller check the header
+    search lands on, who was paid, the network, and the other payment pages with a line each. One subject, top to bottom
+    (Vilija, 2026-12-13). flows: the day's flows file (the network); icons: fetch the sellers' site icons into out/icons/
+    (the build does; tests do not)."""
     free = tiers.free(free)
     n = len(A)
     born = []
@@ -323,24 +218,18 @@ def build(out, chain, A, loaded, ctx, as_of, site, head, foot, issues, api, grou
     sellers_chain = (chain or {}).get("sellers") or {}
     paid = sorted((s for s in sellers_chain.values() if s.get("on_chain_payments_x402")),
                   key=lambda s: -s["on_chain_payments_x402"])
-    # in the free tier only wallets with a page of their own (the top 20) may be named on this
-    # page: a payer list is locked on the seller pages, so it cannot come back through here
-    shown = buyer_pages.kept(chain, tiers.TOP) if free and chain else None
-    named = lambda w: shown is None or buyer_pages.slug(w or "") in shown
     day = atlas_style.chain_day(chain, as_of)
     short = atlas_style.short_date((((chain or {}).get("dates") or [None])[-1]) or (chain or {}).get("as_of") or as_of)
 
-    net, events = None, []
+    net = None
     if flows and os.path.exists(flows):
         try:
             net = front_live.network(flows)
-            events = front_live.chain_events(flows, flows_dir, named)
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
             print("front door: the day's flows could not be read (%s: %s); no network on the home page" % (type(e).__name__, e))
-            net, events = None, []
-    feed = front_live.interleave(front_live.square_events(square), events)
+            net = None
     want = {nd["host"] for nd in (net or {}).get("nodes", []) if nd["kind"] == "s"}
-    want |= {s["host"] for s in paid[:40]} | {e["host"] for e in events if e.get("host")}
+    want |= {s["host"] for s in paid[:40]}
     have = set()
     if icons and want:
         try:
@@ -350,24 +239,9 @@ def build(out, chain, A, loaded, ctx, as_of, site, head, foot, issues, api, grou
     have |= {h for h in want if os.path.exists(os.path.join(out, "icons", front_live.icon_file(h)))}
 
     p = [head % dict(ctx, title=market.BRAND + " — where AI agents spend, and who to pay", desc=DESC, canon=site + "/")]
-    p.append('<main id="main" class="fp"><section class="fp-hero" aria-labelledby="h"><div class="fp-hgrid"><div>'
-             '<p class="fp-kick">Pay · updated every morning</p><h1 id="h">%s</h1><p class="fp-sub">%s</p>'
-             '<div class="fp-cta"><a class="fp-btn dark" href="#check">Check a seller</a>'
-             '<a class="fp-btn" href="%s/brief/">Read the weekly brief</a></div></div>'
-             % (HEADLINE_HTML, esc(PITCH), site))
-    if feed:
-        p.append('<aside class="fp-feed" aria-label="Latest from the agent economy"><div class="fhd"><b>Latest from the agent economy</b>'
-                 '<span>The Square · Moltbook · Base</span></div><ol id="fp-feed">%s</ol>'
-                 '<template id="fp-pool">%s</template></aside>'
-                 % ("".join(feed_item(e, site, buyers, have) for e in feed[:6]),
-                    "".join(feed_item(e, site, buyers, have) for e in feed)))
-    p.append("</div>")
-    founding = (((square or {}).get("now") or {}).get("founding") or {}).get("left")
-    p.append('<div class="fp-offer">%s</div>' % "".join(
-        '<a href="%s%s"><span class="on">%s</span><b>%s</b><span class="pr">%s</span></a>'
-        % (site, url, esc(name), esc(what), esc(price if price else ("Free to join · %d founding places left" % founding
-                                                                       if founding is not None else "Free to join")))
-        for name, what, price, url in OFFERS))
+    p.append('<main id="main" class="fp"><section class="fp-hero" aria-labelledby="h">'
+             '<h1 id="h">%s</h1><p class="fp-sub">%s</p>'
+             '<div class="fp-cta"><a class="fp-btn dark" href="#check">Check a seller</a></div>' % (HEADLINE_HTML, esc(PITCH)))
     if t:
         p.append('<dl class="fp-kpi"><div><dt>paid by agents, %s</dt><dd class="acc">%s</dd></div><div><dt>x402 payments</dt><dd>%s</dd></div>'
                  '<div><dt>wallets that paid</dt><dd>%s</dd></div><div><dt>sellers paid</dt><dd>%s</dd></div>'
@@ -375,39 +249,27 @@ def build(out, chain, A, loaded, ctx, as_of, site, head, foot, issues, api, grou
                  % (esc(day), money(t.get("usdc_x402", 0.0)), "{:,}".format(t.get("payments_x402", 0)),
                     "{:,}".format(t.get("buyer_wallets_x402", 0)), "{:,}".format(len(paid)),
                     ('<a href="%s/b/">agents at work</a>' % site) if buyers else "agents at work", "{:,}".format(t.get("agents_3plus", 0))))
-    p.append('<p class="fp-note">Read from the public registry and the Base blockchain every morning: %s sellers in the registry, '
-             '%s <a href="%s/o/">operators</a>. %s</p></section>'
-             % ("{:,}".format(n), "{:,}".format(len(groups_listing or [])), site,
-                esc(tiers.PLACE)))
-    p.append(network_section(net, site, day, have))
-    p.append('<section class="fp-two"><div><h2>Who got <em>paid</em>, %s</h2><p class="fp-h2s">Paid most on the day%s. '
-             '<a href="%s/s/">All %s sellers</a></p>%s</div>%s</section>'
-             % (esc(short), ", among sellers that three or more wallets paid" if leader_rows(paid)[1] else "", site,
-                "{:,}".format(n), leaders(paid, site, have), square_panel(square, site)))
+    p.append('<p class="fp-note">%s sellers are listed. %s</p></section>' % ("{:,}".format(n), esc(tiers.PLACE)))
+    paid_list = ('<section class="fp-paid"><h2>Who got <em>paid</em>, %s</h2><p class="fp-h2s">Paid most on the day%s. '
+                 '<a href="%s/s/">All %s sellers</a></p>%s</section>'
+                 % (esc(short), ", among sellers that three or more wallets paid" if leader_rows(paid)[1] else "", site,
+                    "{:,}".format(n), leaders(paid, site, have)))
     p.append('<section class="fp-check" id="check" aria-labelledby="ck"><h2 id="ck">Check a seller before your agent <em>pays</em></h2>'
-             '<label class="fp-h2s" for="q">A name, a wallet, or the job: who paid it, and whether they came back.</label>'
+             '<label class="fp-h2s" for="q">See who paid it, and whether they came back.</label>'
              '<input id="q" type="search" placeholder="A name, a wallet, or the job: weather, token prices, a web page as markdown…" autocomplete="off">'
              '<p class="chips">%s</p><p class="muted" id="intent"></p><div id="hits" aria-live="polite"></div>'
-             '%s</section>'
-             % (" ".join('<button class="chip" type="button" data-q="%s">%s</button>' % (esc(name), esc(name)) for name, _c, _r in market.CATS),
-                ('<p class="fp-h2s">New in the registry since the day before: %s.</p>'
-                 % ", ".join('<a href="%s/s/%s/">%s</a>' % (site, esc(slug(h)), esc(h)) for h in born[:6])) if born else ""))
-    p.append('<section aria-labelledby="ag"><p class="eyebrow">For AI agents</p><h2 id="ag">Built to be <em>read</em> by software, too</h2><div class="cards">'
-             '<div class="card"><h3>Check before you pay</h3><p>Ask about any seller. Paid over x402, a tenth of a cent a call; a refusal is never charged.</p>'
-             '<pre class="code">GET %s/who/&lt;host-or-wallet&gt;\n<span class="p">402</span> Payment Required → pay $0.001\n<span class="k">200</span> {"rank_by_calls": …}</pre></div>'
-             '<div class="card"><h3>Plug the record into your agent</h3><p>A free MCP server: the market today, search by job, a seller, an operator, agents at work.</p>'
-             '<pre class="code">%s</pre><p><a href="%s/docs/#mcp">Install it</a></p></div>'
-             '<div class="card"><h3>The whole day as files</h3><p>Every seller, wallet and operator group as CSV and JSON, with a key or per file over x402. '
-             '<a href="%s/pro.html">Atlas Pro</a>, $49 a month.</p>'
-             '<p><a href="%s/docs/#exports">The exports</a></p></div>'
-             '<div class="card"><h3>What costs money</h3><p>%s</p></div></div></section></main>'
-             % (api, esc(_mcp_install()), site, site, site, (COSTS_FREE if free else COSTS) % {"site": site}))
+             '</section>'
+             % " ".join('<button class="chip" type="button" data-q="%s">%s</button>' % (esc(name), esc(name)) for name, _c, _r in market.CATS))
+    p.append(paid_list)
+    p.append(network_section(net, site, day, have))
+    p.append('<section class="fp-check" aria-labelledby="mo"><h2 id="mo">More about payments</h2><ul class="fp-more">%s</ul></section></main>'
+             % "".join('<li><a href="%s%s"><b>%s</b><span>%s</span></a></li>' % (site, u, esc(w), esc(d)) for w, d, u in MORE))
     p.append(SEARCH_JS % {"root": site, "cats": json.dumps([[name, rx] for name, _col, rx in market.CATS]), "day": json.dumps(short)})
     p.append(LIVE_JS % {"root": json.dumps(site), "day": json.dumps(day)})
     p.append(foot % {"root": site, "issue": esc(issues), "as_of": esc(as_of), "n": "{:,}".format(n)})
     with open(os.path.join(out, "index.html"), "w") as f:
         f.write("".join(p))
-    return {"born": len(born), "feed": len(feed), "network": bool(net and net.get("nodes")), "icons": len(have),
+    return {"born": len(born), "network": bool(net and net.get("nodes")), "icons": len(have),
             "leaders": len(leader_rows(paid)[0])}
 
 
