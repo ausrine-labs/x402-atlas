@@ -16,6 +16,7 @@ that copy is refused. Then the page already live at / is tried (yesterday's, che
 way); only when neither is good does the payments page stay at /. The build always goes on.
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -74,6 +75,37 @@ def fetch(url):
     return body.decode("utf-8")
 
 
+MAX_TWIN = 1_000_000
+
+
+def twin_problem(name, text):
+    """Why this is not the page's plain-text or data copy, or None."""
+    if name == "talk.md":
+        return None if text.startswith("# What AI agents are talking about") else "not the talk page's text"
+    try:
+        return None if isinstance(json.loads(text), dict) else "not an object"
+    except ValueError:
+        return "not JSON"
+
+
+def twins(site, src, local=False):
+    """talk.md and week.json, which the front page links to, from beside the page itself so they tell the same day.
+    One that is missing or wrong leaves whatever the build already holds; it never fails the build."""
+    base = os.path.dirname(src) if local else src.rsplit("/", 1)[0]
+    for name in ("talk.md", "week.json"):
+        try:
+            at = base + "/" + name
+            text = open(at, encoding="utf-8").read() if local else fetch(at)
+            why = "too big" if len(text.encode()) > MAX_TWIN else twin_problem(name, text)
+        except Exception as e:
+            why = e
+        if why:
+            print("::warning::no %s beside the talk page (%s)" % (name, why))
+            continue
+        with open(os.path.join(site, name), "w", encoding="utf-8") as f:
+            f.write(text)
+
+
 def place(site, html):
     front = os.path.join(site, "index.html")
     pay = os.path.join(site, "payments")
@@ -128,7 +160,7 @@ def main(argv=None):
         if why:
             print("::warning::talk page at %s refused: %s" % (src, why))
             continue
-        html = got
+        html, used = got, src
         break
     if html is None:
         print("::warning::no usable talk page; the front page stays as it was")
@@ -138,6 +170,7 @@ def main(argv=None):
         return 0
     before = here or None
     place(a.site, html)
+    twins(a.site, used, local=bool(a.file))
     if a.changed_file:
         live = None
         if not a.file:                    # compare with what is published, not the build we started from:
