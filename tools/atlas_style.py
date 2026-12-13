@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
+# Copied from the Aušrinė lab (commit f7a693f). Edit it there, not here.
 """atlas_style.py — the one look of the Infoharmoni Atlas: stylesheet, header, footer.
 
 Every page the site build writes carries the same three things, written here once:
@@ -432,7 +432,7 @@ HEAD = """<!doctype html><html lang="en"><meta charset="utf-8">
 # for a human"). A part with several pages shows them in one row under the menu, only while you are in that part.
 MENU = (("Conversations", "/"), ("Art", "/made/"), ("Payments", "/payments/"), ("Community", "/square/"), ("About", "/about/"))
 ROWS = {"Payments": (("Overview", "/payments/"), ("Sellers", "/s/"), ("Buyers", "/b/"), ("Rankings", "/board/"), ("Map", "/map/"),
-                     ("Weekly brief", "/brief/"), ("Plans", "/pricing/"), ("For developers", "/docs/")),
+                     ("Market brief", "/brief/"), ("Plans", "/pricing/"), ("For developers", "/docs/")),
         "About": (("About", "/about/"), ("Contact", "/contact/"), ("Receipts", "/receipts/"))}
 PART = {"made": "Art", "square": "Community", "about": "About", "contact": "About", "receipts": "About"}
 SEARCH = """<form class="hsearch" role="search" action="%(root)s/payments/" method="get"><label class="vh" for="hq">Search the sellers</label>

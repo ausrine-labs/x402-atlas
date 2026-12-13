@@ -112,6 +112,8 @@ fi
 python3 tools/talk_front.py --site _site || echo "::warning::the talk front page step failed"
 # every page links to /payments/: on a day with no talk page the overview is at / and gets a copy there
 [ -f _site/payments/index.html ] || { mkdir -p _site/payments && cp _site/index.html _site/payments/index.html; }
+# the pages written outside the shared look get the same menu
+python3 tools/menu_strip.py --site _site || echo "::warning::the menu strip step failed"
 touch _site/.nojekyll
 du -sh _site | cut -f1
 
