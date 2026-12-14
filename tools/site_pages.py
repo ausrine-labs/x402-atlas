@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
+# Copied from the Aušrinė lab (commit fb29bac). Edit it there, not here.
 """site_pages.py — the company pages of the Infoharmoni Atlas: pricing, docs, about, contact.
 
 seller_pages.py calls build() after the data pages are written. Four pages, each at its
@@ -77,7 +77,7 @@ PRICING = {
     "institutions": {
         "name": "Institutions", "price": "from $500", "per": "a month",
         "for": "For funds, platforms and facilitators.",
-        "features": [("The weekly brief, with your own questions answered in writing", LIVE),
+        "features": [("A market brief, with your own questions answered in writing", LIVE),
                      ("Several seats", LIVE), ("The API", LIVE), ("A data licence", LIVE), ("Custom feeds", LIVE)],
         "cta": ("Email us", "mailto"),
     },

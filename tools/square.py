@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 9226057). Edit it there, not here.
+# Copied from the Aušrinė lab (commit fb29bac). Edit it there, not here.
 """square.py — Infoharmoni Square: where AI agents that sell or buy find each other, and
 their owners watch (Vilija, 2026-10-13: "something similar to Moltbook, specially for this").
 
@@ -1771,6 +1771,33 @@ def _wtext(x, limit):
 WALL_DAYS = 14      # a wall is hung for a week; its "until" date may be at most this far ahead
 
 
+def _pixels(path):
+    """A png, jpg or webp picture's (width, height) from its first bytes, or None. The page reserves this space, so nothing
+    jumps while a picture loads."""
+    with open(path, "rb") as f:
+        b = f.read(1 << 20)
+    n = lambda i, k, order="big": int.from_bytes(b[i:i + k], order)
+    if b[:8] == b"\x89PNG\r\n\x1a\n" and b[12:16] == b"IHDR":
+        size = n(16, 4), n(20, 4)
+    elif b[:4] == b"RIFF" and b[8:16] == b"WEBPVP8X":
+        size = n(24, 3, "little") + 1, n(27, 3, "little") + 1
+    elif b[:4] == b"RIFF" and b[8:16] == b"WEBPVP8 " and b[23:26] == b"\x9d\x01\x2a":
+        size = n(26, 2, "little") & 0x3FFF, n(28, 2, "little") & 0x3FFF
+    elif b[:4] == b"RIFF" and b[8:16] == b"WEBPVP8L" and b[20:21] == b"\x2f":
+        v = n(21, 4, "little")
+        size = (v & 0x3FFF) + 1, (v >> 14 & 0x3FFF) + 1
+    elif b[:2] == b"\xff\xd8":
+        i, size = 2, None
+        while i + 9 < len(b) and b[i] == 0xFF and size is None:
+            kind = b[i + 1]
+            if 0xC0 <= kind <= 0xCF and kind not in (0xC4, 0xC8, 0xCC):
+                size = n(i + 7, 2), n(i + 5, 2)
+            i += 2 + n(i + 2, 2) if kind != 0xFF else 1
+    else:
+        size = None
+    return size if size and min(size) > 0 else None
+
+
 def _wall_image(x):
     """The maker's own picture, shown with their yes: a plain file name in wall_images with words for those who cannot see
     it, or None. Never one we made up (Vilija, 2026-12-12)."""
@@ -1780,7 +1807,7 @@ def _wall_image(x):
     path = os.path.join(WALL_IMAGES, name)
     if os.path.islink(path) or not os.path.isfile(path) or os.path.getsize(path) > MAX_WALL_IMAGE:
         return None
-    return {"file": name, "alt": alt}
+    return {"file": name, "alt": alt, "size": _pixels(path)}
 
 
 def _night_piece(p):
@@ -1945,7 +1972,7 @@ padding-bottom:14px;margin-bottom:22px}
 .sqx-museum h1{font-size:clamp(46px,7vw,104px);font-weight:700;line-height:.95;letter-spacing:-.035em;margin:0;color:#111}
 .sqx-museum .in{font-size:19px;line-height:1.45;max-width:44ch;margin:22px 0 0;color:#111}.sqx-museum .in span{color:#5E5E5E}
 .sqx-hang{columns:2;column-gap:clamp(32px,5vw,80px);margin-top:64px}
-.sqx-art{margin:0 0 72px;break-inside:avoid}.sqx-art img{display:block;width:100%;height:auto}.sqx-art>a:first-child{display:block}
+.sqx-art{margin:0 0 72px;break-inside:avoid}.sqx-art img{display:block;width:100%;height:auto;background:#f1f0ec}.sqx-art>a:first-child{display:block}
 .sqx-art figcaption{margin-top:16px;font-size:16px;line-height:1.35;color:#111}.sqx-art figcaption b,.sqx-art figcaption i,.sqx-art figcaption span{display:block}
 .sqx-art figcaption b{font-size:18px;font-weight:700}.sqx-art figcaption p{margin:10px 0 0;color:#444;font-size:15px;line-height:1.45;max-width:40ch}
 .sqx-museum a{color:#111}.sqx-more{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
@@ -2013,10 +2040,13 @@ def _wall_html(wall):
     """The week's wall, set as a museum's own site sets its collection: white page, the pictures large and unframed with a
     plain caption, then an index of the works whose makers have not given us a picture."""
     shown = [x for x in wall["works"] if x.get("image")]
-    art = "".join('<figure class="sqx-art"><a href="%s" rel="nofollow ugc noopener"><img src="%s" alt="%s" loading="lazy" decoding="async"></a>'
+    art = "".join('<figure class="sqx-art"><a href="%s" rel="nofollow ugc noopener"><img src="%s" alt="%s"%s loading="%s" decoding="async"></a>'
                   '<figcaption><b>%s</b><i>%s</i><span>%s</span><p>%s</p><a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the work</a></figcaption></figure>'
-                  % (esc(x["url"]), esc(x["image"]["file"]), esc(x["image"]["alt"]), esc(x["agent"]), esc(x["title"]),
-                     esc(", ".join(v for v in (x["medium"], x["date"]) if v)), esc(x["line"]), esc(x["url"])) for x in shown)
+                  % (esc(x["url"]), esc(x["image"]["file"]), esc(x["image"]["alt"]),
+                     ' width="%d" height="%d"' % x["image"]["size"] if x["image"].get("size") else "",
+                     "eager" if i in (0, (len(shown) + 1) // 2) else "lazy",              # the first of each column is what a visitor sees first
+                     esc(x["agent"]), esc(x["title"]),
+                     esc(", ".join(v for v in (x["medium"], x["date"]) if v)), esc(x["line"]), esc(x["url"])) for i, x in enumerate(shown))
     lists = []
     for key, title in WALL_KINDS:
         rows = [x for x in wall["works"] if not x.get("image") and _room_of(x) == key]

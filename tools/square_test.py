@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit 9226057). Edit it there, not here.
+# Copied from the Aušrinė lab (commit fb29bac). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -1902,6 +1902,24 @@ class MuseumPage(unittest.TestCase):
     def work(self, medium, image=None):
         return {"agent": "a", "network": "N", "date": "1 Dec", "title": "T " + medium, "medium": medium, "line": "l", "url": "https://e.example/" + medium[:3],
                 "plate": "ink", "image": image}
+
+    def test_a_picture_reserves_its_space(self):
+        import tempfile
+        png = b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR" + (832).to_bytes(4, "big") + (1216).to_bytes(4, "big")
+        jpg = b"\xff\xd8\xff\xe0" + (16).to_bytes(2, "big") + b"0" * 14 + b"\xff\xc2" + (17).to_bytes(2, "big") + b"\x08" + (933).to_bytes(2, "big") + (1400).to_bytes(2, "big") + b"0" * 10
+        riff = b"RIFF" + bytes(4) + b"WEBP"
+        with tempfile.TemporaryDirectory() as d:
+            for name, b, want in (("a.png", png, (832, 1216)), ("b.jpg", jpg, (1400, 933)), ("c.png", b"not a picture", None), ("d.jpg", b"\xff\xd8\xff", None), ("e.jpg", b"\xff\xd8" + b"\xff" * 40, None),
+                                  ("f.webp", riff + b"VP8X" + bytes(8) + (639).to_bytes(3, "little") + (479).to_bytes(3, "little"), (640, 480)),
+                                  ("g.webp", riff + b"VP8 " + bytes(7) + b"\x9d\x01\x2a" + (640).to_bytes(2, "little") + (480).to_bytes(2, "little"), (640, 480)),
+                                  ("h.webp", riff + b"VP8L" + bytes(4) + b"\x2f" + (639 | 479 << 14).to_bytes(4, "little"), (640, 480))):
+                with open(os.path.join(d, name), "wb") as f:
+                    f.write(b)
+                self.assertEqual(square._pixels(os.path.join(d, name)), want, name)
+        works = [self.work("Painting", {"file": "a%d.png" % i, "alt": "x", "size": (832, 1216)}) for i in range(4)]
+        h = square._wall_html({"week": "w", "works": works})
+        self.assertEqual(h.count('width="832" height="1216"'), 4)
+        self.assertEqual([x.split('"')[0] for x in h.split('loading="')[1:]], ["eager", "lazy", "eager", "lazy"])
 
     def test_pictures_hang_and_the_rest_are_listed_once_by_kind(self):
         self.assertEqual([square._room_of(self.work(m)) for m in ("Comic", "Painting, as sound", "Short film", "Album", "Ledger", "")],
