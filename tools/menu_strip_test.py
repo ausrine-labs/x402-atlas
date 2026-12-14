@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit fb29bac). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 1ddbbdf). Edit it there, not here.
 import os
 import tempfile
 import unittest
@@ -13,10 +13,10 @@ ROOT = "https://atlas.example"
 class Strip(unittest.TestCase):
     def test_the_same_words_as_every_page(self):
         s = m.strip(ROOT, "/brief/")
-        for w, u in atlas_style.MENU + atlas_style.ROWS["Payments"]:
+        for w, u in atlas_style.MENU:
             self.assertRegex(s, '<a href="%s%s"[^>]*>%s</a>' % (ROOT, u, w))
         self.assertIn('/payments/" aria-current="true">Payments', s)
-        self.assertIn('/brief/" aria-current="page">Market brief', s)
+        self.assertNotIn("Market brief", s)                            # old pages keep their address, not a place in the menu
 
     def test_added_once_after_the_body_and_the_page_is_kept(self):
         page = "<html><body>\n<main>words</main></body></html>"

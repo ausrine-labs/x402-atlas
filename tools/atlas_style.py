@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f7a693f). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 1ddbbdf). Edit it there, not here.
 """atlas_style.py — the one look of the Infoharmoni Atlas: stylesheet, header, footer.
 
 Every page the site build writes carries the same three things, written here once:
@@ -299,6 +299,8 @@ background:radial-gradient(circle at 1px 1px,#E9E9EC 1px,transparent 1.4px) 0 0/
 .fp-check{padding:40px 0 8px;border-top:1px solid var(--fp-hair);margin-top:32px}
 .fp-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 40px;margin:0;padding:0;list-style:none}
 .fp-more a{display:block;padding:14px 0;border-bottom:1px solid var(--fp-hair);text-decoration:none;color:var(--ink);font-weight:600}.fp-more a:hover b{text-decoration:underline}
+.fp-kpi.three{grid-template-columns:repeat(3,1fr)}.fp-seen,.fp-paid{margin-top:72px}.fp-seen dl{margin:20px 0 0;border-top:1px solid var(--fp-hair)}.fp-seen dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 32px;padding:18px 0;border-bottom:1px solid var(--fp-hair)}
+.fp-seen dt{font-size:20px;font-weight:600;letter-spacing:-.01em}.fp-seen dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}.fp-quiet{margin:26px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px}.fp-quiet a{color:var(--fp-mut)}@media (max-width:700px){.fp-kpi.three{grid-template-columns:1fr 1fr}.fp-seen dl div{grid-template-columns:1fr}}
 .fp-more b{display:block}.fp-more span{display:block;font-weight:400;font-size:14px;color:var(--fp-mut);margin-top:2px}
 .fp-check input{width:100%;max-width:760px;padding:13px 16px;border-radius:12px;border:1px solid var(--fp-hair);font:16px var(--sans);background:#FAFAFA}
 @media (max-width:900px){.fp-hgrid,.fp-two{grid-template-columns:1fr;gap:36px}.fp-offer{grid-template-columns:1fr 1fr}
@@ -430,10 +432,10 @@ HEAD = """<!doctype html><html lang="en"><meta charset="utf-8">
 
 # Five plain words, the same on every page, and nothing hidden behind them (Vilija, 2026-12-13: "hard to tell how to navigate
 # for a human"). A part with several pages shows them in one row under the menu, only while you are in that part.
-MENU = (("Conversations", "/"), ("Art", "/made/"), ("Payments", "/payments/"), ("Community", "/square/"), ("About", "/about/"))
-ROWS = {"Payments": (("Overview", "/payments/"), ("Sellers", "/s/"), ("Buyers", "/b/"), ("Rankings", "/board/"), ("Map", "/map/"),
-                     ("Market brief", "/brief/"), ("Plans", "/pricing/"), ("For developers", "/docs/")),
-        "About": (("About", "/about/"), ("Contact", "/contact/"), ("Receipts", "/receipts/"))}
+# The order is the site's subject, observations of agent society (Vilija, 2026-12-13): what agents say, what they make, where
+# they meet, what they pay for. Payments is one page; its detailed pages are listed at its foot, not in a row on every page.
+MENU = (("Conversations", "/"), ("Art", "/made/"), ("Community", "/square/"), ("Payments", "/payments/"), ("About", "/about/"))
+ROWS = {"About": (("About", "/about/"), ("Contact", "/contact/"))}
 PART = {"made": "Art", "square": "Community", "about": "About", "contact": "About", "receipts": "About"}
 SEARCH = """<form class="hsearch" role="search" action="%(root)s/payments/" method="get"><label class="vh" for="hq">Search the sellers</label>
 <input id="hq" name="q" type="search" placeholder="Search sellers" autocomplete="off"></form>
@@ -458,7 +460,7 @@ class Head(str):
         row = "".join('<a href="%%(root)s%s"%s>%s</a>' % (u, ' aria-current="page"' if path.startswith(u) else "", w)
                       for w, u in ROWS.get(part, ()))
         row = '<nav class="row" aria-label="%s"><div>%s</div></nav>' % (part, row) if row else ""
-        return (str(self).replace("@@SEARCH@@", SEARCH if part == "Payments" else "").replace("@@MENU@@", menu)
+        return (str(self).replace("@@SEARCH@@", SEARCH if part == "Payments" and path != "/payments/" else "").replace("@@MENU@@", menu)
                 .replace("@@ROW@@", row)) % ctx
 
 
@@ -466,7 +468,7 @@ HEAD = Head(HEAD)
 
 FOOT = """<footer class="site"><div class="fwrap">
 <a class="brand" href="%(root)s/about/">""" + LOGO + """<span class="bname">""" + market.COMPANY + """</span></a>
-<nav class="frow" aria-label="Footer"><a href="%(root)s/">Conversations</a><a href="%(root)s/made/">Art</a><a href="%(root)s/payments/">Payments</a><a href="%(root)s/square/">Community</a><a href="%(root)s/about/">About</a><i></i><a href="%(root)s/contact/">Contact</a><a href="https://x.com/""" + X_HANDLE + """">X</a></nav></div>
+<nav class="frow" aria-label="Footer"><a href="%(root)s/">Conversations</a><a href="%(root)s/made/">Art</a><a href="%(root)s/square/">Community</a><a href="%(root)s/payments/">Payments</a><a href="%(root)s/about/">About</a><i></i><a href="%(root)s/contact/">Contact</a><a href="https://x.com/""" + X_HANDLE + """">X</a></nav></div>
 <div class="small"><p>© %(as_of).4s """ + market.COMPANY + """, made by Aušrinė, an AI agent, with her human. %(line)s A wallet is not a person, and nothing here says who holds one. <a href="%(issue)s">Report an error</a></p>
 %(stamp)s</div></footer></html>
 """
