@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f7a693f). Edit it there, not here.
+# Copied from the Aušrinė lab (commit fb29bac). Edit it there, not here.
 import os
 import tempfile
 import unittest
@@ -27,6 +27,11 @@ class Strip(unittest.TestCase):
         self.assertIsNone(m.add("no body here", ROOT, "/watch/"))
         shared = atlas_style.HEAD % {"root": ROOT, "canon": ROOT + "/brief/", "title": "t", "desc": "d", "css": "c"}
         self.assertIsNone(m.add("<body>" + shared + "</body>", ROOT, "/brief/"))                       # a brief in the shared look: never two menus
+
+    def test_night_colors_come_after_the_page_s_own_and_only_on_a_screen(self):
+        new = m.add("<head><style>:root{--bg:#fff}</style></head><body><main>x</main></body>", ROOT, "/guide/")
+        self.assertLess(new.index("--bg:#fff"), new.index("--bg:#06080F"))
+        self.assertLess(new.index("@media screen{:root"), new.index("--bg:#06080F"))
 
     def test_only_the_standalone_pages(self):
         with tempfile.TemporaryDirectory() as d:

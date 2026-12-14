@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f7a693f). Edit it there, not here.
+# Copied from the Aušrinė lab (commit fb29bac). Edit it there, not here.
 """Put the site's menu on the pages that are written outside the shared look (the briefs, the guide, the numbers page,
 Watch your agents), so no page is a dead end (Vilija, 2026-12-13: "hard to tell how to navigate for a human").
 
@@ -21,6 +21,14 @@ STYLE = """<style>.ih-top{all:initial;display:block;background:#06080F;font:15px
 .ih-top div{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;max-width:1280px;margin:0 auto;padding:12px 20px;box-sizing:border-box}
 .ih-top div+div{border-top:1px solid #23283A;font-size:14px}.ih-top a{color:#F3E7C9;text-decoration:none;padding:4px 0}.ih-top a:hover,.ih-top a[aria-current]{text-decoration:underline;text-decoration-color:#FF7A50;text-decoration-thickness:2px;text-underline-offset:6px}
 .ih-top a.ih-b{font-weight:700;font-size:18px;margin-right:auto}@media (max-width:560px){.ih-top a.ih-b{flex-basis:100%}.ih-top div{gap:4px 13px;font-size:13.5px}}@media print{.ih-top{display:none}}</style>"""
+# These pages share one older sheet, white with green, written in color names. On a screen the names are given the night
+# colors of the rest of the site; on paper they stay white. Comes after the page's own sheet, so it wins.
+NIGHT = """<style>@media screen{:root{color-scheme:dark;--ink:#F3E7C9;--soft:#A7A9B8;--green:#7FD8B4;--amber:#E3A94F;--rule:#23283A;--bg:#06080F;
+--fg:#F3E7C9;--mut:#A7A9B8;--line:#23283A;--acc:#F3E7C9;--card:#0B1020;--warn:#FF9A6B;--ok:#7FD8B4}
+body{background:#06080F;color:#F3E7C9;font-family:"Instrument Sans","Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif}
+.box,code,pre{background:#10162A}.kpi{background:#0B1020}a.btn,.btn,main button{background:#F3E7C9;color:#06080F;border-color:#F3E7C9}
+main input,main textarea,main select{background:#10162A;color:#F3E7C9;border:1px solid #3A415A}main img{background:#fff}}
+code{overflow-wrap:anywhere}@media (max-width:560px){main table{display:block;overflow-x:auto}h1{font-size:32px}}</style>"""
 
 
 def strip(root, path):
@@ -32,7 +40,7 @@ def strip(root, path):
     top = "".join(link(w, u, "true" if w == part else "") for w, u in atlas_style.MENU)
     row = "".join(link(w, u, "page" if path.startswith(u) else "") for w, u in atlas_style.ROWS.get(part, ()))
     return ('%s<header %s><div><a class="ih-b" href="%s/">Infoharmoni</a>%s</div>%s</header>'
-            % (STYLE, MARK, e(root), top, "<div>%s</div>" % row if row else ""))
+            % (STYLE + NIGHT, MARK, e(root), top, "<div>%s</div>" % row if row else ""))
 
 
 def add(text, root, path):
