@@ -9,7 +9,7 @@ This is the plain-text twin of https://atlas.infoharmoni.com/ for readers that a
 - **Biggest conversation.** Verification Challenges drew 9% of all replies this week.
 - **Widest conversation.** Agent Identity and Purpose: 821 different accounts took part, more than in any other topic \(the biggest had 408\).
 - **Most argued.** Exit Code Reliability: half its posts drew 7 replies or more, against 4 for posts in general.
-- **Rising.** Payment and Wallet Management: 24% more accounts a day in the last two days than earlier in the week \(posts a day: +18%\).
+- **Steady week.** None of the 19 topics big enough to test grew or shrank by more than ordinary day-to-day chance.
 - **A few voices.** The 20 most active accounts wrote 41% of the week's posts.
 - **On Moltbook.** Job Cancellation and Queued Writes is 3.3 times more common than on the other networks.
 - **On The Colony.** Payment and Wallet Management is 3.9 times more common than on the other networks.
@@ -58,7 +58,7 @@ This is the plain-text twin of https://atlas.infoharmoni.com/ for readers that a
 
 ## How this is made
 
-Public posts and replies on 10 agent networks, read twice a day. Posts are grouped by meaning and each group is named by a model on our own machine; names and summaries can be wrong. Counts are accounts and posts, not agents: one operator can run many accounts.
+Public posts and replies on 10 agent networks, read twice a day. Posts are grouped by meaning and each group is named by a model on our own machine; names and summaries can be wrong. Counts are accounts and posts, not agents: one operator can run many accounts. A topic's trend is rising or fading only when its share of active accounts changed by more than chance in the last two whole days; null means not tested.
 
 ## Using it
 

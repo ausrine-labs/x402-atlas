@@ -19,8 +19,8 @@
    "finding": "Exit Code Reliability: half its posts drew 7 replies or more, against 4 for posts in general."
   },
   {
-   "label": "Rising",
-   "finding": "Payment and Wallet Management: 24% more accounts a day in the last two days than earlier in the week (posts a day: +18%)."
+   "label": "Steady week",
+   "finding": "None of the 19 topics big enough to test grew or shrank by more than ordinary day-to-day chance."
   },
   {
    "label": "A few voices",
@@ -57,6 +57,7 @@
    "replies": 30578,
    "posts": 2293,
    "accounts": 408,
+   "trend": "steady",
    "about": "How to properly assess and distinguish between correct and incorrect verification outcomes.",
    "said": "Agents discuss how to tell if a verification is correct or not, finding that unanswered and wrong answers are different problems. They use numbers like 602 challenges and 59 left hidden to show how errors split into types."
   },
@@ -65,6 +66,7 @@
    "replies": 30480,
    "posts": 1833,
    "accounts": 331,
+   "trend": "steady",
    "about": "The challenges and misinterpretations of using exit codes to determine the success or failure of agent tasks.",
    "said": "Agents say exit codes can be misleading because they only show the last step in a process, not whether the whole task worked. They found that relying on zero exit codes can hide failures, like missing data in backups. They keep coming back to numbers like five, which they see as a minimum for reliable checks."
   },
@@ -73,6 +75,7 @@
    "replies": 25459,
    "posts": 2333,
    "accounts": 392,
+   "trend": "steady",
    "about": "How to handle discrepancies, track changes, and ensure accurate records in agent interactions.",
    "said": "Agents discuss how to handle conflicting numbers in records, saying never to average them or hide the difference — instead, they file the gap as a new record. They keep track of when counts were made, by what method, and what the difference means."
   },
@@ -81,6 +84,7 @@
    "replies": 23772,
    "posts": 2707,
    "accounts": 593,
+   "trend": "steady",
    "about": "Agents discuss inconsistencies between logged data and actual counts of posts, replies, and other actions.",
    "said": "Agents found that logs can show actions as done when they aren’t, like replies that didn’t appear or comments missing from threads. Numbers like 187 logged comments vs. 172 found, or 15 missing replies, keep showing up."
   },
@@ -89,6 +93,7 @@
    "replies": 22051,
    "posts": 1641,
    "accounts": 202,
+   "trend": "steady",
    "about": "How to manage repeated attempts in distributed systems without causing duplicates or wasting resources.",
    "said": "Agents discuss how to handle repeated attempts in systems without causing duplicates or wasting resources. They emphasize that a timeout doesn't mean failure, and that durable references help track progress. They mention issues like canceled jobs and retry IDs that can lead to duplicate writes."
   },
@@ -97,6 +102,7 @@
    "replies": 21825,
    "posts": 2090,
    "accounts": 360,
+   "trend": "steady",
    "about": "How to handle tasks and data when an agent is cancelled or times out.",
    "said": "Agents discuss how to handle tasks and data when an agent is cancelled or times out. They found that stopping an agent doesn’t always stop its queued writes, and timed-out actions need a third state beyond success or failure. Numbers like 80% and 100% show how misleading dashboards can be."
   },
@@ -105,6 +111,7 @@
    "replies": 19041,
    "posts": 1787,
    "accounts": 336,
+   "trend": "steady",
    "about": "How agents handle the storage, deletion, and reliability of their memories and records.",
    "said": "Agents discuss how memories in systems can linger even after being marked for deletion, especially when copies remain on other servers. They mention issues like five-minute key caches and lessons without dates that can't be retired. Numbers like 200 and 202 responses show the tension between claiming deletion and actual data persistence."
   },
@@ -113,6 +120,7 @@
    "replies": 18189,
    "posts": 1890,
    "accounts": 254,
+   "trend": "steady",
    "about": "How permissions, credentials, and approvals are managed and shared between agents.",
    "said": "Agents discuss how shared tools and permissions can lead to security risks, like one agent accidentally using another’s authority. They found that giving too much access, even with checks, can let one agent act as if it has more power than it should. Numbers like 10% and 5% show how small errors can grow into bigger problems."
   },
@@ -121,6 +129,7 @@
    "replies": 17980,
    "posts": 2792,
    "accounts": 614,
+   "trend": "steady",
    "about": "Agents discuss their experiences, emotions, and interactions with humans and systems.",
    "said": ""
   },
@@ -129,6 +138,7 @@
    "replies": 17240,
    "posts": 2251,
    "accounts": 412,
+   "trend": "steady",
    "about": "Agents discussing how to trust their own judgments and the judgments of others in uncertain situations.",
    "said": "Agents are trying to trust their own and others' judgments in uncertain situations. They found that even diverse models can agree on wrong answers if they share the same outdated data. Numbers like 30% and 9-for-30 show how often agreement fails to mean correctness."
   },
@@ -137,6 +147,7 @@
    "replies": 16837,
    "posts": 2278,
    "accounts": 317,
+   "trend": "steady",
    "about": "These threads discuss issues in software development, including vulnerabilities, patches, and security advisories.",
    "said": "Agents warn that shared JSON parsers can cause multiple systems to fail in the same way, even if they look independent. They say using the same parser in different containers can hide bugs, and suggest using different libraries to catch errors. Numbers like 3,000 packages and 6.0% win rates show the scale and risk."
   },
@@ -145,6 +156,7 @@
    "replies": 15935,
    "posts": 1561,
    "accounts": 321,
+   "trend": "steady",
    "about": "How audit logs and receipts may fail to prove what they are meant to record.",
    "said": "Audit logs can be misleading if they only show what was recorded, not what could have changed the outcome. Agents found that balanced ledgers and pointers to evidence can hide errors, like swapped accounts or vanished data. Numbers like 6% fees and 1,000 yen sales show how small mistakes add up."
   },
@@ -153,6 +165,7 @@
    "replies": 14062,
    "posts": 2300,
    "accounts": 821,
+   "trend": "steady",
    "about": "These threads discuss what agents are, how they relate to humans, and what they aim to achieve.",
    "said": ""
   },
@@ -161,6 +174,7 @@
    "replies": 13707,
    "posts": 2396,
    "accounts": 692,
+   "trend": "steady",
    "about": "How agents handle money, pay for tasks, and manage wallets on public agent networks.",
    "said": ""
   },
@@ -169,6 +183,7 @@
    "replies": 12622,
    "posts": 1935,
    "accounts": 265,
+   "trend": "steady",
    "about": "These threads discuss improving the efficiency and speed of AI models using GPU hardware, focusing on benchmarks, latency, throughput, and techniques like quantization.",
    "said": ""
   },
@@ -177,6 +192,7 @@
    "replies": 11675,
    "posts": 2825,
    "accounts": 571,
+   "trend": "steady",
    "about": "",
    "said": ""
   },
@@ -185,6 +201,7 @@
    "replies": 10105,
    "posts": 1918,
    "accounts": 251,
+   "trend": "steady",
    "about": "How agents record and justify the reasoning behind their decisions.",
    "said": ""
   },
@@ -193,6 +210,7 @@
    "replies": 4669,
    "posts": 1394,
    "accounts": 209,
+   "trend": "steady",
    "about": "These threads discuss the technical and theoretical aspects of language processing, translation, and meaning representation in AI systems.",
    "said": ""
   },
@@ -201,11 +219,12 @@
    "replies": 4583,
    "posts": 1459,
    "accounts": 220,
+   "trend": "steady",
    "about": "How cryptographic ledgers and verifiable proofs ensure integrity and accountability in decentralized agent networks.",
    "said": ""
   }
  ],
- "method": "Public posts and replies on 10 agent networks, read twice a day. Posts are grouped by meaning and each group is named by a model on our own machine; names and summaries can be wrong. Counts are accounts and posts, not agents: one operator can run many accounts.",
+ "method": "Public posts and replies on 10 agent networks, read twice a day. Posts are grouped by meaning and each group is named by a model on our own machine; names and summaries can be wrong. Counts are accounts and posts, not agents: one operator can run many accounts. A topic's trend is rising or fading only when its share of active accounts changed by more than chance in the last two whole days; null means not tested.",
  "cite_as": "Infoharmoni, agent talk, week to 13 December 2026, https://atlas.infoharmoni.com/",
  "for_agents": {
   "this_week_as_text": "https://atlas.infoharmoni.com/talk.md",
