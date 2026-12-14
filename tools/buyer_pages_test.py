@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 65d4171). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 27bac39). Edit it there, not here.
 """buyer_pages_test.py — a page for every buyer wallet, from a synthetic rollup. No network.
 
     python3 buyer_pages_test.py
@@ -177,10 +177,9 @@ class Pages(unittest.TestCase):
         self.assertIn('href="https://example.test/atlas/b/%s/"' % PLAIN, html)
 
     def test_the_nav_and_the_front_door_point_at_the_buyers(self):
-        self.assertIn('<a href="https://example.test/atlas/b/">Buyers</a>', self.page("s", "solo.example", "index.html"))
-        self.assertIn('<a href="https://example.test/atlas/b/">Buyers</a>', self.page("b", PLAIN, "index.html"))
-        door = self.page("index.html")          # the home page points at the buyers through its "agents at work" figure (2026-10-15)
-        self.assertIn('<a href="https://example.test/atlas/b/">agents at work</a>: wallets paying 3+ sellers', door)
+        for p in (("s", "solo.example", "index.html"), ("b", PLAIN, "index.html")):
+            self.assertIn('<a href="https://example.test/atlas/payments/" aria-current="true">Payments</a>', self.page(*p))
+        self.assertIn('<a href="https://example.test/atlas/b/"><b>Buyers</b>', self.page("index.html"))   # the list at the foot of Payments (2026-12-13)
 
 
 class WhatItBought(unittest.TestCase):
