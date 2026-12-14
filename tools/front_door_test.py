@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 1ddbbdf). Edit it there, not here.
 """front_door_test.py — the home page, from a synthetic store, rollup, flows day and Square. No network.
 
     python3 front_door_test.py
@@ -94,16 +94,30 @@ class Door(unittest.TestCase):
         self.assertIn(front_door.PITCH, self.html)
         for word, _line, url in front_door.MORE:
             self.assertIn('<a href="%s%s"><b>%s</b>' % (SITE, url, word), self.html)
-        self.assertIn("No seller can pay to change its numbers or its place.", self.html)      # the free tier's sentence
+        for word, url in front_door.QUIET:
+            self.assertIn('<a href="%s%s">%s</a>' % (SITE, url, word), self.html)
+        self.assertIn("No seller can pay to change its numbers or its place.", self.html)      # the free tier's sentence, in the footer
         self.assertNotIn("never for sale", self.html)
 
     def test_the_numbers_come_from_the_chain_and_link_to_their_rooms(self):
-        self.assertIn("<dt>x402 payments</dt><dd>669</dd>", self.html)
-        self.assertIn('<dd class="acc">$48.90</dd>', self.html)
-        self.assertIn('<a href="%s/b/">agents at work</a>: wallets paying 3+ sellers</dt><dd>1</dd>' % SITE, self.html)
+        self.assertIn("<dt>payments</dt><dd>669</dd>", self.html)
+        self.assertIn('<dd>$48.90</dd>', self.html)
+        self.assertIn("<dt>wallets that paid</dt><dd>2</dd>", self.html)
+        self.assertNotIn("Few wallets shop around", self.html)         # two wallets are too few to say it of
+
+    def test_a_finding_is_said_only_when_the_day_shows_it(self):
+        paid = [{"host": "big.example", "on_chain_usdc_x402": 80.0}] + [{"host": "s%d.example" % i, "on_chain_usdc_x402": 0.5} for i in range(24)]
+        said = front_door.observations({"usdc_x402": 92.0, "buyer_wallets_x402": 2000, "agents_3plus": 60}, paid)
+        self.assertEqual([a for a, _b in said], ["One seller took 87% of the money", "Most sellers earn almost nothing", "Few wallets shop around"])
+        self.assertIn("half got $0.50 or less", said[1][1])
+        self.assertEqual(front_door.observations({}, []), [])
+        self.assertEqual(front_door.observations({"usdc_x402": 25.0, "buyer_wallets_x402": 2000, "agents_3plus": 900},
+                                                 [{"host": "s%d.example" % i, "on_chain_usdc_x402": 5.0} for i in range(5)]), [])
+        rich = [{"host": "r%d.example" % i, "on_chain_usdc_x402": 900.0} for i in range(30)]
+        self.assertEqual(front_door.observations({"usdc_x402": 27000.0}, rich), [])           # $900 each is not almost nothing
 
     def test_the_top_sellers_link_to_their_pages(self):
-        self.assertIn("<h2>Who got <em>paid</em>, 2 Jan 2026</h2>", self.html)
+        self.assertIn("<h2>Who got <em>paid</em></h2><p class=\"fp-h2s\">The five paid most on 2 Jan 2026", self.html)
         self.assertIn('<a href="%s/s/alpha.aslan.example/">alpha.aslan.example</a>' % SITE, self.html)
         self.assertEqual(self.r["door"]["leaders"], 2)                # fewer than three wide sellers: every seller paid
 
@@ -112,7 +126,7 @@ class Door(unittest.TestCase):
         self.assertNotIn('id="fp-data"', self.html)
 
     def test_the_rooms_and_the_map_moved(self):
-        self.assertIn('href="%s/map/">Map</a>' % SITE, self.html)
+        self.assertIn('href="%s/map/"><b>The full map</b>' % SITE, self.html)
         self.assertIn('<a class="brand" href="%s/">' % SITE, self.html)
         self.assertIn('<a href="%s/square/">Community</a>' % SITE, self.html)
         self.assertIn('color:var(--paper)}', re.search(r"\.fp a\.fp-btn\.dark.*", atlas_style.CSS).group(0))   # cream button, dark words
@@ -123,7 +137,6 @@ class Door(unittest.TestCase):
         self.assertIn('<input id="q" type="search"', self.html)
         self.assertIn("/s/index.json", self.html)
         self.assertIn("/o/index.json", self.html)
-        self.assertIn('data-q="AI inference"', self.html)
         self.assertIn("const CATS=[[", self.html)
         self.assertIn("if(WALLET.test(v)){await loadB();", self.html)
         self.assertIn("new URLSearchParams(location.search).get('q')", self.html)
@@ -174,7 +187,7 @@ class Live(unittest.TestCase):
         _r, page, _o = self.build()
         for gone in ("fp-feed", "The Square", "Moltbook", 'class="fp-offer"', "uvx"):
             self.assertNotIn(gone, page)
-        self.assertLess(page.index('id="check"'), page.index('class="fp-paid"'))
+        self.assertLess(page.index('class="fp-paid"'), page.index('id="check"'))
 
     def test_a_quiet_week_before_still_names_the_first_paid(self):
         d = tempfile.mkdtemp()

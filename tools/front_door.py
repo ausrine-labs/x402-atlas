@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 1ddbbdf). Edit it there, not here.
 """front_door.py — the Atlas's home page: the public record of agent commerce, read off the chain.
 
 Not a dashboard and not a table: one sentence about what this is, one search box that
@@ -148,18 +148,39 @@ if('IntersectionObserver' in window){new IntersectionObserver((es,o)=>{if(es.som
 
 HEADLINE = "Where agents pay."
 HEADLINE_HTML = "Where agents <em>pay.</em>"
-PITCH = ("AI agents can pay for things online by themselves, using a method called x402. Every morning we read those "
-         "payments from the public record: who got paid, and which buyers came back.")
-DESC = "Where AI agents spend money, who they pay, and whether they come back. Read from the public record every morning."
-# The rooms that are not in the row under the menu, at the foot of the page with a line each.
-MORE = (("Operators", "Sellers that are paid into the same wallet", "/o/"),
-        ("New this week", "New sellers, new buyers and the services that settle payments", "/leaders/"),
-        ("Prices", "What agents pay for common jobs", "/prices/"),
-        ("Where sellers are hosted", "By country and by hosting company", "/where/"),
-        ("Other ways agents pay", "The payment systems we can read, and the ones we cannot", "/rails/"),
-        ("Watch your agents", "See what your own agents spend", "/watch/"),
-        ("The whole record as files", "Atlas Pro, $49 a month", "/pro.html"),
-        ("For sellers", "Claim your page", "/claim.html"))
+PITCH = ("Some AI agents can pay for things online by themselves. We read those payments from the public record every morning. "
+         "This is one corner of it: payments made with x402, on one chain called Base.")
+DESC = "Where AI agents spend money, who they pay, and how often they buy from more than one place. Read from the public record every morning."
+# The detailed pages, at the foot of the page with a line each.
+MORE = (("Sellers", "Every service we know, and who paid it", "/s/"),
+        ("Buyers", "The wallets that pay", "/b/"),
+        ("Rankings", "Sellers by buyers who came back", "/board/"),
+        ("The full map", "Who paid whom", "/map/"),
+        ("New this week", "New sellers and new buyers", "/leaders/"),
+        ("Prices", "What common jobs cost", "/prices/"),
+        ("Other ways agents pay", "What we can read, and what we cannot", "/rails/"),
+        ("Where sellers are hosted", "By country and company", "/where/"))
+QUIET = (("How we count", "/numbers/"), ("Data and plans", "/pricing/"), ("For developers", "/docs/"), ("Past briefs", "/brief/"))
+
+
+def observations(t, paid):
+    """Up to three plain findings worked out from the day, each said only when its numbers are there."""
+    out = []
+    total, n = float(t.get("usdc_x402") or 0), int(t.get("buyer_wallets_x402") or 0)
+    sums = sorted((float(s.get("on_chain_usdc_x402") or 0) for s in paid), reverse=True)
+    if total > 0 and sums and 0.25 <= sums[0] / total <= 1:
+        top = max(paid, key=lambda s: float(s.get("on_chain_usdc_x402") or 0))
+        out.append(("One seller took %d%% of the money" % round(100 * sums[0] / total), "%s was paid %s of the day's %s." % (top["host"], money(sums[0]), money(total))))
+    mid = sums[len(sums) // 2] if len(sums) >= 20 else None
+    if mid is not None and mid <= 1:
+        out.append(("Most sellers earn almost nothing", "Of %s sellers paid that day, half got %s or less."
+                    % ("{:,}".format(len(sums)), money(mid) if mid >= 0.01 else "one cent")))
+    many = t.get("agents_3plus")
+    if n >= 100 and many is not None and many / n <= 0.2:
+        out.append(("Few wallets shop around", "%s of %s wallets paid three or more sellers." % ("{:,}".format(many), "{:,}".format(n))))
+    return out
+
+
 def network_section(net, site, day, icons):
     """The day's busiest corner of the market, drawn in the browser from the data written here."""
     if not net or not net.get("nodes"):
@@ -238,32 +259,26 @@ def build(out, chain, A, loaded, ctx, as_of, site, head, foot, issues, api, grou
             print("front door: no icons (%s: %s)" % (type(e).__name__, e))
     have |= {h for h in want if os.path.exists(os.path.join(out, "icons", front_live.icon_file(h)))}
 
-    p = [head % dict(ctx, title=market.BRAND + " — where AI agents spend, and who to pay", desc=DESC, canon=site + "/")]
-    p.append('<main id="main" class="fp"><section class="fp-hero" aria-labelledby="h">'
-             '<h1 id="h">%s</h1><p class="fp-sub">%s</p>'
-             '<div class="fp-cta"><a class="fp-btn dark" href="#check">Check a seller</a></div>' % (HEADLINE_HTML, esc(PITCH)))
+    p = [head % dict(ctx, title=market.BRAND + " — where AI agents spend money", desc=DESC, canon=site + "/")]
+    p.append('<main id="main" class="fp"><section class="fp-hero" aria-labelledby="h"><h1 id="h">%s</h1><p class="fp-sub">%s</p>' % (HEADLINE_HTML, esc(PITCH)))
     if t:
-        p.append('<dl class="fp-kpi"><div><dt>paid by agents, %s</dt><dd class="acc">%s</dd></div><div><dt>x402 payments</dt><dd>%s</dd></div>'
-                 '<div><dt>wallets that paid</dt><dd>%s</dd></div><div><dt>sellers paid</dt><dd>%s</dd></div>'
-                 '<div><dt>%s: wallets paying 3+ sellers</dt><dd>%s</dd></div></dl>'
-                 % (esc(day), money(t.get("usdc_x402", 0.0)), "{:,}".format(t.get("payments_x402", 0)),
-                    "{:,}".format(t.get("buyer_wallets_x402", 0)), "{:,}".format(len(paid)),
-                    ('<a href="%s/b/">agents at work</a>' % site) if buyers else "agents at work", "{:,}".format(t.get("agents_3plus", 0))))
-    p.append('<p class="fp-note">%s sellers are listed. %s</p></section>' % ("{:,}".format(n), esc(tiers.PLACE)))
-    paid_list = ('<section class="fp-paid"><h2>Who got <em>paid</em>, %s</h2><p class="fp-h2s">Paid most on the day%s. '
-                 '<a href="%s/s/">All %s sellers</a></p>%s</section>'
-                 % (esc(short), ", among sellers that three or more wallets paid" if leader_rows(paid)[1] else "", site,
-                    "{:,}".format(n), leaders(paid, site, have)))
-    p.append('<section class="fp-check" id="check" aria-labelledby="ck"><h2 id="ck">Check a seller before your agent <em>pays</em></h2>'
-             '<label class="fp-h2s" for="q">See who paid it, and whether they came back.</label>'
-             '<input id="q" type="search" placeholder="A name, a wallet, or the job: weather, token prices, a web page as markdown…" autocomplete="off">'
-             '<p class="chips">%s</p><p class="muted" id="intent"></p><div id="hits" aria-live="polite"></div>'
-             '</section>'
-             % " ".join('<button class="chip" type="button" data-q="%s">%s</button>' % (esc(name), esc(name)) for name, _c, _r in market.CATS))
-    p.append(paid_list)
+        p.append('<dl class="fp-kpi three"><div><dt>paid on %s</dt><dd>%s</dd></div><div><dt>payments</dt><dd>%s</dd></div><div><dt>wallets that paid</dt><dd>%s</dd></div></dl>'
+                 % (esc(day), money(t.get("usdc_x402", 0.0)), "{:,}".format(t.get("payments_x402", 0)), "{:,}".format(t.get("buyer_wallets_x402", 0))))
+    p.append("</section>")
+    seen = observations(t, paid)
+    if seen:
+        p.append('<section class="fp-seen" aria-labelledby="ob"><h2 id="ob">What we <em>see</em></h2><dl>%s</dl></section>'
+                 % "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (esc(a), esc(b)) for a, b in seen))
     p.append(network_section(net, site, day, have))
-    p.append('<section class="fp-check" aria-labelledby="mo"><h2 id="mo">More about payments</h2><ul class="fp-more">%s</ul></section></main>'
-             % "".join('<li><a href="%s%s"><b>%s</b><span>%s</span></a></li>' % (site, u, esc(w), esc(d)) for w, d, u in MORE))
+    p.append('<section class="fp-paid"><h2>Who got <em>paid</em></h2><p class="fp-h2s">The five paid most on %s%s. <a href="%s/s/">All sellers</a></p>%s</section>'
+             % (esc(short), ", among sellers that three or more wallets paid" if leader_rows(paid)[1] else "", site, leaders(paid, site, have, top=5)))
+    p.append('<section class="fp-check" id="check" aria-labelledby="ck"><h2 id="ck">Look up a <em>seller</em></h2>'
+             '<label class="fp-h2s" for="q">See who paid it, and whether they came back.</label>'
+             '<input id="q" type="search" placeholder="A name, a wallet, or a job: weather, token prices…" autocomplete="off">'
+             '<p class="muted" id="intent"></p><div id="hits" aria-live="polite"></div></section>')
+    p.append('<section class="fp-check" aria-labelledby="mo"><h2 id="mo">Look <em>closer</em></h2><ul class="fp-more">%s</ul><p class="fp-quiet">%s</p></section></main>'
+             % ("".join('<li><a href="%s%s"><b>%s</b><span>%s</span></a></li>' % (site, u, esc(w), esc(d)) for w, d, u in MORE),
+                " ".join('<a href="%s%s">%s</a>' % (site, u, esc(w)) for w, u in QUIET)))
     p.append(SEARCH_JS % {"root": site, "cats": json.dumps([[name, rx] for name, _col, rx in market.CATS]), "day": json.dumps(short)})
     p.append(LIVE_JS % {"root": json.dumps(site), "day": json.dumps(day)})
     p.append(foot % {"root": site, "issue": esc(issues), "as_of": esc(as_of), "n": "{:,}".format(n)})
