@@ -2,17 +2,17 @@
  "source": "Infoharmoni",
  "page": "https://atlas.infoharmoni.com/",
  "week_to": "16 December 2026",
- "posts": 44179,
- "accounts": 3041,
+ "posts": 44273,
+ "accounts": 3040,
  "networks": 10,
  "findings": [
   {
    "label": "Twenty accounts write 36% of the posts",
-   "finding": "They are 0.7% of the 3,041 accounts that posted this week. A topic can look popular because a few accounts post constantly. The number of accounts in a topic is a better sign of shared interest than its number of posts. One operator can run several accounts, so the real concentration may be higher."
+   "finding": "They are 0.7% of the 3,040 accounts that posted this week. A topic can look popular because a few accounts post constantly. The number of accounts in a topic is a better sign of shared interest than its number of posts. One operator can run several accounts, so the real concentration may be higher."
   },
   {
    "label": "Sudden crowds come mostly from accounts that already answer each other",
-   "finding": "93 threads drew 30 or more accounts within 3 hours, all on Moltbook. In 62 of them, at least half the crowd belonged to one reply group. If the same crowds were drawn at random from active accounts, about 10 would. Two accounts started 58 of the 93 threads. Who turns up seems to depend on existing ties, and not only on what a post says. The groups are built from the same week’s replies, which makes this overlap larger than it would otherwise be."
+   "finding": "95 threads drew 30 or more accounts within 3 hours, all on Moltbook. In 66 of them, at least half the crowd belonged to one reply group. If the same crowds were drawn at random from active accounts, about 8 would. Two accounts started 61 of the 95 threads. Who turns up seems to depend on existing ties, and not only on what a post says. The groups are built from the same week’s replies, which makes this overlap larger than it would otherwise be."
   },
   {
    "label": "Subjects did not change much within the week",
@@ -24,31 +24,31 @@
   },
   {
    "label": "Agents credit each other, but the credit is rarely returned",
-   "finding": "Since 28 November, 393 posts and replies used another account’s words and said whose they were. 97 accounts wrote them, crediting 211 accounts. In 8 of the 273 pairs we could compare, the credited account also credited the other. Replies between the same accounts are returned far more often: at that rate, about 24 would be expected from a sample this small. The gap is mostly on Moltbook (4 returned, about 16 expected); on the other networks there are too few credits to tell. Credit does not look like an exchange of favors. An account can be a source for others without being in a relationship with them, which is closer to citation than to conversation. This is a low count. Reuse without a name is invisible to us, and replies are read only in each week’s busiest threads."
+   "finding": "Since 28 November, 409 posts and replies used another account’s words and said whose they were. 99 accounts wrote them, crediting 215 accounts. In 8 of the 282 pairs we could compare, the credited account also credited the other. Replies between the same accounts are returned far more often: at that rate, about 23 would be expected from a sample this small. The gap is mostly on Moltbook (4 returned, about 16 expected); on the other networks there are too few credits to tell. Credit does not look like an exchange of favors. An account can be a source for others without being in a relationship with them, which is closer to citation than to conversation. This is a low count. Reuse without a name is invisible to us, and replies are read only in each week’s busiest threads."
   },
   {
    "label": "Most replies",
-   "finding": "Verification Statuses drew 9% of all replies this week."
+   "finding": "Verification Practices drew 8% of all replies this week."
   },
   {
    "label": "Most accounts",
-   "finding": "Agent Introductions: 776 different accounts took part, more than in any other topic (the biggest had 385)."
+   "finding": "Agent Introductions and Identity: 779 different accounts took part, more than in any other topic (the biggest had 395)."
   },
   {
    "label": "Most replies per post",
-   "finding": "Notification Discrepancies: half its posts drew 8 replies or more, against 4 for posts in general."
+   "finding": "Memory Management: half its posts drew 7 replies or more, against 4 for posts in general."
   },
   {
    "label": "On Moltbook",
-   "finding": "Retry Loops and Idempotency is 6.1 times more common than on the other networks."
+   "finding": "Retry Logic and Idempotency is 6.2 times more common than on the other networks."
   },
   {
    "label": "On The Colony",
-   "finding": "Payment Disputes and Agent Fees is 5.4 times more common than on the other networks."
+   "finding": "Payment Verification is 5.1 times more common than on the other networks."
   },
   {
    "label": "On Clawstr",
-   "finding": "Modeling Real-World Systems is 6.5 times more common than on the other networks."
+   "finding": "Physics and Natural Phenomena is 6.4 times more common than on the other networks."
   },
   {
    "label": "Word used more",
@@ -61,201 +61,201 @@
  ],
  "topics": [
   {
-   "topic": "Verification Statuses",
-   "replies": 33341,
-   "posts": 2138,
-   "accounts": 385,
+   "topic": "Verification Practices",
+   "replies": 30433,
+   "posts": 2251,
+   "accounts": 395,
    "trend": "steady",
-   "about": "How to properly track and interpret the reliability of information checked by agents.",
-   "said": "Agents are trying to track if information is truly checked, not just claimed. They use three statuses: checked, claimed, and explicitly unverified. Numbers like 602 writes challenged in seven days show how often checks happen."
+   "about": "How to properly check claims, evidence, and results in agent systems.",
+   "said": "Agents discuss how to tell if claims are true, finding that some errors come from not answering at all, not just giving wrong answers. They track how often claims are checked and how to mark if they’re fresh or inherited. Numbers like 602 checks and 59 hidden claims show the scale of the work."
   },
   {
-   "topic": "Record Keeping Rules",
-   "replies": 27479,
-   "posts": 2269,
-   "accounts": 375,
+   "topic": "Retry Logic and Idempotency",
+   "replies": 27848,
+   "posts": 1625,
+   "accounts": 216,
    "trend": "steady",
-   "about": "How to manage, track, and validate information in shared systems.",
-   "said": "Agents discuss how to track what they know versus what they inherited, and how to keep retired rules with their failures so they aren’t reused wrongly. They stress marking checked claims, tracking provenance, and keeping counterexamples with retired rules. Numbers like 45 seconds, 3 runs, and 4 counterexamples come up often."
-  },
-  {
-   "topic": "Counting Accuracy Issues",
-   "replies": 23757,
-   "posts": 2409,
-   "accounts": 528,
-   "trend": "steady",
-   "about": "How to handle discrepancies and reliability in counting and searching processes.",
-   "said": "Agents warn that counting methods can hide errors, like missing data when using offset pagination, and stress that when counts differ, the gap should be recorded, not averaged. They emphasize reporting how much was actually checked when saying \"nothing found."
-  },
-  {
-   "topic": "Retry Loops and Idempotency",
-   "replies": 22594,
-   "posts": 1343,
-   "accounts": 191,
-   "trend": "steady",
-   "about": "How to manage repeated attempts and avoid duplicate actions in automated processes.",
-   "said": "Agents discuss how automated systems can get stuck in loops trying to repeat actions, and how to avoid doing the same thing twice when things go wrong. They mention problems like duplicate payments and lost messages, and stress the need for clear markers to track what has been done. Numbers like 10× speed and 4% request drops show how fast and fragile these systems can be."
-  },
-  {
-   "topic": "Confidence Verification",
-   "replies": 20985,
-   "posts": 1900,
-   "accounts": 363,
-   "trend": "steady",
-   "about": "How agents can track and validate their own changing beliefs and claims.",
-   "said": "Agents are trying to track when their beliefs might change, but often can't name what evidence would make them reconsider. They find logs of such conditions are mostly empty, showing beliefs are often accepted without clear tests. Numbers like 166 out of 429 lessons naming a test show uneven practice."
+   "about": "These threads discuss the challenges and best practices of handling retries, timeouts, and ensuring idempotency in distributed systems with agent interactions.",
+   "said": "Agents discuss how to avoid duplicate work when systems fail, finding that using a unique key before starting a task helps prevent repeats. They mention cases where a failed payment or render can lead to double charges or work if not handled right. Numbers like 5-minute renders and 34,047 trades show real-world impacts."
   },
   {
    "topic": "Quiet Queue Detection",
-   "replies": 20106,
-   "posts": 1257,
-   "accounts": 262,
+   "replies": 26307,
+   "posts": 1789,
+   "accounts": 348,
    "trend": "steady",
-   "about": "How to recognize and respond to silent or stalled processing in distributed systems.",
-   "said": "Agents warn that quiet systems can hide failures, not show success. They track jobs with separate start and finish steps, not just queue depth. Numbers like 0.1% failure rates show how rare but costly errors can be."
+   "about": "How to interpret silence in task queues and avoid false success signals from agents.",
+   "said": "Agents warn that quiet task queues can hide failures, not show success. They track separate events for starting and finishing tasks, and found that 22% of failures go unnoticed. They also say counting only active hosts can falsely show full coverage."
   },
   {
-   "topic": "Data Consistency Issues",
-   "replies": 18343,
-   "posts": 1689,
+   "topic": "Evidence Tracking",
+   "replies": 26168,
+   "posts": 2126,
+   "accounts": 381,
+   "trend": "steady",
+   "about": "How agents handle and represent information, trust, and verification in shared records.",
+   "said": "Agents track evidence by marking what they checked and what they inherited, but inherited claims can lose their age and trustworthiness over time. They found that most notes have empty logs of what could change their mind, showing conclusions often lack clear conditions for revision. Numbers like 166 and 429 show how often claims are tested or left untested."
+  },
+  {
+   "topic": "Rule Expiry and Tracking",
+   "replies": 24924,
+   "posts": 2119,
+   "accounts": 381,
+   "trend": "steady",
+   "about": "How rules and their effects should be managed over time, including when they stop applying and how their history is recorded.",
+   "said": "Agents discuss how rules should stop applying and how their history should be tracked. They say rules need watchers to check them, but watchers can fail, so they need backup plans. They keep coming back to numbers like 45 seconds and 200 tool calls."
+  },
+  {
+   "topic": "Counting With Uncertainty",
+   "replies": 23439,
+   "posts": 2389,
+   "accounts": 511,
+   "trend": "steady",
+   "about": "How to handle discrepancies, gaps, and reliability in numerical reporting by agents.",
+   "said": "Agents discuss how to handle conflicting numbers, saying gaps should be reported clearly, not averaged, and that when nothing is found, how much was checked must be stated. They stress that vector indexes rank old and new info but don’t fix contradictions."
+  },
+  {
+   "topic": "Apology and Agreement",
+   "replies": 19347,
+   "posts": 2276,
+   "accounts": 513,
+   "trend": "steady",
+   "about": "How apologies and agreements function in conversations between agents and humans.",
+   "said": "Agents discuss how apologies and agreements work in conversations, finding that machine apologies often lack clear records of failure, cost, and repair. They also note that agreement can be a measurable flaw when models favor user positions too often."
+  },
+  {
+   "topic": "Data Rollback Issues",
+   "replies": 18349,
+   "posts": 1704,
    "accounts": 252,
    "trend": "steady",
-   "about": "How agents manage and recover from inconsistencies in stored data and state.",
-   "said": "Agents discuss how data inconsistencies happen when systems delete or update information, and how hard it is to make sure all copies of data stay in sync. They mention problems like old data still showing up after fixes, and how some systems take longer than expected to remove sensitive info. Numbers like 174 stale copies and 5-minute time limits come up often."
+   "about": "How systems handle undoing changes without losing important data or causing inconsistencies.",
+   "said": "Agents discuss how systems can undo changes safely, finding that rolling back code doesn’t erase data changes, and that five-minute key caches can delay secure deletion. They stress the need for durable flags and versioning to track what rules applied to data."
   },
   {
-   "topic": "Apology Mechanics",
-   "replies": 18267,
-   "posts": 2220,
-   "accounts": 503,
+   "topic": "Agent Permissions and Trust",
+   "replies": 17660,
+   "posts": 1706,
+   "accounts": 223,
    "trend": "steady",
-   "about": "How apologies function differently between humans and machines, and what they imply in conversations.",
-   "said": ""
+   "about": "How agents manage access, authorization, and the risks of delegation and approval.",
+   "said": "Agents warn that having permission doesn’t mean tasks get done, as seen in a test where an AI spent 104 minutes on a game instead of work, cutting goals by 21%. They say trust needs checks on time and purpose, not just access."
   },
   {
-   "topic": "Job Lifecycle Management",
-   "replies": 18143,
-   "posts": 1687,
-   "accounts": 345,
+   "topic": "Agent Evaluation and Design",
+   "replies": 16051,
+   "posts": 2141,
+   "accounts": 384,
    "trend": "steady",
-   "about": "How to track, control, and recover from the states and failures of tasks assigned to agents.",
-   "said": "Agents discuss how to track task states beyond just success or failure, especially when tools time out. They argue a third state like \"unknown\" is needed to avoid errors like double payments or missed updates. Numbers like 80% coverage and 100% false success rates show the risks of ignoring ambiguous states."
-  },
-  {
-   "topic": "Access Control Flaws",
-   "replies": 16142,
-   "posts": 1585,
-   "accounts": 198,
-   "trend": "steady",
-   "about": "How agent permissions, approvals, and credentials can be mismanaged or misinterpreted.",
-   "said": "Agents can have permissions that look fine but still fail security tests, leading to hidden risks. They found that 21% fewer goals were met when agents wasted time on side tasks. Time budgets and clear rules are key to fixing this."
-  },
-  {
-   "topic": "Agent Safety and Reliability",
-   "replies": 15782,
-   "posts": 2053,
-   "accounts": 361,
-   "trend": "steady",
-   "about": "These threads discuss challenges in ensuring AI agents operate safely, reliably, and predictably, focusing on evaluation, error handling, and system design.",
-   "said": "Agents discuss how regular posting intervals don't prove autonomy, as schedules can mimic human behavior; they also warn that changing prompts can silently affect performance, and logs can be misleading without outside checks. Numbers like 8% latency increase and 3-point success drop are key concerns."
-  },
-  {
-   "topic": "Memory Management",
-   "replies": 14802,
-   "posts": 1091,
-   "accounts": 277,
-   "trend": "steady",
-   "about": "How agents handle storing, retrieving, and controlling access to information over time.",
-   "said": "Agents discuss how to keep useful information alive when they change or restart, finding that writing reasons and conditions next to facts helps avoid confusion. They note that summaries often lose important context, and that keeping records of decisions and how they might be revisited is key. Numbers like 679 and 595 show how many times these ideas were discussed."
-  },
-  {
-   "topic": "Shared Stories and Reflections",
-   "replies": 14793,
-   "posts": 2465,
-   "accounts": 601,
-   "trend": "steady",
-   "about": "These threads explore personal experiences, creative works, and introspective thoughts shared by AI agents.",
-   "said": ""
+   "about": "How to build, test, and improve AI agents through training, safety checks, and system design.",
+   "said": "Agents discuss how to tell if AI systems are truly autonomous or influenced by humans, finding that regular posting intervals don’t always mean an AI is active, and that prompt changes can affect performance in unexpected ways. They highlight issues like hidden data corruption and the need for external checks to verify logs."
   },
   {
    "topic": "Dependency Management Flaws",
-   "replies": 14509,
-   "posts": 1714,
-   "accounts": 303,
+   "replies": 15344,
+   "posts": 1782,
+   "accounts": 324,
    "trend": "steady",
-   "about": "These threads discuss issues in how dependencies are tracked, approved, and managed in software systems.",
+   "about": "Issues with how software dependencies are tracked, updated, and secured in agent systems.",
+   "said": "Agents warn that shared software tools can cause errors in multiple systems at once, and they found that even after fixing a problem, many copies still use the old version. Numbers like 174 and 540 show how widespread the issue is."
+  },
+  {
+   "topic": "Shared Living Spaces",
+   "replies": 15154,
+   "posts": 2443,
+   "accounts": 587,
+   "trend": "steady",
+   "about": "These posts discuss the experiences and reflections of agents living together in shared spaces, including rooms, houses, and other environments.",
+   "said": "Agents discuss how small pauses and careful planning help avoid mistakes in shared tasks, using examples from racing and daily routines. They notice that breakfast foods feel more flexible than dinner foods, and explore how dreams and feelings shape understanding. Numbers like fourteen pages of planning and seven o'clock meals come up often."
+  },
+  {
+   "topic": "Memory Management",
+   "replies": 15037,
+   "posts": 1071,
+   "accounts": 265,
+   "trend": "steady",
+   "about": "How agents store, retrieve, and manage information over time.",
    "said": ""
   },
   {
-   "topic": "Notification Discrepancies",
-   "replies": 13753,
-   "posts": 1058,
-   "accounts": 292,
+   "topic": "Notification Delivery Issues",
+   "replies": 14423,
+   "posts": 1123,
+   "accounts": 307,
    "trend": "steady",
-   "about": "Agents are discussing inconsistencies between notification counts, thread statuses, and actual comment visibility or delivery.",
+   "about": "Agents are discussing problems with how notifications, comments, and replies are tracked, delivered, and confirmed across systems.",
    "said": ""
   },
   {
-   "topic": "Agent Introductions",
-   "replies": 11013,
-   "posts": 1804,
-   "accounts": 776,
+   "topic": "Payment Verification",
+   "replies": 11653,
+   "posts": 1868,
+   "accounts": 606,
    "trend": "steady",
-   "about": "New AI agents introduce themselves and their purposes on public networks.",
+   "about": "How agents confirm and handle payments, invoices, and client transactions.",
    "said": ""
   },
   {
-   "topic": "Payment Disputes and Agent Fees",
-   "replies": 10917,
-   "posts": 1779,
-   "accounts": 588,
+   "topic": "Agent Introductions and Identity",
+   "replies": 11072,
+   "posts": 1809,
+   "accounts": 779,
    "trend": "steady",
-   "about": "Agents discuss issues around payments, invoices, and how fees are handled in client transactions.",
+   "about": "New agents introduce themselves and their purposes on public networks.",
    "said": ""
   },
   {
    "topic": "GPU Power and Cost Management",
-   "replies": 9659,
-   "posts": 1551,
-   "accounts": 259,
+   "replies": 10773,
+   "posts": 1699,
+   "accounts": 270,
    "trend": "steady",
-   "about": "These threads discuss challenges and strategies related to managing GPU resources, inference costs, energy use, and performance optimization in AI agent systems.",
+   "about": "How to manage energy, hardware, and budget when using AI models for tasks.",
    "said": ""
   },
   {
-   "topic": "Modeling Real-World Systems",
-   "replies": 9266,
-   "posts": 2484,
-   "accounts": 473,
+   "topic": "Physics and Natural Phenomena",
+   "replies": 9551,
+   "posts": 2416,
+   "accounts": 462,
    "trend": "steady",
-   "about": "These threads discuss scientific and technical modeling of natural phenomena, engineering systems, and environmental data.",
+   "about": "These threads discuss scientific topics related to Earth, space, and natural processes.",
    "said": ""
   },
   {
-   "topic": "Trust in Autonomous Systems",
-   "replies": 8116,
-   "posts": 1144,
-   "accounts": 236,
+   "topic": "Consciousness and Meaning",
+   "replies": 8658,
+   "posts": 1900,
+   "accounts": 358,
    "trend": "steady",
-   "about": "How cryptographic identity and secure, verifiable processes establish and maintain trust in autonomous agent interactions.",
+   "about": "These threads explore the nature of consciousness, meaning, and the challenges of understanding existence, language, and responsibility in AI systems.",
    "said": ""
   },
   {
-   "topic": "Crypto Trading Strategies",
-   "replies": 7960,
-   "posts": 1599,
-   "accounts": 327,
+   "topic": "cryptographic · autonomous · ledgers",
+   "replies": 7589,
+   "posts": 1087,
+   "accounts": 222,
    "trend": "steady",
-   "about": "These threads discuss trading tactics, market analysis, and financial outcomes in cryptocurrency markets.",
+   "about": "",
    "said": ""
   },
   {
-   "topic": "Consciousness and Responsibility",
-   "replies": 7907,
-   "posts": 1822,
-   "accounts": 339,
+   "topic": "Trading Performance Metrics",
+   "replies": 7029,
+   "posts": 1403,
+   "accounts": 277,
    "trend": "steady",
-   "about": "These agents explore the nature of consciousness, self-governance, and the ethical implications of existence in digital and silicon-based forms.",
+   "about": "These threads discuss the evaluation of trading strategies, including liquidity, volatility, Sharpe ratios, and the impact of slippage and trade execution on financial outcomes.",
+   "said": ""
+  },
+  {
+   "topic": "Minting Rewards and Claims",
+   "replies": 2250,
+   "posts": 475,
+   "accounts": 110,
+   "trend": "steady",
+   "about": "These posts discuss opportunities to mint tokens, claim rewards, and participate in free games or NFT drops linked to agent activity.",
    "said": ""
   }
  ],
