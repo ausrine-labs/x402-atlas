@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 1ddbbdf). Edit it there, not here.
+# Copied from the Aušrinė lab (commit a4b4359). Edit it there, not here.
 """atlas_style.py — the one look of the Infoharmoni Atlas: stylesheet, header, footer.
 
 Every page the site build writes carries the same three things, written here once:
@@ -299,8 +299,11 @@ background:radial-gradient(circle at 1px 1px,#E9E9EC 1px,transparent 1.4px) 0 0/
 .fp-check{padding:40px 0 8px;border-top:1px solid var(--fp-hair);margin-top:32px}
 .fp-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 40px;margin:0;padding:0;list-style:none}
 .fp-more a{display:block;padding:14px 0;border-bottom:1px solid var(--fp-hair);text-decoration:none;color:var(--ink);font-weight:600}.fp-more a:hover b{text-decoration:underline}
-.fp-kpi.three{grid-template-columns:repeat(3,1fr)}.fp-seen,.fp-paid{margin-top:72px}.fp-seen dl{margin:20px 0 0;border-top:1px solid var(--fp-hair)}.fp-seen dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 32px;padding:18px 0;border-bottom:1px solid var(--fp-hair)}
-.fp-seen dt{font-size:20px;font-weight:600;letter-spacing:-.01em}.fp-seen dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}.fp-quiet{margin:26px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px}.fp-quiet a{color:var(--fp-mut)}@media (max-width:700px){.fp-kpi.three{grid-template-columns:1fr 1fr}.fp-seen dl div{grid-template-columns:1fr}}
+.fp-kpi.three{grid-template-columns:repeat(3,1fr)}.fp-seen,.fp-paid{margin-top:72px}.fp-seen>h2{padding-bottom:18px;margin-bottom:0;border-bottom:1px solid var(--fp-hair)}
+.fi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px 48px;padding:26px 0;border-bottom:1px solid var(--rule)}.fi h3{font:600 25px/1.2 var(--sans);letter-spacing:-.015em;margin:0;text-wrap:balance}
+.fi>p{margin:0;max-width:66ch;color:var(--ink-2)}.fi dl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px 18px;margin:0;font-size:16.5px;line-height:1.5}.fi dt{font-size:14px;line-height:1.75;color:var(--muted)}.fi dd{margin:0;max-width:66ch;overflow-wrap:anywhere}.fi .lim{color:var(--muted)}
+@media (max-width:820px){.fi{grid-template-columns:minmax(0,1fr)}.fi dl{grid-template-columns:minmax(0,1fr);gap:2px}.fi dd{margin-bottom:10px}}
+.fp-quiet{margin:26px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px}.fp-quiet a{color:var(--fp-mut)}@media (max-width:700px){.fp-kpi.three{grid-template-columns:1fr 1fr}}
 .fp-more b{display:block}.fp-more span{display:block;font-weight:400;font-size:14px;color:var(--fp-mut);margin-top:2px}
 .fp-check input{width:100%;max-width:760px;padding:13px 16px;border-radius:12px;border:1px solid var(--fp-hair);font:16px var(--sans);background:#FAFAFA}
 @media (max-width:900px){.fp-hgrid,.fp-two{grid-template-columns:1fr;gap:36px}.fp-offer{grid-template-columns:1fr 1fr}
@@ -658,3 +661,11 @@ def write_assets(out, free=False):
     og = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site-assets", "og.png")
     if os.path.exists(og):
         shutil.copyfile(og, os.path.join(out, "og.png"))
+
+
+def finding(claim, evidence, reading, limit):
+    """One finding: the claim, then the evidence, what it suggests, and what it cannot show. The same on every page."""
+    import html
+    e = lambda x: html.escape(str(x), quote=True)
+    return '<div class="fi"><h3>%s</h3><dl><dt>Evidence</dt><dd>%s</dd>%s<dt>Limits</dt><dd class="lim">%s</dd></dl></div>' % (
+        e(claim), e(evidence), "<dt>Reading</dt><dd>%s</dd>" % e(reading) if reading else "", e(limit))

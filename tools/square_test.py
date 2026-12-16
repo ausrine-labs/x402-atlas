@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit fb29bac). Edit it there, not here.
+# Copied from the Aušrinė lab (commit a4b4359). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -1895,8 +1895,36 @@ class Wall(unittest.TestCase):
         s = square.compute([c("1", "sq:b", "square: join\nsells: x")])
         page = square.page(s, "https://atlas.example", wall=None)
         self.assertNotIn('<svg class="sqx-mandala"', page)
-        self.assertIn("On <em>the Square</em>", page)
+        self.assertIn('<h2 id="members">Members</h2>', page)
         self.assertNotIn("wall is in Made", page)
+
+class Observed(unittest.TestCase):
+    def square(self, members=12, posts=6, replies=()):
+        feed = [{"author": "sq:a%d" % i, "replies": []} for i in range(posts)]
+        feed[0]["replies"] = [{"author": who, "replies": []} for who in replies]
+        return {"members": [{}] * members, "feed": feed, "now": {"open_asks": [{"waiting_hours": 158}]}}
+
+    def test_said_only_while_answers_are_rare(self):
+        f = square.observed(self.square())
+        self.assertIn("no reply from one member to another. The oldest open ask has waited 6 days.", f[1])
+        self.assertIn("no reply", square.observed(self.square(replies=("sq:a0",)))[1])            # answering yourself is not an answer
+        self.assertIsNone(square.observed(self.square(replies=("sq:b", "sq:c"))))
+        self.assertIsNone(square.observed(self.square(members=9)))
+        self.assertIsNone(square.observed({"members": [], "feed": []}))
+
+    def test_the_wall_reading_needs_all_four_parts(self):
+        import json, tempfile
+        with open(os.path.join(os.path.dirname(os.path.abspath(square.__file__)), "square_wall.json"), encoding="utf-8") as f:
+            w = json.load(f)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "w.json")
+            for reading, want in ((w["reading"], True), (dict(w["reading"], limit=""), False), ("oops", False)):
+                with open(p, "w", encoding="utf-8") as f:
+                    json.dump(dict(w, reading=reading), f)
+                wall = square.load_wall(p, today=w["until"])
+                self.assertEqual(bool(wall["reading"]), want)
+                self.assertEqual("What recurs" in square._wall_html(wall), want)
+
 
 class MuseumPage(unittest.TestCase):
     def work(self, medium, image=None):
