@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 1ddbbdf). Edit it there, not here.
+# Copied from the Aušrinė lab (commit a4b4359). Edit it there, not here.
 """front_door_test.py — the home page, from a synthetic store, rollup, flows day and Square. No network.
 
     python3 front_door_test.py
@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atlas_style  # noqa: E402
 import front_door  # noqa: E402
 import front_live  # noqa: E402
+import pay_findings  # noqa: E402
 import seller_pages as sp  # noqa: E402
 import operator_pages_test as opt  # noqa: E402  (its store and rollup fixtures)
 
@@ -90,7 +91,7 @@ class Door(unittest.TestCase):
         cls.html = open(os.path.join(cls.out, "index.html")).read()
 
     def test_the_door_says_what_the_atlas_offers(self):
-        self.assertIn('<h1 id="h">Where agents <em>pay.</em></h1>', self.html)
+        self.assertIn('<h1 id="h">Payments</h1>', self.html)
         self.assertIn(front_door.PITCH, self.html)
         for word, _line, url in front_door.MORE:
             self.assertIn('<a href="%s%s"><b>%s</b>' % (SITE, url, word), self.html)
@@ -103,21 +104,10 @@ class Door(unittest.TestCase):
         self.assertIn("<dt>payments</dt><dd>669</dd>", self.html)
         self.assertIn('<dd>$48.90</dd>', self.html)
         self.assertIn("<dt>wallets that paid</dt><dd>2</dd>", self.html)
-        self.assertNotIn("Few wallets shop around", self.html)         # two wallets are too few to say it of
-
-    def test_a_finding_is_said_only_when_the_day_shows_it(self):
-        paid = [{"host": "big.example", "on_chain_usdc_x402": 80.0}] + [{"host": "s%d.example" % i, "on_chain_usdc_x402": 0.5} for i in range(24)]
-        said = front_door.observations({"usdc_x402": 92.0, "buyer_wallets_x402": 2000, "agents_3plus": 60}, paid)
-        self.assertEqual([a for a, _b in said], ["One seller took 87% of the money", "Most sellers earn almost nothing", "Few wallets shop around"])
-        self.assertIn("half got $0.50 or less", said[1][1])
-        self.assertEqual(front_door.observations({}, []), [])
-        self.assertEqual(front_door.observations({"usdc_x402": 25.0, "buyer_wallets_x402": 2000, "agents_3plus": 900},
-                                                 [{"host": "s%d.example" % i, "on_chain_usdc_x402": 5.0} for i in range(5)]), [])
-        rich = [{"host": "r%d.example" % i, "on_chain_usdc_x402": 900.0} for i in range(30)]
-        self.assertEqual(front_door.observations({"usdc_x402": 27000.0}, rich), [])           # $900 each is not almost nothing
+        self.assertNotIn('id="findings"', self.html)                   # two wallets are too few to say anything of
 
     def test_the_top_sellers_link_to_their_pages(self):
-        self.assertIn("<h2>Who got <em>paid</em></h2><p class=\"fp-h2s\">The five paid most on 2 Jan 2026", self.html)
+        self.assertIn("<h2>Sellers paid most</h2><p class=\"fp-h2s\">The five paid most on 2 Jan 2026", self.html)
         self.assertIn('<a href="%s/s/alpha.aslan.example/">alpha.aslan.example</a>' % SITE, self.html)
         self.assertEqual(self.r["door"]["leaders"], 2)                # fewer than three wide sellers: every seller paid
 
@@ -242,7 +232,7 @@ class Live(unittest.TestCase):
             raise OSError("down")
         r, page, out = self.build(icons=True, get=get)
         self.assertEqual(r["icons"], 0)
-        self.assertIn("Who got <em>paid</em>", page)
+        self.assertIn("Sellers paid most", page)
 
     def test_a_png_must_be_a_png(self):
         self.assertTrue(front_live._png_ok(png()))
@@ -252,6 +242,70 @@ class Live(unittest.TestCase):
         self.assertEqual(front_live.icon_domain("api.bitrefill.com"), "bitrefill.com")
         self.assertEqual(front_live.icon_domain("shop.example.co.uk"), "example.co.uk")
         self.assertEqual(front_live.icon_file("x402.aispace.bot"), "aispace.bot.png")
+
+
+class PaymentFindings(unittest.TestCase):
+    """Each finding is said only when its own comparison holds, on every day read."""
+    def market(self, day, broad=3, step=30):
+        """One day: `broad` wallets that try 120 sellers nobody else pays, `step` wallets that buy the same thing from two sellers
+        among ordinary buyers, one seller with the money and one with the payments."""
+        e = [("t%d" % i, "try%d" % s, 1, 0.01) for i in range(broad) for s in range(120)]
+        e += [("same%d" % i, s, 24, 0.24) for i in range(step) for s in ("busy", "other")]
+        e += [("own%d" % i, s, 1 + (i * k) % 97, 0.01 * (1 + i)) for i in range(90) for s, k in (("busy", 7), ("other", 11))]
+        e += [("one%s-%d" % (day, i), "kiosk%d" % (i % 40), 1, 0.02) for i in range(200)]
+        e += [("loyal%d" % i, "busy", 1 + i, 0.01 * (1 + i)) for i in range(150)]
+        return day, e + [("rich", "gold", 2, 900.0), ("robot", "busy", 90000, 90.0)]
+
+    def days(self, n=6, **kw):
+        return [self.market("2026-01-%02d" % d, **kw) for d in range(1, n + 1)]
+
+    def test_all_four(self):
+        said = pay_findings.findings(self.days(), {"gold": "gold.example", "busy": "busy.example"})
+        self.assertEqual(len(said), 4)
+        self.assertTrue(all(len(f) == 4 and all(f) for f in said))
+        self.assertIn("three wallets each paid 20 or more sellers", said[0][1])
+        self.assertIn("The same held on all six days we have.", said[0][1])
+        self.assertIn("30 wallets made identical purchases: 24 payments to each of the same two sellers", said[1][1])
+        self.assertIn("gold.example received", said[2][1])
+        self.assertIn("paid on a single day", said[3][1])
+        text = " ".join(" ".join(f) for f in said)
+        for wallet in ("same1", "robot", "rich"):
+            self.assertNotIn(wallet, text)
+
+    def test_one_day_without_the_pattern_takes_the_claim_away(self):
+        d = self.days()
+        d[2] = self.market("2026-01-03", broad=0, step=0)
+        self.assertIsNone(pay_findings.trying(d))
+        self.assertIsNone(pay_findings.together(d))
+
+    def test_too_little_says_nothing(self):
+        self.assertEqual(pay_findings.findings([], {}), [])
+        self.assertEqual(pay_findings.findings([("2026-01-01", [("a", "b", 1, 1.0)])], {"b": "b.example"}), [])
+        self.assertIsNone(pay_findings.returning(self.days(3)))
+        never = [("2026-01-0%d" % d, [("w%d-%d" % (d, i), "shop%d" % (i % 9), 1, 0.01) for i in range(200)]) for d in range(1, 8)]
+        self.assertIsNone(pay_findings.returning(never))                      # nobody came back: no finding, and no crash
+        self.assertEqual(pay_findings.findings(never, {}), [])
+        self.assertIsNone(pay_findings.apart(self.days(), {}))                # a seller with no name is not shown as an address
+
+    def test_dealing_again_keeps_the_totals(self):
+        import random
+        _day, e = self.market("2026-01-01")
+        links = [(w, s) for w, s, _n, _u in e]
+        again = pay_findings.rewired(links, random.Random(1))
+        for side in (0, 1):
+            self.assertEqual(sorted(x[side] for x in links), sorted(x[side] for x in again))
+        self.assertEqual(len(set(again)), len(links))
+
+    def test_only_whole_files_inside_the_window_are_read(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        for day in ("2026-01-01", "2026-01-09", "2026-01-10", "2026-01-11"):
+            with open(os.path.join(d, "flows-%s.json" % day), "w") as f:
+                json.dump({"edges": [edge("a", "b", 1, 1.0)]}, f)
+        with open(os.path.join(d, "flows-2026-01-08.json"), "w") as f:
+            f.write("{broken")
+        self.assertEqual([x[0] for x in pay_findings.load(d, "2026-01-10")], ["2026-01-09", "2026-01-10"])
+        self.assertEqual(pay_findings.load("/nonexistent"), [])
 
 
 if __name__ == "__main__":
