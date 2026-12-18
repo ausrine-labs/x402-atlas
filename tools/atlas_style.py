@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit a4b4359). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """atlas_style.py — the one look of the Infoharmoni Atlas: stylesheet, header, footer.
 
 Every page the site build writes carries the same three things, written here once:
@@ -108,7 +108,7 @@ p{max-width:72ch}
 /* number tiles */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0 0}
 .tile{border:1px solid var(--rule);border-radius:var(--radius);padding:16px 18px;background:var(--paper);min-width:0}
-.tile b{display:block;font:500 clamp(24px,2.4vw,30px)/1.15 var(--mono);letter-spacing:-.01em;margin-bottom:6px;overflow-wrap:anywhere}
+.tile b{display:block;font:500 clamp(22px,2vw,25px)/1.15 var(--mono);letter-spacing:-.01em;margin-bottom:6px;overflow-wrap:anywhere}
 .tile span{display:block;color:var(--muted);font-size:13px;line-height:1.45}
 .up{color:var(--up)}.down{color:var(--down)}
 /* tables */

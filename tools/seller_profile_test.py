@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 699dff7). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """Tests for seller_profile.py: every seller gets one type by a fixed rule, and a page that gives advice first."""
 
 import os
@@ -29,7 +29,7 @@ class Profiles(unittest.TestCase):
         self.assertEqual(sp.kind(row(returning=5, independent=2)), "mixed")
         self.assertEqual(set(sp.TYPES), {"quiet", "one big client", "router-fed", "closed loop", "regulars", "tries", "mixed"})
 
-    def test_pages_give_the_numbers_three_priorities_and_one_offer(self):
+    def test_pages_give_the_numbers_three_things_to_look_at_and_sell_nothing(self):
         out = tempfile.mkdtemp()
         try:
             b = {"window": {"from": "2026-10-09", "to": "2026-10-15"},
@@ -41,11 +41,11 @@ class Profiles(unittest.TestCase):
             self.assertIn("Closed loop", html)
             self.assertIn("15 came back on another day", html)
             self.assertEqual(html.count("<li>"), 3)
-            self.assertIn("Demand proof report", html)
+            self.assertNotIn("$", html)
             self.assertIn("A wallet is not a person", html)
             with open(os.path.join(out, "profile", "index.html")) as f:
                 idx = f.read()
-            self.assertIn("What kind of x402 seller are you?", idx)
+            self.assertIn("<h1>Kinds of seller</h1>", idx)
             self.assertNotIn("<b>x</b>", idx)
             import json as _j
             with open(os.path.join(out, "profile", "profiles.json")) as f:

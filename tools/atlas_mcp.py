@@ -154,7 +154,7 @@ TOOLS = [
                      "required": ["name"]}},
     {"name": "agents_at_work",
      "description": "Buyer wallets whose x402-settled payments reached three or more sellers on the newest day: "
-                    "the honest signal of an agent at work. Payments, USDC, categories bought, and the sellers paid.",
+                    "one agent with a job, a router, or a program trying out services. Payments, USDC, categories bought, and the sellers paid.",
      "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "description": "wallets to return, default 12, max 50"}}}},
     {"name": "compare",
      "description": "Two to five seller hosts side by side: what each sells, its price range, x402 payments and "

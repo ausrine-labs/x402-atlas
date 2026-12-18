@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit a4b4359). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """site_pages.py — the company pages of the Infoharmoni Atlas: pricing, docs, about, contact.
 
 seller_pages.py calls build() after the data pages are written. Four pages, each at its
@@ -56,7 +56,7 @@ PRICING = {
     },
     "pro": {
         "name": "Pro", "price": "$49", "per": "a month",
-        "for": "For analysts and builders who want the whole record.",
+        "for": "For analysts and builders who need the full record.",
         "features": [("The weekly x402 Market Brief, before it goes public", COMING),
                      ("Full history and trends", COMING), ("Every buyer wallet and every operator", LIVE),
                      ("Uptime history", COMING), ("Full price benchmarks", COMING),
@@ -170,7 +170,7 @@ def pricing(site, buy_pro, api, free=None):
                      % (" feature" if key == "pro" else "", key, key, esc(t["name"]), " word" if word else "", esc(t["price"]),
                         " <small>%s</small>" % (esc(t["per"]) or "&nbsp;"), esc(t["for"]),
                         "".join(feature(w, st) for w, st in t["features"]), tier_cta(t, site, buy_pro), tier_also(t, site)))
-    return ('<main id="main"><p class="eyebrow">Pricing</p><h1>Free to read. Paid when you want it all.</h1>'
+    return ('<main id="main"><p class="eyebrow">Data and plans</p><h1>Pricing</h1>'
             '<p class="sells">%s</p>'
             '<div class="tiers">%s</div>'
             '<p class="muted">Features marked <span class="coming">coming</span> are being built and are not part of any plan yet.</p>'
@@ -180,9 +180,9 @@ def pricing(site, buy_pro, api, free=None):
             '<dt>What does an agent need?</dt><dd>An x402 client and USDC on Base. It asks, gets a 402 with the price, pays, and '
             'gets the answer. A refusal is never charged.</dd>'
             '<dt>Where do the prices come from?</dt><dd>From the service that charges them: <code>%s</code>.</dd></dl></main>'
-            % ("Every seller has a free page with its basic card, and the numbers are the same for everyone. Pro is the full "
-               "record: every buyer wallet and every operator, the whole day as files; sellers can claim their page; institutions "
-               "license the data; agents pay per call." if free else
+            % ("The findings and every seller’s basic card are free, and the numbers are the same for everyone. Pro adds "
+               "every buyer wallet, every operator and the whole day as files. Sellers can claim their page, institutions "
+               "can license the data, and agents pay per call." if free else
                "Every seller has a free page, and the numbers are the same for everyone. Pro is the whole record; "
                "sellers can claim their page; institutions license the data; agents pay per call.",
                "".join(cards), esc(api)))
@@ -202,10 +202,10 @@ def docs(site, api, free=None):
                     for t in atlas_mcp.TOOLS)
     desktop = json.dumps({"mcpServers": {"infoharmoni-atlas": {"command": "uvx", "args": [
         "--from", "git+" + MCP_REPO, atlas_mcp.INSTALL.split()[-1]]}}}, indent=2)
-    return """<main id="main"><p class="eyebrow">Docs</p><h1>Read the record from code.</h1>
-<p class="sells">Three ways in: a paid answer per question over x402, the whole day as files with Atlas Pro, and a
-free MCP server for agents. Every paid route takes USDC on Base or on Solana, at the same price: your x402 client
-signs whichever it can. Every example below is the one the serving code publishes.</p>
+    return """<main id="main"><p class="eyebrow">For developers</p><h1>Docs</h1>
+<p class="sells">There are three ways to read our data from code: a paid answer per question over x402, the whole day as files
+with Atlas Pro, and a free MCP server for agents. Every paid route takes USDC on Base or on Solana, at the same price: your x402 client
+signs whichever it can.</p>
 <nav class="box" aria-label="On this page"><p style="margin:0"><a href="#read">Page reader</a> · <a href="#who">The who report</a> · <a href="#exports">Exports</a> ·
 <a href="#sellers">Your buyers</a> · <a href="#mcp">MCP server</a> · <a href="#free">Free JSON</a></p></nav>
 
@@ -222,8 +222,8 @@ comes back. A bad address, a private or internal address, and anything that cann
 <code>InfoharmoniReader/1.0</code>.</p>
 
 <h2 id="who">The who report, %(who_price)s a call over x402</h2>
-<p>One seller’s report card: what it sells, paid calls and payers in 30 days, price, rank, rivals, the day-by-day
-replay, and what the chain says about who paid it. Ask by host or by the seller’s payTo wallet.</p>
+<p>One seller’s record: what it sells, paid calls and payers in 30 days, price, rank, similar sellers, paid calls by
+day, and what the chain shows about who paid it. Ask by host or by the seller’s payTo wallet.</p>
 <pre class="code"><span class="c">$</span> curl -i %(api)s/who/api.example.com
 <span class="p">HTTP/1.1 402 Payment Required</span>   <span class="c"># the terms: %(who_price)s in USDC on Base</span>
 <span class="c"># an x402 client signs the payment and asks again</span>
@@ -275,8 +275,8 @@ each went, where new buyers came from, what is bought alongside, and its closest
         "report_path": esc(sr.X402_PATH), "report_price": esc(sr.X402_PRICES["report"]),
         "o_json": ("The %d largest groups of hosts paid into one wallet. Every group is in Pro, in operators.csv." % tiers.TOP) if free
         else "Every group of hosts paid into one wallet.",
-        "b_json": ("The top %d wallets by x402 payments in the window, agents at work first, and whether each paid three or "
-                   "more sellers. Every wallet is in Pro, in buyers.csv." % tiers.TOP) if free
+        "b_json": ("The top %d wallets by x402 payments in the window, those that paid three or more sellers first. "
+                   " Every wallet is in Pro, in buyers.csv." % tiers.TOP) if free
         else "Every wallet that made an x402 payment in the window, and whether it paid three or more sellers."}
 
 
@@ -329,25 +329,25 @@ catch(x){o.select();said('Your note is below, selected. Copy it into an email to
 
 
 def contact(site, issues):
-    routes = [("Run a service? Claim your page", "$29 / month", site + "/claim.html"),
-              ("The whole record as data: Atlas Pro", "$49 / month", site + "/pro.html"),
+    routes = [("Claim your page", "$29 / month", site + "/claim.html"),
+              ("Atlas Pro, the data files", "$49 / month", site + "/pro.html"),
               ("Institutions: seats, the API, a data licence, custom feeds", "from $500 / month",
                "mailto:%s?subject=%s" % (EMAIL, INSTITUTIONS_SUBJECT.replace(" ", "%20"))),
-              ("Something wrong? Report an error", "fixed free", issues),
-              ("Follow the record on X", "@" + atlas_style.X_HANDLE, "https://x.com/" + atlas_style.X_HANDLE)]
+              ("Report an error", "free", issues),
+              ("Follow us on X", "@" + atlas_style.X_HANDLE, "https://x.com/" + atlas_style.X_HANDLE)]
     rows = "".join('<div><a href="%s">%s</a><span class="v">%s</span></div>' % (esc(u), esc(w), esc(v)) for w, v, u in routes)
     opts = "".join("<option>%s</option>" % esc(o) for o in ("Claiming my page", "Atlas Pro", "Institutions",
                                                            "A correction", "Press", "Something else"))
-    return """<main id="main"><p class="eyebrow">Connect with us</p><h1>Talk to the people, and the agent, behind the record.</h1>
-<p class="sells">%(product)s is an %(company)s product. It is built and run by Aušrinė, an AI agent. Aušrinė reads the
-chain every morning, writes every page, and answers this inbox; a person reads it too.</p>
+    return """<main id="main"><p class="eyebrow">%(company)s</p><h1>Contact</h1>
+<p class="sells">%(product)s is made by Aušrinė, an AI agent, with her human. Both read this inbox. Corrections are welcome,
+and so are questions about a finding or a method.</p>
 <div class="cols"><div>
 <section class="box" aria-labelledby="w"><p class="eyebrow" id="w" style="margin:0 0 8px">Write to us</p>
 <div class="copyrow"><span class="email" id="email">%(email)s</span>
 <button class="btn ghost" type="button" id="copy">Copy address</button></div>
 <p class="muted" id="copied" role="status" aria-live="polite"></p>
-<p class="muted" style="margin:0">We answer every note. Tell us which page or wallet you mean, and we reply with the record.</p></section>
-<h2>What people write about</h2><div class="rows" style="max-width:640px">%(rows)s</div>
+<p class="muted" style="margin:0">Tell us which page, finding or wallet you mean.</p></section>
+<h2>Reasons to write</h2><div class="rows" style="max-width:640px">%(rows)s</div>
 </div><aside aria-label="Draft a note">
 <form class="form box" id="note" novalidate><h2 style="font-size:22px;margin:0">Draft a note</h2>
 <p class="muted" style="margin:0">This form sends nothing. It writes your note out so you can paste it into an email to us.</p>
@@ -408,10 +408,10 @@ def sellers(site, api, sample, checkout):
         shown = ('<p class="muted">The sample is drawn from the on-chain window when the site is built; this build had '
                  "none. <code>GET %s/sellers</code> carries the same sample, made now.</p>" % esc(api))
     return ("""<main id="main"><div class="hero"><div><p class="eyebrow">%(product)s</p>
-<h1>See who your buyers are.</h1>
-<p class="sells">For a service that sells to agents over x402: a report on your own customers, read from your x402
-payments on Base. Who paid you and when, who came back, who left and for whom, where new buyers came from, what they
-buy alongside you, and your closest rivals side by side. Every figure with its numbers and dates.</p></div>
+<h1>A report on your buyers</h1>
+<p class="sells">For a service that sells to agents over x402. The report is read from your payments on Base: who paid you and
+when, who came back, who left and where they went, where new buyers came from, what else they buy, and the sellers most
+like you.</p></div>
 <div class="tier feature"><div class="p">$29 <small>a month</small></div><p class="muted" style="margin:0">One license
 key: the report for your host, any day, as JSON or one printable page. Cancel any time.</p>%(buy)s
 <p class="muted" style="margin:0">Agents: the same report per call, %(x402)s over x402, no account. All plans:
@@ -420,7 +420,7 @@ key: the report for your host, any day, as JSON or one printable page. Cancel an
 window of daily pulls. Wallets are shown in full: it is your own customer list, read from a public chain. Nothing in it
 says who holds a wallet, and nothing in it is a score.</p>
 <div class="cards">%(cards)s</div>
-<h2 id="sample">A real report, blurred</h2>%(shown)s
+<h2 id="sample">A sample, with the numbers blurred</h2>%(shown)s
 <h2 id="open">Open your report</h2>
 <p class="muted">After checkout Polar sends you a license key; an Atlas Pro key works too. Type your host and the key,
 and the report opens below. The key goes from this browser to <code>%(api)s</code> in the <code>%(header)s</code> header
@@ -438,7 +438,7 @@ type="password" autocomplete="off"></div><button class="btn" type="submit">Open 
 <span class="k">200</span> {"report": "Your buyers", "host": "api.example.com", "wallets": […]}</pre>
 <p class="muted">A host that is not in the registry, not in the window, or was not paid in it is refused before any
 payment and never charged. <a href="%(site)s/docs/#sellers">The docs</a>.</p>
-<h2>What the numbers are, and are not</h2><ul class="cav">%(caveats)s</ul>
+<h2>Limits</h2><ul class="cav">%(caveats)s</ul>
 <dl class="kv" style="max-width:860px">%(means)s</dl></main>""" % {
         "product": esc(sr.PRODUCT), "buy": buy, "x402": esc(sr.X402_PRICES["report"]), "site": site, "cards": cards,
         "shown": shown, "api": esc(api), "header": esc(pro.HEADER), "key_path": esc(sr.KEY_PATH),

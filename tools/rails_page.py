@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit abfcd4a). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """rails_page.py — /rails/: where AI agents pay, which rails we can read, and what changed.
 
     rails_page.py --out _site [--data rails.json] [--flows-dir flows]
@@ -33,6 +33,7 @@ sys.path.insert(0, HERE)
 import atlas_style  # noqa: E402
 import brief  # noqa: E402
 import coverage_page as cp  # noqa: E402
+import page_findings  # noqa: E402
 
 DATA = os.path.join(HERE, "rails.json")
 DAYS = 7
@@ -236,23 +237,24 @@ def table(rails):
 
 
 def body(rails, m):
-    return ('<div class="rails"><p class="rkick">Payment rails &middot; updated weekly</p><h1>Where AI agents pay</h1>'
-            '<p class="rlede">Some rails settle on a public chain, where we read every payment. Others settle inside card '
-            'networks and payment companies, where nobody outside can count them.</p>'
+    return ('<div class="rails"><p class="rkick">Payment systems &middot; updated weekly</p><h1>How agents pay</h1>'
+            '<p class="rlede">Some payments between agents settle on a public chain, where anyone can read them. Others settle inside '
+            'card networks and payment companies, where nobody outside can count them.</p>'
             + stats(m, rails)
-            + '<h2 class="rhead">Visibility</h2>' + bar(rails)
-            + '<h2 class="rhead">All rails</h2>' + table(rails)
+            + page_findings.html(page_findings.unseen(rails, sum(1 for r in rails if SEE[r["we_see"]][1] == "see-yes")))
+            + '<h2 class="rhead">What can be seen</h2>' + bar(rails)
+            + '<h2 class="rhead">Every system we follow</h2>' + table(rails)
             + '<h2 class="rhead">Method</h2><p class="rread">We read only public chains, every morning. For a rail that '
             'settles inside a card network or a payment company, we show what has been published about it, dated and '
-            'linked, and say whose figure it is. Figures from different rails count different things over different '
-            'periods: they are not one market added up.</p></div>')
+            'linked, and say whose figure it is. These figures count different things over different periods and '
+            'cannot be added together.</p></div>')
 
 
 def build(out, data=DATA, flows_dir=None, site="", free=None):
     rails = load(data)
     m = measured(flows_dir)
     as_of = (m or {}).get("to") or datetime.date.today().isoformat()
-    html_text = cp.page("Where AI agents pay", body(rails, m), as_of,
+    html_text = cp.page("How agents pay", body(rails, m), as_of,
                         "The rails AI agents pay on: which settle on a public chain we read, which can't be seen, and what each publishes.",
                         room="rails", root=site.rstrip("/"), free=free)
     if BANNED.search(html_text):

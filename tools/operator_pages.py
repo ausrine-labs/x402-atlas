@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """operator_pages.py — a page for every wallet group: the hosts paid into one wallet.
 
 The registry counts hosts; the chain shows which of them are paid into the same
@@ -175,7 +175,7 @@ def built_slugs(listing, top=None):
 
 
 def build(out, chain, A, ctx, as_of, n_sellers, operators=None, site="", head="", foot="", issues="", buy_url="", buyers=None,
-          tier=None):
+          tier=None, found=""):
     """Write /o/<group>/index.html for every group and /o/ for the list. The address comes
     from the group's usual domain (group_slug), never from the day's earner, so a link
     made today still works tomorrow; the earner names only the page. Returns
@@ -249,7 +249,7 @@ def build(out, chain, A, ctx, as_of, n_sellers, operators=None, site="", head=""
                     if f["other"] >= 1 else ""))
         day = atlas_style.chain_day(chain, as_of)
         p.append('<div class="cols"><div>')
-        p.append('<h2>Who actually paid the group</h2><p class="dateline">x402 payments on Base · %s</p>' % esc(day))
+        p.append('<h2>Who paid the group</h2><p class="dateline">x402 payments on Base · %s</p>' % esc(day))
         if f["x402"] and free:
             p.append('<p class="muted">Across the group, %s x402 payments in the last %s; payer wallets summed per host: %d.</p>'
                      % ("{:,}".format(f["x402"]), esc(span_words(chain["hours"])), f["payer_wallets_summed"]))
@@ -279,7 +279,7 @@ def build(out, chain, A, ctx, as_of, n_sellers, operators=None, site="", head=""
                      "The numbers never change for money.</p>"
                      '%s</div>' % (f["hosts"], atlas_style.checkout(buy_url, "Name this group", cls="btn", ref="o:" + sl)))
         p.append("</aside></div>")
-        p.append('<h2>How to read this</h2><ul class="cav"><li>%s</li><li>%s</li><li>%s</li></ul></main>' % (
+        p.append('<h2>Limits</h2><ul class="cav"><li>%s</li><li>%s</li><li>%s</li></ul></main>' % (
             esc("Hosts are grouped because the registry lists the same payTo wallet for them. That is what the wallet shows, and nothing more: "
                 "usually one operator, sometimes a platform collecting for several."),
             esc("x402 payments are transfers a facilitator settled on a buyer’s signature, on Base, over the window. Money that reached "
@@ -296,9 +296,9 @@ def build(out, chain, A, ctx, as_of, n_sellers, operators=None, site="", head=""
     page = [head % dict(ctx, title="Operators: the hosts paid into one wallet · " + market.BRAND,
                         desc="%d groups of x402 hosts paid into one wallet, with a page each. As of %s." % (len(listing), as_of),
                         canon=site + "/o/")]
-    page.append('<main id="main"><p class="eyebrow">Operators · %s</p><h1>Operators</h1><p class="sells">' % esc(atlas_style.long_date(as_of)) + 'An operator is whoever is behind a group of services. The public list counts each web address separately; the payments show which addresses are paid into '
-                "the same wallet, usually one operator, sometimes a platform collecting for several. %d groups hold %d of the "
-                "addresses with a known wallet.</p>" % (len(listing), sum(r[2] for r in listing)))
+    page.append('<main id="main"><p class="eyebrow">Operators · %s</p><h1>Operators</h1><p class="sells">' % esc(atlas_style.long_date(as_of)) + 'The public list counts each web address as a seller. The wallets show which addresses are paid together: usually one '
+                "operator, sometimes a platform collecting for several. %s groups hold %s of the listed addresses.</p>"
+                % ("{:,}".format(len(listing)), "{:,}".format(sum(r[2] for r in listing))) + found)
     page.append('<div class="tw"><table><tr><th>group</th><th class="n">hosts</th><th class="n">x402 payments</th><th class="n">USDC</th><th></th></tr>')
     for sl, name, hosts, x402, usdc, claimed in shown:
         page.append('<tr><td class="h"><a href="%s/o/%s/">%s</a></td><td class="n">%d</td><td class="n">%s</td><td class="n">%s</td><td>%s</td></tr>'

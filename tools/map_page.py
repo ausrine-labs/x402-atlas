@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """map_page.py — the Atlas map, rebuilt each morning from the day's real flows.
 
 The map at /map/ was a copy of a page drawn once, on 2026-09-11. Every other
@@ -66,7 +66,7 @@ PAYEE = {"Base": "seller", "Solana": "payee"}
 SOL_NO_NAMES = ("A payee is shown as its host when the file names one for its wallet, and otherwise as its "
                 "shortened wallet; a wallet that paid is shown as its shortened wallet. The map names no one.")
 SOL_NOTES = ["A wallet is not an agent, and not a person. One operator can appear as many wallets; a wallet "
-             "paying several payees is the honest signal of an agent at work.",
+             "paying several payees may be one agent with a job, a router, or a program trying out services.",
              "Dollars are USDC and USDT together, one for one, as the file counts them.",
              "Payments to a wallet named by several hosts are credited to the busiest host the registry knows.",
              "Base and Solana are counted differently: read their figures side by side, never added together."]
@@ -377,7 +377,7 @@ def build(out, flows_path, whales, A, site="", as_of="", head=None, foot=None, i
         json.dump(full, f, separators=(",", ":"))
 
     payee = PAYEE[chain]
-    lede = ("On %s on %s: %s between %s and %s. Green is a %s, amber a wallet that paid; a line is money."
+    lede = ("On %s on %s: %s between %s and %s. Green is a %s, amber is a wallet that paid, and a line is money between them."
             % (atlas_style.long_date(day), chain, num(t["payments"], "x402 payment"), num(t["buyers"], "wallet"),
                num(t["sellers"], payee), payee))
     if left["edges"]:
@@ -399,11 +399,11 @@ def build(out, flows_path, whales, A, site="", as_of="", head=None, foot=None, i
     header = h[h.index("<header"):]
     top = (header + '<main class="maphead" id="main"><p class="eyebrow">The network · %s · %s · x402</p><h1>Who paid whom</h1>%s'
            '<p class="sells">%s</p>'
-           '<p class="muted">%s Tap a dot for its card; its page is one tap more. %s</p>%s</main>'
+           '<p class="muted">%s Tap a dot to see what it is. %s</p>%s</main>'
            % (esc(atlas_style.long_date(day)), chain, switch(site, chain) if other else "", esc(lede),
               esc(what % atlas_style.long_date(day)), drawn_line, legend))
     notes = sol_notes(fl, any(p["longer"] for p in payees.values())) if sol else notes_of(rollup)
-    bottom = ('<main><h2>Read it with care</h2><ul class="cav">%s</ul></main>'
+    bottom = ('<main><h2>Limits</h2><ul class="cav">%s</ul></main>'
               % "".join("<li>%s</li>" % esc(c) for c in notes))
     bottom += foot % {"root": site, "issue": esc(issues), "as_of": esc(as_of), "n": "{:,}".format(len(A))}
     page = network.render(dict(drawn, labels=dict(drawn.get("labels") or {"kinds": ["buyer"]}, top=LABELS["page"])), day,

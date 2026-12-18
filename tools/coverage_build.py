@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit a1e4e1c). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """coverage_build.py — build /live/, /where/, /leaders/ and /prices/ in one go.
 
     coverage_build.py --whales whales-2026-09-24.json --store radar-store \
@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import leaders  # noqa: E402
 import live_feed  # noqa: E402
+import page_findings  # noqa: E402
 import prices  # noqa: E402
 import tiers  # noqa: E402
 import where_hosted  # noqa: E402
@@ -73,7 +74,9 @@ def main():
     print(leaders.write(a.out, ld))
 
     pd = prices.prices_data(snap["sellers"], rollup, snap.get("date", ""), today, a.site, free=free)
-    print(prices.write(a.out, pd))
+    days = page_findings.days_of(a.flows)
+    print(prices.write(a.out, pd, page_findings.html(page_findings.round_prices(snap["sellers"], prices.category),
+                                                     page_findings.price_matters(days, snap["sellers"]))))
 
     summary = {
         "live": {"seller_wallets": len(live_feed.live_data(rollup, snap["sellers"])["wallets"]),

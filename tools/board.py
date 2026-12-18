@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """board.py — The Board: every x402 seller on Base ranked by the payer wallets that come back, not by money.
 
 A directory that ranks by payments rewards loops and single payers: one wallet paying
@@ -58,6 +58,7 @@ sys.path.insert(0, HERE)
 import atlas_style  # noqa: E402
 import brief  # noqa: E402
 import market  # noqa: E402
+import page_findings  # noqa: E402
 import radar  # noqa: E402
 import relationships  # noqa: E402
 import tiers  # noqa: E402
@@ -282,25 +283,25 @@ def _table(rows, site):
             + "".join(_row(r, site) for r in rows) + "</tbody></table></div>")
 
 
-def page(b, site=SITE, as_of=None, foot=None, n=None):
+def page(b, site=SITE, as_of=None, foot=None, n=None, found=""):
     """The Board as a page. `foot`, when given, is the site's footer template (atlas_style.FOOT
     or FOOT_FREE); without it the footer carries the day only."""
     site = site.rstrip("/")
     w = b["window"]
     as_of = as_of or w["to"]
     rng = "%s to %s" % (atlas_style.long_date(w["from"]), atlas_style.long_date(w["to"]))
-    lede = "Every service that sells to agents over x402 on Base, ranked by how many paying wallets came back on another day, not by money. %s." % rng
+    lede = "Sellers on Base, in order of how many paying wallets came back on another day. %s." % rng
     ctx = {"root": esc(site), "css": esc(site) + "/atlas.css", "canon": esc(site) + "/board/",
-           "title": esc("%s: x402 sellers ranked by returning payer wallets · %s" % (TITLE, market.BRAND)), "desc": esc(lede)}
+           "title": esc("Sellers ranked by returning payer wallets · %s" % market.BRAND), "desc": esc(lede)}
     p = [atlas_style.HEAD % ctx, '<main id="main">',
          '<span class="eyebrow">%s · %s · Base · x402 only</span>' % (esc(TITLE), esc(rng)),
-         "<h1>Who buyers come back to</h1>",
-         '<p class="oneline">%s</p>' % esc(lede),
-         "<p>Money can be made by one payer, or by a wallet paying a seller again and again. So this list counts payer "
-         "wallets that come back on another day, not dollars. A wallet is not a customer you can see: one operator can "
-         "run many wallets, and this list cannot tell. Read it as a lead, not a verdict.</p>",
+         "<h1>Sellers ranked by return</h1>",
+         '<p class="oneline">%s</p>' % esc(lede), found,
+         "<h2>How the list is made</h2><p>Money can be made by one payer, or by a wallet paying a seller again and again. So we count "
+         "the payer wallets that came back on another day. One operator can run many wallets, and this list cannot "
+         "tell.</p>",
          '<ul class="cav"><li><b>Payer wallets</b>: wallets that paid the seller this week. A wallet that paid %d or more '
-         "different sellers is a robot and is not counted (%s this week); its money still counts.</li>"
+         "different sellers is left out of this count (%s this week). Its money still counts.</li>"
          "<li><b>Came back</b>: payer wallets that paid on 2 or more days.</li>"
          "<li><b>Top payer</b>: the share of the seller's USDC from its largest payer. Over half, and the row is marked "
          '<span class="pill one-payer">%s</span> and placed after every seller that is not.</li>'
@@ -309,8 +310,8 @@ def page(b, site=SITE, as_of=None, foot=None, n=None):
          "of the last 3 days; <b>uneven</b> anything else.</li>"
          "<li>A wallet is not a person, and nothing here says who holds or runs one.</li></ul>"
          % (ROBOT, "{:,}".format(b["robots"]["wallets"]), ONE_PAYER),
-         ('<p><b>What kind of seller is each one?</b> <a href="%s/profile/">Free seller profiles</a>: the type, read from its '
-          'own payments, and its three priorities.</p>' % esc(site) if b.get("profiles") else "") +
+         ('<p><a href="%s/profile/">Kinds of seller</a>: the same sellers, sorted by how their '
+          'customers behave.</p>' % esc(site) if b.get("profiles") else "") +
          '<p class="muted">For agents: <a href="%s/board/board.json">board.json</a> holds the same numbers for every '
          "ranked seller, with its category and what it sells.</p>" % esc(site)]
     rows = b["sellers"]
@@ -342,7 +343,7 @@ def placeholder(out, site=SITE, as_of=None, foot=None, n=None):
     ctx = {"root": esc(site), "css": esc(site) + "/atlas.css", "canon": esc(site) + "/board/",
            "title": esc("%s: x402 sellers ranked by returning payer wallets · %s" % (TITLE, market.BRAND)), "desc": esc(lede)}
     d = {"root": esc(site), "issue": atlas_style.ISSUES, "as_of": as_of, "n": n}
-    p = [atlas_style.HEAD % ctx, '<main id="main">', "<h1>Who buyers come back to</h1>",
+    p = [atlas_style.HEAD % ctx, '<main id="main">', "<h1>Sellers ranked by return</h1>",
          '<p class="oneline">%s</p>' % esc(lede),
          "<p>This build had no week of payments to rank, so the Board is not shown. It is rebuilt with the next day's files.</p>",
          "</main>", foot % d if foot is not None else atlas_style.footer(esc(site), atlas_style.ISSUES, as_of, n=n)]
@@ -367,6 +368,7 @@ def build(out, folder, snapshot, site=SITE, as_of=None, foot=None, n=None, top=N
         return None
     site = site.rstrip("/")
     b["ranked_total"] = len(b["sellers"])
+    found = page_findings.html(page_findings.crowds(b["sellers"]))        # from every ranked seller, before the free cut
     if top is not None and len(b["sellers"]) > top:
         b["sellers"] = b["sellers"][:top]
         b["categories"] = [c for c in b["categories"] if any(r["category"] == c for r in b["sellers"])]
@@ -379,7 +381,7 @@ def build(out, folder, snapshot, site=SITE, as_of=None, foot=None, n=None, top=N
         print("profiles: not built (%s: %s)" % (type(e).__name__, e))
         shutil.rmtree(os.path.join(out, "profile"), ignore_errors=True)   # no stale profiles, none in the sitemap
         b["profiles"] = 0
-    html_page = page(b, site, as_of, foot, n)          # its links are written against the site
+    html_page = page(b, site, as_of, foot, n, found)   # its links are written against the site
     b["page"] = site + "/board/"
     b["json"] = site + "/board/board.json"
     for r in b["sellers"]:

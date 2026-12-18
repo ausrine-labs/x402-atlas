@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit a0d9190). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """spend_watch.py — Watch your agents: what a set of wallets spent over x402 on Base,
 with whom, and how each seller they paid stands.
 
@@ -596,7 +596,7 @@ ul.findings li{margin:4px 0}
 <body>
 <main>
 <h1>Watch your agents</h1>
-<p class="lede">Paste your agents' wallet addresses. See what they spent over x402 on Base, with whom, whether each seller charged its listed price, what others pay it, and whether it was up at the last check. Read from the chain: nothing has to be routed through us.</p>
+<p class="lede">Paste your agents' wallet addresses to see what they spent over x402 on Base, which sellers they paid, whether each charged its listed price, what others pay it, and whether it was up at the last check. We read this from the public chain.</p>
 <form id="f" autocomplete="off">
   <div><label for="wallets">Wallets, 1 to 25, one per line or separated by commas</label>
   <textarea id="wallets" spellcheck="false" placeholder="0x…"></textarea></div>
