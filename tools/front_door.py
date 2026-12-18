@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit a4b4359). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """front_door.py — the Atlas's home page: the public record of agent commerce, read off the chain.
 
 Not a dashboard and not a table: one sentence about what this is, one search box that
@@ -154,11 +154,11 @@ DESC = "What payments show about how AI agents behave: who they pay, how often t
 # The detailed pages, at the foot of the page with a line each.
 MORE = (("Sellers", "Every service we know, and who paid it", "/s/"),
         ("Buyers", "The wallets that pay", "/b/"),
-        ("Rankings", "Sellers by buyers who came back", "/board/"),
+        ("Sellers by return", "Who sees a customer twice", "/board/"),
         ("The full map", "Who paid whom", "/map/"),
         ("New this week", "New sellers and new buyers", "/leaders/"),
-        ("Prices", "What common jobs cost", "/prices/"),
-        ("Other ways agents pay", "What we can read, and what we cannot", "/rails/"),
+        ("Prices", "What sellers charge a call", "/prices/"),
+        ("How agents pay", "What can be counted, and what cannot", "/rails/"),
         ("Where sellers are hosted", "By country and company", "/where/"))
 QUIET = (("How we count", "/numbers/"), ("Data and plans", "/pricing/"), ("For developers", "/docs/"), ("Past briefs", "/brief/"))
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 872f581). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """rails_page_test.py — /rails/: the rails file is checked, the page is built from it, and the Atlas's
 own numbers come from the flow files with the brief's rules. No network.
 
@@ -188,7 +188,7 @@ class Page(unittest.TestCase):
     def test_every_rail_in_its_group_with_what_the_atlas_sees(self):
         r, page = self.build()
         self.assertEqual(r["rails"], 4)
-        self.assertIn("<h1>Where AI agents pay</h1>", page)
+        self.assertIn("<h1>How agents pay</h1>", page)
         self.assertIn('<link rel="stylesheet" href="%s/atlas.css">' % SITE, page)
         self.assertIn('<link rel="canonical" href="%s/rails/">' % SITE, page)
         self.assertIn("No seller can pay to change its numbers or its place.", page)

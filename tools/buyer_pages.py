@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """buyer_pages.py — a page for every buyer wallet: what one wallet paid for, and to whom.
 
 Sellers have pages, wallet groups have pages; the wallets that pay them did not.
@@ -39,10 +39,10 @@ CAVEATS = [
     "settled a payment the buyer signed. A plain transfer to the same wallet is money that arrived "
     "some other way — a person paying a merchant, a treasury move — and is counted, but not as x402.",
     "A wallet is not an agent. One operator can appear as many wallets; a wallet paying several "
-    "sellers is the honest signal of an agent at work.",
+    "sellers may be one agent with a job, a router, or a program trying out services.",
     "Payments to a wallet shared by several hosts are credited to the busiest host the registry knows.",
 ]
-AGENT = "paid three or more sellers in the window: an agent at work"
+AGENT = "paid three or more sellers in the window"
 
 
 def esc(x):
@@ -114,7 +114,7 @@ def kept(chain, top=None):
     return {r["wallet"] for r in (rows[:top] if top else rows)}
 
 
-def build(out, chain, A, ctx, as_of, n_sellers, site="", head="", foot="", issues="", tier=None):
+def build(out, chain, A, ctx, as_of, n_sellers, site="", head="", foot="", issues="", tier=None, found=""):
     """Write /b/<wallet>/index.html for every wallet with an x402 payment, /b/ for the list
     and /b/index.json for search. Returns ({wallet_slug: {"agent": bool}}, listing) so the
     seller pages and the front door link only to pages that exist. tier: the tiers module
@@ -152,11 +152,11 @@ def build(out, chain, A, ctx, as_of, n_sellers, site="", head="", foot="", issue
         hexes = (re.sub(r"[^0-9a-f]", "", sl[2:])[:4] if sl.startswith("0x") else sl[:4]) or "·"
         p.append('<main id="main"><p class="crumbs"><a href="%s/b/">Buyers</a> / %s / %s</p>'
                  '<div class="ident"><span class="avatar buyer" aria-hidden="true">%s</span><div><h1><code>%s</code></h1>'
-                 % (site, "agents at work" if agent else "buyer wallets", esc(b["short"]), esc(hexes), esc(b["short"])))
+                 % (site, "three or more sellers" if agent else "one or two sellers", esc(b["short"]), esc(hexes), esc(b["short"])))
         p.append('<p class="muted">Wallet <a rel="nofollow noopener" href="%s"><code>%s</code></a> on %s.</p></div></div>'
                  % (esc(b.get("explorer") or ""), esc(b["wallet"]), esc(b.get("chain") or "Base")))
         p.append('<p>%s<span class="tag">%s · %s on-chain</span><span class="tag">as of %s</span></p>'
-                 % ('<span class="tag">agent at work</span>' if agent else "", esc(day), esc(window), esc(atlas_style.long_date(as_of))))
+                 % ('<span class="tag">three or more sellers</span>' if agent else "", esc(day), esc(window), esc(atlas_style.long_date(as_of))))
         if agent:
             p.append('<p class="sells">This wallet %s.</p>' % esc(AGENT))
         else:
@@ -188,7 +188,7 @@ def build(out, chain, A, ctx, as_of, n_sellers, site="", head="", foot="", issue
         if (b.get("sellers_paid") or 0) > len(sellers):
             p.append('<p class="muted">%d more sellers not shown: the rollup keeps the eight this wallet sent the most USDC.</p>'
                      % (b["sellers_paid"] - len(sellers)))
-        p.append('<h2>How to read this</h2><ul class="cav">%s</ul></main>' % "".join("<li>%s</li>" % esc(c) for c in CAVEATS))
+        p.append('<h2>Limits</h2><ul class="cav">%s</ul></main>' % "".join("<li>%s</li>" % esc(c) for c in CAVEATS))
         p.append(foot % {"root": site, "issue": esc("%s?template=correct.yml&title=%s" % (issues, "Correction:+buyer+" + sl)), "as_of": esc(as_of),
                          "n": "{:,}".format(n_sellers)})
         d = os.path.join(bdir, sl)
@@ -202,12 +202,11 @@ def build(out, chain, A, ctx, as_of, n_sellers, site="", head="", foot="", issue
     shown = listing[:tier.TOP] if free else listing            # the free tier's list: the top TOP, and how many more
     at_work_shown = [r for r in shown if r["agent"]]
     rest_shown = [r for r in shown if not r["agent"]]
-    page = [head % dict(ctx, title="Buyers: the wallets that paid over x402 · " + market.BRAND,
+    page = [head % dict(ctx, title="Buyers: the wallets that paid sellers · " + market.BRAND,
                         desc="%d wallets paid x402 sellers in the last %s, %d of them three or more sellers. As of %s."
                         % (len(listing), window, len(at_work), as_of), canon=site + "/b/")]
-    page.append('<main id="main"><p class="eyebrow">Buyers · %s</p><h1>Buyers</h1><p class="sells">' % esc(day) + 'Every wallet that made an x402 payment to a seller in the last %s '
-                "(%s): %s wallets. %s of them paid three or more sellers, which is what an agent at work looks like. A wallet is not a person, and "
-                "nothing here says who holds one.</p>" % (esc(window), esc(day), "{:,}".format(len(listing)), "{:,}".format(len(at_work))))
+    page.append('<main id="main"><p class="eyebrow">Buyers · %s</p><h1>Buyers</h1><p class="sells">' % esc(day) + 'Every wallet that paid a seller on %s: %s wallets. %s of them paid three or more sellers. A wallet is not a person, and '
+                "nothing here says who holds one.</p>" % (esc(day), "{:,}".format(len(listing)), "{:,}".format(len(at_work))) + found)
 
     def table(rows):
         t = ['<div class="tw"><table><tr><th>wallet</th><th class="n">x402 payments</th><th class="n">USDC, x402</th>'
@@ -218,13 +217,13 @@ def build(out, chain, A, ctx, as_of, n_sellers, site="", head="", foot="", issue
         t.append("</table></div>")
         return "".join(t)
 
-    page.append("<h2>Agents at work · %s</h2>" % "{:,}".format(len(at_work)))
+    page.append("<h2>Paid three or more sellers · %s</h2>" % "{:,}".format(len(at_work)))
     page.append(table(at_work_shown) if at_work_shown else
                 ('<p class="muted">The %s are in the full record.</p>' % ("{:,}".format(len(at_work)) if len(at_work) != 1 else "one")) if at_work else
                 '<p class="muted">No wallet’s x402 payments reached three or more sellers in the window.</p>')
     if at_work_shown and len(at_work_shown) < len(at_work):
         page.append('<p class="muted">The %d busiest of %s are shown.</p>' % (len(at_work_shown), "{:,}".format(len(at_work))))
-    page.append("<h2>Every other buyer · %s</h2>" % "{:,}".format(len(rest)))
+    page.append("<h2>Paid one or two sellers · %s</h2>" % "{:,}".format(len(rest)))
     page.append(table(rest_shown) if rest_shown else
                 ('<p class="muted">The %s are in the full record.</p>' % ("{:,}".format(len(rest)) if len(rest) != 1 else "one")) if rest else
                 '<p class="muted">None.</p>')
@@ -233,7 +232,7 @@ def build(out, chain, A, ctx, as_of, n_sellers, site="", head="", foot="", issue
     if free:
         page.append(tier.more_line(len(shown), len(listing), "wallets, each with its payments, USDC, the sellers it paid and what it bought",
                                    site, tier.BUYER_WAYS))
-    page.append('<h2>How to read this</h2><ul class="cav">%s</ul></main>' % "".join("<li>%s</li>" % esc(c) for c in CAVEATS))
+    page.append('<h2>Limits</h2><ul class="cav">%s</ul></main>' % "".join("<li>%s</li>" % esc(c) for c in CAVEATS))
     page.append(foot % {"root": site, "issue": esc(issues), "as_of": esc(as_of), "n": "{:,}".format(n_sellers)})
     with open(os.path.join(bdir, "index.html"), "w") as fh:
         fh.write("".join(page))

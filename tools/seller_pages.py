@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """seller_pages.py — a public page for every seller in the agent economy.
 
 Roughly 2,000 teams sell to agents over x402. Each of them wants to know how
@@ -43,6 +43,8 @@ sys.path.insert(0, HERE)
 import radar  # noqa: E402
 import market  # noqa: E402
 import operator_pages  # noqa: E402
+import page_findings  # noqa: E402
+import pay_findings  # noqa: E402
 import buyer_pages  # noqa: E402
 import front_door  # noqa: E402
 import map_page  # noqa: E402
@@ -90,7 +92,7 @@ CAVEATS = [
     "Movement is the change in a rolling 30-day total between stored days, not a daily count.",
     "Self-dealing is not filtered. A seller can pay its own endpoint, and those calls count here like any "
     "others. A high rank is a count of paid calls, not a judgement that a service is good, safe or real.",
-    "“Who actually paid” is read straight off Base: x402 payments are the transfers a facilitator settled on "
+    "“Who paid” is read straight off Base: x402 payments are the transfers a facilitator settled on "
     "a buyer’s signature, in the last day only. A wallet is not a person, and one operator can hold many. "
     "“One payer” means every x402 payment came from one wallet; “concentrated” means ten or more payments "
     "with the busiest three wallets sending 80% or more. Both are facts about the payers, not verdicts on "
@@ -273,7 +275,7 @@ def paid_section(host, me, chain, free=False):
     if len((s or {}).get("by_chain") or {}) > 1:
         # paid on both chains: the figures below are the two together, and the words say so
         on = " and ".join(sorted(s["by_chain"]))
-    p = ['<h2>Who actually paid</h2><p class="dateline">x402 payments on %s · %s</p>' % (esc(on), esc(atlas_style.chain_day(chain)))]
+    p = ['<h2>Who paid</h2><p class="dateline">x402 payments on %s · %s</p>' % (esc(on), esc(atlas_style.chain_day(chain)))]
     if not any(c in me["chains"] for c in pulled):
         p.append('<p class="muted">This seller takes payment on %s. The daily pull reads %s only, so the chain '
                  "has nothing to say here yet.</p>" % (esc(", ".join(me["chains"]) or "another chain"), esc(" and ".join(pulled))))
@@ -586,13 +588,21 @@ def build(out, store=None, site=None, claims=None, whales=None, operators=None, 
     ctx = {"root": SITE, "css": SITE + "/atlas.css"}
     index = []
     group_slugs, groups_listing = [], []
+    last = ((chain or {}).get("dates") or [None])[-1]
+    week = pay_findings.load(flows_dir, last) if flows_dir and last else []
+    if week and week[-1][0] != last:                   # the pages show another day: no finding may stand beside them
+        week = []
     if chain is not None:
         # buyers first, so the operator pages link a wallet to its page only when it exists
+        kind = {w: market.cat(A[min(hs)]["sells"] + " " + min(hs))[0] for w, hs in page_findings.addresses(A).items()}
         chain["buyer_pages"], _buyers_listing = buyer_pages.build(out, chain, A, ctx, as_of, n, site=SITE, head=HEAD, foot=foot,
-                                                                   issues=ISSUES, tier=tier)
+                                                                   issues=ISSUES, tier=tier,
+                                                                   found=page_findings.html(page_findings.few_buy(week),
+                                                                                            page_findings.mixture(week, kind)))
         chain["by_host"], groups_listing = operator_pages.build(out, chain, A, ctx, as_of, n, operators=claimed_ops, site=SITE,
                                                                  head=HEAD, foot=foot, issues=ISSUES, buy_url=BUY_OPERATOR,
-                                                                 buyers=chain["buyer_pages"], tier=tier)
+                                                                 buyers=chain["buyer_pages"], tier=tier,
+                                                                 found=page_findings.html(page_findings.spread(week, A)))
         group_slugs = operator_pages.built_slugs(groups_listing, tiers.TOP if free else None)   # the sitemap names the pages with a record on them
     drew_sol = build_solana(out, whales, flows, flows_dir, A, as_of, chain, foot)
     drew_map = build_map(out, whales, chain, flows, A, as_of, foot, other=drew_sol is not None)
@@ -678,11 +688,11 @@ def build(out, store=None, site=None, claims=None, whales=None, operators=None, 
                  % ("For the owner:" if claimed.get(host.lower()) else "Is this your service?", SITE,
                     esc(quote(host.lower(), safe=""))))
         p.append(endpoints_section(me))
-        p.append('<h2>The replay</h2><p class="dateline">Paid calls, rolling 30 days · %s</p>%s'
+        p.append('<h2>Paid calls over time</h2><p class="dateline">Rolling 30 days · %s</p>%s'
                  % (esc(" to ".join(atlas_style.long_date(d) for d in sorted({hist[0][0], hist[-1][0]}))), spark(hist)))
         if riv:
-            p.append('<h2>Selling something like this</h2><p class="muted">Matched automatically from each '
-                     "seller’s own short description. It will sometimes be wrong; tell us and we fix it.</p>"
+            p.append('<h2>Similar sellers</h2><p class="muted">Matched automatically from each '
+                     "seller’s own short description, so some will be wrong.</p>"
                      '<div class="tw"><table><tr><th>seller</th>'
                      '<th class="n">paid calls</th><th class="n">price</th><th>sells</th></tr>')
             for _o, c, h2 in riv:
@@ -695,7 +705,7 @@ def build(out, store=None, site=None, claims=None, whales=None, operators=None, 
             if v == "mixed":
                 p.append('<p class="muted">Going rate, the median of the %d matched sellers with a listed price '
                          "(of %d matched): %s a call. This seller’s endpoints run %s, and the going rate falls "
-                         "inside that range — so no single over/under verdict is fair. Compare per endpoint.</p>"
+                         "inside that range, so we give no single comparison.</p>"
                          % (len(priced), len(riv_all), price(going), esc(radar.price_label(me))))
             elif v:
                 p.append('<p class="muted">Going rate, the median of the %d matched sellers with a listed price '
@@ -706,24 +716,24 @@ def build(out, store=None, site=None, claims=None, whales=None, operators=None, 
         if not mine:
             group = (chain or {}).get("operators", {}).get(host)
             p.append('<div class="claim"><h3>Is this your service?</h3><p>Claim this page: add your own words, '
-                     "your logo and links, a “claimed by owner” mark, and get the full competitive report — you "
-                     "against every rival, day by day. Or see <b>who is buying in your category</b>: the "
-                     "wallets paying sellers like you, read off the chain, yours beside your rivals’.%s</p>"
+                     "your logo and links, a “claimed by owner” mark, and get a monthly report that compares you with "
+                     "similar sellers. Or see <b>who is buying in your category</b>: the "
+                     "wallets that pay sellers like you.%s</p>"
                      '<a class="btn" href="%s/claim.html?host=%s">Claim this page</a></div>'
                      % ((" Your wallet is paid through <b>%d hosts</b>: put one name on the group as a "
                          "<b>claimed operator</b>." % group["hosts"]) if group else "",
                         SITE, esc(host)))
         p.append(square_box(on_square.get(square_key(host))))
-        p.append('<div class="box"><p class="eyebrow" style="margin:0">For AI agents</p><h3 style="margin-top:6px">This page, as an '
-                 'answer your agent can pay for</h3><p class="muted">The same report card as JSON — rivals, the full replay, who '
-                 "actually paid this seller, and its relationships — over x402 on Base: <code>GET %s/who/%s</code>, a tenth of a cent a call, paid in USDC "
+        p.append('<div class="box"><p class="eyebrow" style="margin:0">For AI agents</p><h3 style="margin-top:6px">This page as '
+                 'data</h3><p class="muted">The same record as JSON (similar sellers, paid calls over time, who '
+                 "paid this seller, and its relationships) over x402 on Base: <code>GET %s/who/%s</code>, a tenth of a cent a call, paid in USDC "
                  "by the agent itself. A refusal is never charged.</p>"
                  '<pre class="code"><span class="c">$</span> curl %s/who/%s\n<span class="p">402</span> Payment Required '
                  '<span class="c">→ the agent pays $0.001 in USDC on Base</span>\n<span class="k">200</span> '
                  '{"host": "%s", "rank_by_calls": %d, …}</pre><p class="muted"><a href="%s/docs/#who">How the paid API works</a></p></div>'
                  % (API, esc(host), API, esc(host), esc(host), rank_c[host], SITE))
         p.append('</aside></div>')
-        p.append('<h2>How to read these numbers</h2><ul class="cav">%s</ul></main>'
+        p.append('<h2>Limits</h2><ul class="cav">%s</ul></main>'
                  % "".join("<li>%s</li>" % esc(c) for c in CAVEATS))
         p.append(foot % {"root": SITE, "issue": esc("%s&title=%s" % (CORRECT, "Correction:+" + host)), "as_of": esc(as_of),
                          "n": "{:,}".format(n)})
@@ -742,17 +752,18 @@ def build(out, store=None, site=None, claims=None, whales=None, operators=None, 
                    '<td class="n">%s</td><td class="n">%s</td><td>%s</td></tr>'
                    % (i + 1, SITE, esc(r[1]), esc(r[0]), "{:,}".format(r[2]), price(r[5]), money(r[4]), esc(atlas_style.unsay(r[6])))
                    for i, r in enumerate(index[:300]))
-    page = [HEAD % dict(ctx, title="Every x402 seller, ranked · " + market.BRAND,
+    page = [HEAD % dict(ctx, title="Sellers · " + market.BRAND,
                         desc="All %d sellers in the x402 agent economy, ranked by paid calls, with a page each. As of %s."
                         % (n, as_of), canon=SITE + "/s/")]
-    page.append('<main id="main"><p class="eyebrow">Sellers · as of %s</p><h1>Every seller in the agent economy</h1><p class="sells">' % esc(atlas_style.long_date(as_of)) + '%s services sell to software '
-                "agents over x402. %s paid calls in the last 30 days. Each one has a page here, rebuilt from a "
-                'daily photograph of the public registry.</p><label class="vh" for="q">Find a seller</label><input id="q" type="search" placeholder="Find a seller by name or by '
+    page.append('<main id="main"><p class="eyebrow">Sellers · as of %s</p><h1>Sellers</h1><p class="sells">' % esc(atlas_style.long_date(as_of)) + '%s services are listed as selling '
+                "to software agents. The public list reports %s paid calls in the last 30 days. Each one has a page here, rebuilt "
+                'every morning.</p>@@FOUND@@<h2>All sellers</h2><label class="vh" for="q">Find a seller</label><input id="q" type="search" placeholder="Find a seller by name or by '
                 'what it sells…" autocomplete="off"><div class="tw"><table id="t"><thead><tr><th class="n">#</th>'
                 '<th>seller</th><th class="n">paid calls</th><th class="n">price</th><th class="n">est. money</th>'
                 "<th>sells</th></tr></thead><tbody>%s</tbody></table></div>"
                 '<p class="muted">Showing the top 300. Search finds all %s.</p></main>'
                 % ("{:,}".format(n), "{:,}".format(total), rows, "{:,}".format(n)))
+    page[-1] = page[-1].replace("@@FOUND@@", page_findings.html(page_findings.kept(week, A)), 1)
     page.append("""<script>
 const q=document.getElementById('q'),tb=document.querySelector('#t tbody'),first=tb.innerHTML;let D=null;
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -770,10 +781,10 @@ tb.innerHTML=D.map((r,i)=>[r,i]).filter(([r])=>(r[0]+' '+r[6]).toLowerCase().inc
     claim = [HEAD % dict(ctx, title="For sellers: claim your page · " + market.BRAND,
                          desc="Claim your x402 service's page on the Atlas, or get a competitive report on it.",
                          canon=SITE + "/claim.html")]
-    claim.append("""<main id="main"><p class="eyebrow">For sellers</p><h1 id="h">Your service already has a page here.</h1>
-<p class="sells">Every seller in the x402 registry does: rank, paid calls, payers, price, rivals, and the day-by-day
-replay. %(numbers)s They come from the public registry and are the same for everyone.
-What you can buy is your own voice on your page, %(deeper)s.</p>
+    claim.append("""<main id="main"><p class="eyebrow">For sellers</p><h1 id="h">Claim your page</h1>
+<p class="sells">Every seller on the public list has a page here: rank, paid calls, payers, price and similar sellers, rebuilt
+every morning. %(numbers)s They come from the public registry and are the same for everyone.
+An owner can add their own description, and can buy %(deeper)s.</p>
 <p class="muted" id="which"></p>
 <form class="form" id="hostform" style="margin-top:18px"><div><label for="host">Your service’s host</label>
 <input id="host" type="text" inputmode="url" autocomplete="off" placeholder="api.example.com"></div>
@@ -785,13 +796,13 @@ so we know which page you are claiming. Type it here first.</p></form>
 <li>A competitive report every month</li><li>Corrections handled first</li><li>Cancel any time</li></ul>
 <a class="btn buy" href="#host" data-checkout="%s">Claim my page</a></div>
 <div class="offer"><h3>Competitive report</h3><div class="p">$49<span class="muted"> once</span></div><ul>
-<li>You against every rival, day by day</li><li>Where your price sits against the going rate</li>
-<li>Who entered and who left your corner</li><li>The caveats, stated plainly</li>
+<li>You beside similar sellers, day by day</li><li>Your price beside the going rate</li>
+<li>Sellers that joined or left your category</li><li>What the numbers cannot show</li>
 <li>A private page and PDF, within 5 business days</li></ul>
 <a class="btn buy" href="#host" data-checkout="%s">Get my report</a></div>
 <div class="offer"><h3>Who is buying in your category</h3><div class="p">$149<span class="muted"> once</span></div><ul>
 <li>Every wallet paying sellers like you, read straight off Base</li><li>Payments, USDC, whom else they pay</li>
-<li>Agents at work set apart from one-off buyers</li><li>Your buyers beside your rivals’</li>
+<li>Wallets that pay several sellers, apart from one-off buyers</li><li>Your buyers beside those of similar sellers</li>
 <li>A private page and CSV, within 5 business days</li></ul>
 <a class="btn buy" href="#host" data-checkout="%s">See who is buying</a></div>
 <div class="offer"><h3>Claimed operator</h3><div class="p">$49<span class="muted"> / month</span></div><ul>
@@ -799,10 +810,10 @@ so we know which page you are claiming. Type it here first.</p></form>
 <li>A <b>Claimed by operator</b> mark on each host’s page</li><li>Your hosts’ buyers, concentration and money read together, every day</li>
 <li>A monthly note on what changed across your group</li><li>Corrections handled first</li><li>Cancel any time</li></ul>
 <a class="btn buy" href="#host" data-checkout="%s">Name my group</a></div></div>
-<h2>What “claimed by owner” and “claimed by operator” mean, and do not</h2><p class="muted">They mean the owner
+<h2>What the marks mean</h2><p class="muted">They mean the owner
 proved control of the service’s host, or of the hosts the registry lists under one wallet. <b>Either mark is
-not an endorsement, a safety check, or a judgement that a service is good or real.</b> We do not sell rank, and we do
-not vouch for anyone. The buyers report is business analytics about your own market: x402 payments a facilitator
+not an endorsement, a safety check, or a judgement that a service is good or real.</b> We do not sell rank.
+The buyers report is business analytics about your own market: x402 payments a facilitator
 settled, Base only, over the window; a wallet is not a person.</p>
 <h2>How claiming works</h2><p class="muted">After checkout we send you one line of text. Put it in a file at
 <code>/.well-known/x402-atlas.txt</code> on your service’s host. That proves the service is yours. A person does
@@ -810,10 +821,10 @@ this by hand for now: allow up to 5 business days. If you have paid and heard no
 <a href="%s?title=I+paid+and+heard+nothing">tell us here</a> and you go to the front. Refunds on request.
 This is business analytics about your own service, not financial advice.</p>
 <h2>Not a seller?</h2><p class="muted">Everyone can <a href="%(site)s/s/">browse %(browse)s</a> for free. An agent
-gets the same report card, with who actually paid, over x402 at <code>%(api)s/who/&lt;host&gt;</code> — a tenth of a cent a call on
-Base, paid by the agent itself.</p></main>
+can buy the same record over x402 at <code>%(api)s/who/&lt;host&gt;</code>, for a tenth of a cent a call on
+Base.</p></main>
 <script>const h=(new URLSearchParams(location.search).get('host')||'').toLowerCase().replace(/[^a-z0-9._:-]/g,'').slice(0,253);
-if(h){document.getElementById('h').textContent=h+' already has a page here.';
+if(h){document.getElementById('h').textContent='Claim the page for '+h;
 document.getElementById('which').innerHTML='Claiming: <a href="s/'+encodeURIComponent(h.replace(/:/g,'-'))+'/">'+h+'</a>';
 }
 // A checkout never leaves without the host it is for: Polar gets it as ?reference_id=<host>.
@@ -829,8 +840,8 @@ if(!x){hi.focus();note.textContent='Type your service’s host first, like api.e
 location.href='https://buy.'+'polar.sh/'+a.dataset.checkout+'?reference_id='+encodeURIComponent(x)@@DISCOUNT@@;}));
 </script>""".replace("@@DISCOUNT@@", "+'&discount_code=%s'" % atlas_style.DISCOUNT if atlas_style.DISCOUNT else "")
                  .replace("%(numbers)s", tiers.PLACE)
-                 .replace("%(deeper)s", "a deeper look at your corner of the market, and the full record" if free
-                          else "and a deeper look at your corner of the market")
+                 .replace("%(deeper)s", "a report on similar sellers, or the full record" if free
+                          else "a report on similar sellers")
                  .replace("%(browse)s", "every seller’s basic card" if free else "all sellers")
                  .replace("%(site)s", SITE).replace("%(api)s", API)
                  % (esc(checkout_id(BUY_VERIFIED)), esc(checkout_id(BUY_REPORT)), esc(checkout_id(BUY_BUYERS)),
@@ -921,18 +932,18 @@ def pro_page(out, ctx, as_of, n, foot=None, free=None):
     buy = (atlas_style.checkout(BUY_PRO, "Subscribe") if BUY_PRO else
            '<p class="muted"><b>The subscription opens soon.</b> The exports are built and served; the '
            'checkout is the last piece.</p>')
-    p.append("""<main id="main"><div class="hero"><div><p class="eyebrow">Atlas Pro</p>
-<h1>The whole record, as data, every morning.</h1>
-<p class="sells">The same record the Atlas shows, as working data: every seller, every wallet that paid over x402,
+    p.append("""<main id="main"><div class="hero"><div><p class="eyebrow">For analysts</p>
+<h1>Atlas Pro</h1>
+<p class="sells">The payment record as data files: every seller, every wallet that paid over x402,
 and every group of hosts paid into one wallet, in files a spreadsheet or a program can read. %(free_line)s</p></div>
 <div class="tier feature"><div class="p">$49 <small>a month</small></div><p class="muted" style="margin:0">One license key. Cancel any time.</p>
 %s<p class="muted" style="margin:0">Need a licence for a team or a feed? <a href="%s/contact/">Contact us</a>. All plans: <a href="%s/pricing/">pricing</a>.</p></div></div>
 <div class="cards">
-<div class="card"><p class="eyebrow" style="margin:0 0 6px">01 · Daily</p><h3>Four exports, every morning</h3><p>%s, rebuilt when the daily scan lands.</p></div>
-<div class="card"><p class="eyebrow" style="margin:0 0 6px">02 · Honest</p><h3>Two sources, never blended</h3><p>What sellers report to the registry, beside what the chain shows they were paid.</p></div>
-<div class="card"><p class="eyebrow" style="margin:0 0 6px">03 · Simple</p><h3>One key, one header</h3><p>Polar issues the key when you subscribe. %d calls an hour per key, for scripts, agents and notebooks.</p></div>
-</div>""".replace("%(free_line)s", "Every seller’s basic card is free, as it was. Pro is the full record: every buyer wallet "
-                                 "and every operator, and the whole day at once, every morning, without scraping it."
+<div class="card"><p class="eyebrow" style="margin:0 0 6px">Files</p><h3>Four files a day</h3><p>%s, rebuilt every morning.</p></div>
+<div class="card"><p class="eyebrow" style="margin:0 0 6px">Sources</p><h3>Two sources, kept apart</h3><p>What sellers report to the registry, beside what the chain shows they were paid.</p></div>
+<div class="card"><p class="eyebrow" style="margin:0 0 6px">Access</p><h3>One key</h3><p>Polar issues the key when you subscribe. %d calls an hour per key, for scripts, agents and notebooks.</p></div>
+</div>""".replace("%(free_line)s", "Every seller’s basic card is free. Pro adds every buyer wallet and every operator, and "
+                                 "the whole day as files, every morning."
                                  if free else "Every page of the Atlas\nstays free. Pro is for when you want the whole day "
                                  "at once, every morning, without scraping it.")
              % (buy, SITE, SITE, esc(", ".join(pro.EXPORTS)), pro.PER_HOUR))
@@ -943,7 +954,7 @@ and every group of hosts paid into one wallet, in files a spreadsheet or a progr
              'they paid are up, read from the chain, not from a payment tool. The wallets and your key stay in your browser. '
              'One wallet at a time without a key: %s over x402.</p></div>'
              % (SITE, watch_service.spend_watch.MAX_WALLETS, esc(watch_service.PRICE)))
-    p.append('<h2 id="exports">The four exports</h2>')
+    p.append('<h2 id="exports">The files</h2>')
     for name, (what, cols) in pro.EXPORTS.items():
         p.append('<div class="card" style="margin-top:12px"><h3><code>/pro/export/%s</code></h3><p>%s.</p>' % (esc(name), esc(what[:1].upper() + what[1:])))
         if cols:
@@ -955,11 +966,11 @@ and every group of hosts paid into one wallet, in files a spreadsheet or a progr
 <p class="muted">Without a key, or with one that is unknown, revoked or expired, the answer is a 401 and a plain sentence
 saying which. <code>GET %s/pro</code> describes all of this as JSON, no key needed. When the newest market snapshot is
 more than %d days old the exports are refused rather than sold stale. The full reference is in the <a href="%s/docs/#exports">docs</a>.</p>
-<h2>Who it is for</h2><ul class="cav"><li>Funds and analysts sizing agent commerce.</li><li>Sellers watching their rivals and their buyers.</li>
+<h2>Who it is for</h2><ul class="cav"><li>Funds and analysts who study agent payments.</li><li>Sellers who follow their category and their buyers.</li>
 <li>Builders whose agents choose which services to pay.</li><li>Institutions, platforms and facilitators: a data licence or feed, <a href="%s/contact/">talk to us</a>.</li></ul>
 <h2>Free and Pro</h2><div class="tw"><table><tr><th>What you get</th><th>Free</th><th>Pro</th></tr>
 %s</table></div>
-<h2>What the numbers are, and are not</h2><ul class="cav">%s</ul></main>"""
+<h2>Limits</h2><ul class="cav">%s</ul></main>"""
              % (esc(pro.HEADER), esc(pro.HEADER), API, API, pro.who_service.MAX_AGE_DAYS, SITE, SITE,
                 "\n".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % r for r in (PRO_TABLE_FREE if free else PRO_TABLE)),
                 "".join("<li>%s</li>" % esc(c) for c in CAVEATS + [c[:1].upper() + c[1:] + "." for c in pro.CAVEATS[-2:]])))

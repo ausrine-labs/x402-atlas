@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit b3ffade). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """whales.py — the agent whales: which wallets pay a lot, for what, and which
 sellers are actually paid on-chain.
 
@@ -308,7 +308,7 @@ def rollup(edges, sellers, chain_of, hours, snap):
             "Registry figures are the registry's own rolling 30-day counts, as it reports them; we have not checked them. The two windows differ; "
             "both are shown per day so they can be compared, and neither is adjusted to match the other.",
             "A wallet is not an agent. One operator can appear as many wallets; a wallet paying several "
-            "sellers is the honest signal of an agent at work.",
+            "sellers may be one agent with a job, a router, or a program trying out services.",
             "Concentration is a fact about a seller's payers, never a verdict on the seller: \"one payer\" "
             "means every x402 payment in the window came from one wallet; \"concentrated\" means ten or more "
             "payments and the busiest three wallets sent 80% or more. The wallets are named beside it.",

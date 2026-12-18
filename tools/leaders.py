@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """leaders.py — /leaders/: facilitators, new sellers, new buyer wallets, and the chain split.
 
     facilitators   who settled the day's x402 payments. An x402 'exact' payment is settled
@@ -270,16 +270,13 @@ def leaders_body(data):
     free = bool(data.get("free"))
     top = tiers.TOP if free else TOP
     x402 = cp.basis(set(data["classified"]), data["chains_covered"])
-    p = ['<section class="leaders">', "<h1>Leaderboards</h1>",
-         '<p class="muted">Who carried the most payments, and who is new. Built <span class="dated">%s</span> from the payments of <span class="dated">%s</span>. '
-         "Every figure is read from the public chain or the public list of sellers; none is a judgement of anyone.</p>"
+    p = ['<section class="leaders">', "<h1>New sellers and buyers</h1>",
+         '<p class="muted">Who appeared in the last week. Built <span class="dated">%s</span> from the payments of <span class="dated">%s</span>. '
+         "Every figure is read from the public chain or the public list of sellers.</p>"
          % (cp.esc(data["as_of"]), cp.esc(data["days"] or data["as_of"]))]
 
-    p.append("<h2>Facilitators</h2>")
-    if data["facilitators"] is None:
-        p.append('<p class="notice">No settlement pull for this build, so no facilitator board. It needs one day of '
-                 "Base read with each settlement's transaction sender (leaders.py pull).</p>")
-    else:
+    if data["facilitators"] is not None:                # a build without a settlement pull has nothing to show here
+        p.append("<h2>Facilitators</h2>")
         p.append('<p class="muted">A facilitator is the service that carries a payment onto the chain for a seller. These carried the x402 payments to sellers we know on <span class="dated">%s</span>: '
                  "%s, %s. We find the facilitator by who sent the transaction that moved the money. A "
                  "name is shown only where the facilitator publishes that address in its own documentation.</p>"
@@ -367,8 +364,8 @@ def leaders_body(data):
 
 
 def write(out, data):
-    return cp.write(out, "leaders", cp.page("Leaderboards", leaders_body(data), data["as_of"],
-                                            "x402 facilitators, new sellers and new buyer wallets, ranked.",
+    return cp.write(out, "leaders", cp.page("New sellers and buyers", leaders_body(data), data["as_of"],
+                                            "Sellers and buyer wallets first seen in the last week.",
                                             room="leaders", root=data.get("site", ""), free=data.get("free")))
 
 

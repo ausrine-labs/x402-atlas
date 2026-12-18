@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f04f064). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """where_hosted.py — /where/: the countries x402 sellers' servers answer from.
 
 At build time each seller host is resolved to its addresses (A and AAAA, through the
@@ -40,6 +40,7 @@ import urllib.request
 from datetime import date, timedelta
 
 import coverage_page as cp
+import page_findings
 import tiers
 
 DBIP_URL = "https://download.db-ip.com/free/dbip-country-lite-%s.csv.gz"
@@ -328,8 +329,8 @@ def where_body(data):
     site = data.get("site", "")
     parts = ['<section class="where">', "<h1>Where sellers are hosted</h1>",
              '<p class="muted">The countries x402 sellers\' servers answer from, resolved <span class="dated">%s</span>. '
-             "This is where a server answers from, often a cloud region. It is not where anyone lives, and it says "
-             "nothing about who runs a seller.</p>" % cp.esc(data["as_of"])]
+             "This is where a server answers from, not where anyone lives.</p>" % cp.esc(data["as_of"]),
+             page_findings.html(page_findings.unplaced(data))]
     if data["have_db"]:
         unplaced = (", %s resolved to addresses the country file does not place" % "{:,}".format(data["unplaced"])
                     if data["unplaced"] else "")
@@ -344,7 +345,7 @@ def where_body(data):
         parts.append('<p class="notice">The country file could not be had for this build, so no seller is placed and no '
                      "map is drawn. The CDN and resolution counts above still hold.</p>")
     elif any(r["placed"] for r in rows):
-        parts.append("<h2>By sellers</h2>")
+        parts.append("<h2>By number of sellers</h2>")
         parts.append(map_svg(rows, "sellers", "Seller hosts by country", lambda v: cp.num(v, "seller")))
         parts.append('<h2>By USDC received</h2><p class="muted">%s on <span class="dated">%s</span>, by the country of the '
                      "seller's server.</p>" % (cp.esc(x402), cp.esc(data["days"] or data["as_of"])))

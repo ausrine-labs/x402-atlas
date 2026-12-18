@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 27bac39). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """buyer_pages_test.py — a page for every buyer wallet, from a synthetic rollup. No network.
 
     python3 buyer_pages_test.py
@@ -98,8 +98,8 @@ class Pages(unittest.TestCase):
         self.assertIn("<h1><code>0xAbCd…a1a1</code></h1>", html)
         self.assertIn('href="https://basescan.org/address/%s"><code>%s</code></a> on Base' % (AGENT, AGENT), html)
         self.assertIn("2 January 2026 · 24 h on-chain", html)
-        self.assertIn("This wallet paid three or more sellers in the window: an agent at work.", html)
-        self.assertIn('<span class="tag">agent at work</span>', html)
+        self.assertIn("This wallet paid three or more sellers in the window.", html)
+        self.assertIn('<span class="tag">three or more sellers</span>', html)
         self.assertIn("<b>615</b><span>x402 payments, last 24 h</span>", html)
         self.assertIn("<b>$45.15</b><span>USDC, x402-settled</span>", html)
         self.assertIn("<b>$1,000</b><span>USDC that reached sellers by other means, not x402</span>", html)
@@ -121,8 +121,8 @@ class Pages(unittest.TestCase):
 
     def test_a_wallet_that_is_not_an_agent_is_not_called_one(self):
         html = self.page("b", PLAIN, "index.html")
-        self.assertNotIn("an agent at work", html.split("<h2>How to read this</h2>")[0])
-        self.assertNotIn('<span class="tag">agent at work</span>', html)
+        self.assertNotIn("three or more sellers in the window", html)
+        self.assertNotIn('<span class="tag">three or more sellers</span>', html)
         self.assertIn("This wallet’s x402 payments reached 2 sellers in the window.", html)
         self.assertIn("<b>$50.00</b><span>USDC that reached sellers by other means", html)
 
@@ -153,11 +153,11 @@ class Pages(unittest.TestCase):
 
     def test_the_list_puts_agents_first_with_counts(self):
         idx = self.page("b", "index.html")
-        self.assertIn("<h2>Agents at work · 1</h2>", idx)
-        self.assertIn("<h2>Every other buyer · 1</h2>", idx)
+        self.assertIn("<h2>Paid three or more sellers · 1</h2>", idx)
+        self.assertIn("<h2>Paid one or two sellers · 1</h2>", idx)
         self.assertIn("2 wallets. 1 of them paid three or more sellers", idx)
         self.assertLess(idx.index('/b/%s/"' % self.agent), idx.index('/b/%s/"' % PLAIN))
-        self.assertLess(idx.index("Every other buyer"), idx.index('/b/%s/"' % PLAIN))
+        self.assertLess(idx.index("Paid one or two sellers"), idx.index('/b/%s/"' % PLAIN))
         self.assertNotIn(NOX402, idx)
 
     def test_the_search_index_names_the_chain_day_next_to_as_of(self):

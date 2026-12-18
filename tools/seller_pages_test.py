@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 1ddbbdf). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """seller_pages_test.py — the public pages, from a synthetic store. No network.
 
     python3 seller_pages_test.py
@@ -147,8 +147,8 @@ class Pages(unittest.TestCase):
 
     def test_the_pro_page_exists_and_names_what_it_sells(self):
         html = self.page("pro.html")
-        self.assertIn('<p class="eyebrow">Atlas Pro</p>', html)
-        self.assertIn("<h1>The whole record, as data, every morning.</h1>", html)
+        self.assertIn('<p class="eyebrow">For analysts</p>', html)
+        self.assertIn("<h1>Atlas Pro</h1>", html)
         self.assertIn("$49", html)
         self.assertIn("a month", html)
         self.assertIn('curl -H "X-Atlas-Key: YOUR-KEY" https://ausrine-who.onrender.com/pro/export/sellers.csv', html)
@@ -255,7 +255,7 @@ class Prices(unittest.TestCase):
         html = self.page("anchor.example")
         self.assertIn("$0.001–$0.35", html)
         self.assertIn("across 12 endpoints", html)
-        self.assertIn("no single over/under verdict is fair", html)
+        self.assertIn("we give no single comparison", html)
         self.assertNotIn("which is <b>over</b>", html)
         self.assertNotIn("median price per call", html)
 

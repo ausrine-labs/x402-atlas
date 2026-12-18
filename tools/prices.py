@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 356bee9). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
 """prices.py — /prices/: what a call costs in each kind of x402 service.
 
 Per category (market.py's categories, sorted the way whales.py sorts a seller):
@@ -26,6 +26,7 @@ import sys
 
 import coverage_page as cp
 import market
+import page_findings
 import tiers
 
 
@@ -83,13 +84,14 @@ def paid_cell(p, site=""):
         cp.seller_html(p["host"], site), cp.esc(price_text(p["listed"])), cp.num(p["payments"], "payment"), cp.esc(price_text(p["avg_paid"])))
 
 
-def prices_body(data):
+def prices_body(data, found=""):
     x402 = cp.basis(set(data["classified"]), data["chains_covered"])
     site = data.get("site", "")
-    p = ['<section class="prices">', "<h1>Price benchmarks</h1>",
-         '<p class="muted">What sellers charge an agent for one call, from the public list of sellers on <span class="dated">%s</span>; "paid on chain" means %s on '
+    p = ['<section class="prices">', "<h1>Prices</h1>",
+         '<p class="muted">What sellers charge an agent for one call, from the public list of sellers on <span class="dated">%s</span>. "Paid on chain" means %s on '
          '<span class="dated">%s</span>. Built <span class="dated">%s</span>.</p>'
          % (cp.esc(data["listed_on"]), cp.esc(x402), cp.esc(data["days"] or "—"), cp.esc(data["as_of"])),
+         found, '<h2>By category</h2>',
          '<div class="wrap"><table><thead><tr><th>category</th><th class="num">sellers</th><th class="num">25th</th>'
          '<th class="num">median</th><th class="num">75th</th><th class="num">below median</th>'
          "<th>cheapest paid on chain</th><th>dearest paid on chain</th></tr></thead><tbody>"]
@@ -114,8 +116,8 @@ def prices_body(data):
     return "".join(p)
 
 
-def write(out, data):
-    return cp.write(out, "prices", cp.page("Price benchmarks", prices_body(data), data["as_of"],
+def write(out, data, found=""):
+    return cp.write(out, "prices", cp.page("Prices", prices_body(data, found), data["as_of"],
                                            "Listed x402 prices per call by category, and what was paid on chain.",
                                            room="prices", root=data.get("site", ""), free=data.get("free")))
 
