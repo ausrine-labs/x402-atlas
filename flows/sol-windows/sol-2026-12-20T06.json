@@ -1,0 +1,1008 @@
+{
+ "chain": "solana",
+ "date": "2026-12-20",
+ "day": "2026-12-20",
+ "hours": 6.0,
+ "since": "2026-12-20T06:00:00Z",
+ "until": "2026-12-20T12:00:00Z",
+ "x402_means": "a known payment processor (solana_facilitators.json) paid the fee, and the stablecoin balances moved exactly once down and once up between two owners: that processor settled it",
+ "counts": "every payment a known processor settled, whoever the payee is; a payee the registry does not list is still counted and shows as its wallet",
+ "signatures": 780,
+ "unread": 0,
+ "other_shape": 2,
+ "failed": 0,
+ "not_processor": 0,
+ "rpc": [
+  "https://solana-rpc.publicnode.com",
+  "https://api.mainnet-beta.solana.com"
+ ],
+ "edges": [
+  {
+   "from": "8aEniV5kbVLWUygRr42BE5M5fL2Bkv3PdwjojZP1uUxq",
+   "to": "AQqnMFBwGZEoti85aTVRy8XYpKrho7GaMDx9ZB3CEeKA",
+   "n": 132,
+   "usdc": 8.706333,
+   "n_x402": 132,
+   "usdc_x402": 8.706333,
+   "first": "2026-12-20T06:05:02Z",
+   "last": "2026-12-20T11:45:39Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "2JboucBAwxFF3C3VKiS4wvqprrfg6Y4h9Z4sgUPFRUxV",
+   "to": "GmgbqY2AKRa2oEdtSxvDn48uz1ozmbM6EjhYs1MGz8PH",
+   "n": 72,
+   "usdc": 0.72,
+   "n_x402": 72,
+   "usdc_x402": 0.72,
+   "first": "2026-12-20T06:03:46Z",
+   "last": "2026-12-20T11:58:28Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "EZ83hT7pMcLjAWcezLoi8C1Zt438vXU1ghsWnk3M9q5o",
+   "to": "AQqnMFBwGZEoti85aTVRy8XYpKrho7GaMDx9ZB3CEeKA",
+   "n": 57,
+   "usdc": 0.288819,
+   "n_x402": 57,
+   "usdc_x402": 0.288819,
+   "first": "2026-12-20T06:21:23Z",
+   "last": "2026-12-20T11:59:27Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "Dbb7Hed9kqiEriLPxEu3WABVDE76qUPmCwdhbAoJCr7u",
+   "to": "2xdnwco1MnwqVd1GkDkfRj6N2xxN7S6oxVg5ZttPh7E1",
+   "n": 49,
+   "usdc": 0.385,
+   "n_x402": 49,
+   "usdc_x402": 0.385,
+   "first": "2026-12-20T09:32:07Z",
+   "last": "2026-12-20T11:41:52Z",
+   "active_hours": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "3s9Ez8o7fx32rKVtHAhB7KupBwq396DVQmPNgVKVvTVf",
+   "to": "AQqnMFBwGZEoti85aTVRy8XYpKrho7GaMDx9ZB3CEeKA",
+   "n": 37,
+   "usdc": 3.946616,
+   "n_x402": 37,
+   "usdc_x402": 3.946616,
+   "first": "2026-12-20T06:01:00Z",
+   "last": "2026-12-20T06:35:50Z",
+   "active_hours": [
+    6
+   ]
+  },
+  {
+   "from": "6ZGVg9RRRfh8874AbPbvn8iaPtjVSi36xxCYeBmwuBsh",
+   "to": "AQqnMFBwGZEoti85aTVRy8XYpKrho7GaMDx9ZB3CEeKA",
+   "n": 33,
+   "usdc": 0.050721,
+   "n_x402": 33,
+   "usdc_x402": 0.050721,
+   "first": "2026-12-20T08:26:32Z",
+   "last": "2026-12-20T11:53:53Z",
+   "active_hours": [
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "34WhwW7PQwharvScNbEx7kmoABbTCtxEZSxF3nGTWsLj",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:11:09Z",
+   "last": "2026-12-20T11:54:36Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "3C8ZdvNHSkftK6EuSP57cEsxpk6TUWDCpjYAskk3LDmC",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:05:18Z",
+   "last": "2026-12-20T11:45:36Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "3J6GdNjsqmGWE96T8Med8Uyy9EFJcmgta93jBTWDNFHU",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:01:47Z",
+   "last": "2026-12-20T11:49:44Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "5g6VzjPfH19wWSQLbMLttAdGTFY3MbYGBagLTEeyDuqM",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:09:59Z",
+   "last": "2026-12-20T11:48:07Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "64s4Mzu3P3AR5xADy5xVdpuszmbHdzg6ywA9FR6MY7qP",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:02:50Z",
+   "last": "2026-12-20T11:58:03Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "6wcvDUWdHtUN2PgzkJL8s3L7FuoMS9wyuxH3G1Zbtdyx",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:14:18Z",
+   "last": "2026-12-20T11:51:04Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "7xneZpyyWdHCfSTHkPPuELiHgFJ8oZxAq3eHW2bKKevS",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:07:51Z",
+   "last": "2026-12-20T11:52:18Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "8JkuMoTjHr3g8TtFYB68CKmocnwgRJ558iWVSJhcb4Sp",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:06:17Z",
+   "last": "2026-12-20T11:59:20Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "CtGZ1iYEHXinfM287BRUhWNth7qx7NRBXV2qdpJF97mr",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:12:25Z",
+   "last": "2026-12-20T11:55:45Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "EBykkkakoCG2WdJNXmPE2MHLhVaV1yg1vBi3ZgeB4Us7",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:08:54Z",
+   "last": "2026-12-20T11:54:08Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "k5KE9pspDK13iUcDgGS4kuUdRx5q4LjRssTLHB6rjM6",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:00:01Z",
+   "last": "2026-12-20T11:49:13Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "vSNpCZMvyuo3dCCMZ2Z7JD3hDd9kZ5XpRYxvi7x89YK",
+   "to": "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ",
+   "n": 24,
+   "usdc": 0.48,
+   "n_x402": 24,
+   "usdc_x402": 0.48,
+   "first": "2026-12-20T06:04:05Z",
+   "last": "2026-12-20T11:46:35Z",
+   "active_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "562xmccoBnjPs4jjx4Q751nMULqZW26UkpZcY3vi6Guk",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 20,
+   "usdc": 100.0,
+   "n_x402": 20,
+   "usdc_x402": 100.0,
+   "first": "2026-12-20T06:30:01Z",
+   "last": "2026-12-20T11:48:02Z",
+   "active_hours": [
+    6,
+    8,
+    9,
+    11
+   ]
+  },
+  {
+   "from": "7UmyHAv4U43qLKPmvaacFRi7vYLyMjS5FbiCWheU6FEU",
+   "to": "AQqnMFBwGZEoti85aTVRy8XYpKrho7GaMDx9ZB3CEeKA",
+   "n": 15,
+   "usdc": 0.030687,
+   "n_x402": 15,
+   "usdc_x402": 0.030687,
+   "first": "2026-12-20T10:38:46Z",
+   "last": "2026-12-20T11:34:29Z",
+   "active_hours": [
+    10,
+    11
+   ]
+  },
+  {
+   "from": "5xoboHF74HbdWxAd4aBmNbQxVJ8Lwtr3M7Xx9wFfthPf",
+   "to": "7r4e5dwNS68MDaxbw7N8jbzHq7RCMBp9z6smHFH4NXWw",
+   "n": 13,
+   "usdc": 0.13,
+   "n_x402": 13,
+   "usdc_x402": 0.13,
+   "first": "2026-12-20T06:02:59Z",
+   "last": "2026-12-20T11:57:54Z",
+   "active_hours": [
+    6,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "from": "6ctFAHgNvmauHyeRg2vB8PM5r9NxuaPmeAHdV5BNmEYe",
+   "to": "3Wuj6VjJXuCmQZjGRhW56xbEk6TzCyMEUVRZgLBYNE2Z",
+   "n": 12,
+   "usdc": 0.036,
+   "n_x402": 12,
+   "usdc_x402": 0.036,
+   "first": "2026-12-20T09:00:35Z",
+   "last": "2026-12-20T09:01:34Z",
+   "active_hours": [
+    9
+   ]
+  },
+  {
+   "from": "E7dkjGkcwwumYaw5ZpRPXa1mNLiB8g3hNQas7CxabibY",
+   "to": "9VaDVp1Wb78G4Wm6VuTiMrpESjrUymXefQTHcJGRSTEA",
+   "n": 6,
+   "usdc": 0.06,
+   "n_x402": 6,
+   "usdc_x402": 0.06,
+   "first": "2026-12-20T10:34:38Z",
+   "last": "2026-12-20T10:41:52Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "314JkgBLg8ULuzrprXK2eHhgyuBjF9U9NxzR7R3hWjZd",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 3,
+   "usdc": 15.0,
+   "n_x402": 3,
+   "usdc_x402": 15.0,
+   "first": "2026-12-20T07:15:58Z",
+   "last": "2026-12-20T11:25:58Z",
+   "active_hours": [
+    7,
+    9,
+    11
+   ]
+  },
+  {
+   "from": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+   "to": "Gzehfseq1k9AcHFSoV7qHmDGQx92nLMw78XXdqVWQQWa",
+   "n": 3,
+   "usdc": 0.009518,
+   "n_x402": 3,
+   "usdc_x402": 0.009518,
+   "first": "2026-12-20T06:19:16Z",
+   "last": "2026-12-20T06:19:16Z",
+   "active_hours": [
+    6
+   ]
+  },
+  {
+   "from": "5UM5soWxsYf2dhLRkvrtqr1tQmZ2aXSRef4mV3EfKqWf",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 3,
+   "usdc": 15.0,
+   "n_x402": 3,
+   "usdc_x402": 15.0,
+   "first": "2026-12-20T07:54:27Z",
+   "last": "2026-12-20T11:46:13Z",
+   "active_hours": [
+    7,
+    9,
+    11
+   ]
+  },
+  {
+   "from": "37GTPXxT1tVMsiyLxMeFpLG8Ckx5R8EaorE4HHV28hef",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 2,
+   "usdc": 10.0,
+   "n_x402": 2,
+   "usdc_x402": 10.0,
+   "first": "2026-12-20T07:27:38Z",
+   "last": "2026-12-20T10:09:00Z",
+   "active_hours": [
+    7,
+    10
+   ]
+  },
+  {
+   "from": "3bYaWUvUnedahmNYZpgGm93URmiW8Q4RCVLHuziAficA",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 2,
+   "usdc": 10.0,
+   "n_x402": 2,
+   "usdc_x402": 10.0,
+   "first": "2026-12-20T06:34:19Z",
+   "last": "2026-12-20T10:26:08Z",
+   "active_hours": [
+    6,
+    10
+   ]
+  },
+  {
+   "from": "4XadtdoPwqR79Wo2EubuaPAHx5HMa1aKxQCwq1H8phXX",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 2,
+   "usdc": 11.0,
+   "n_x402": 2,
+   "usdc_x402": 11.0,
+   "first": "2026-12-20T09:41:14Z",
+   "last": "2026-12-20T09:41:37Z",
+   "active_hours": [
+    9
+   ]
+  },
+  {
+   "from": "6SjzLdqpf23NNsh3oJ3Lqffb8nKvZYgaHoMzthZGPBAE",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 2,
+   "usdc": 368.0,
+   "n_x402": 2,
+   "usdc_x402": 368.0,
+   "first": "2026-12-20T10:21:03Z",
+   "last": "2026-12-20T11:46:15Z",
+   "active_hours": [
+    10,
+    11
+   ]
+  },
+  {
+   "from": "7PVToVBASYgo7c7BfqdditPgud1xnDrSpCgCBaQyL6tY",
+   "to": "8XhngTRitTcUJMiaDJ6azw8GRSiFPpwhnmV3HYQLHUpL",
+   "n": 2,
+   "usdc": 0.01,
+   "n_x402": 2,
+   "usdc_x402": 0.01,
+   "first": "2026-12-20T08:27:27Z",
+   "last": "2026-12-20T11:27:27Z",
+   "active_hours": [
+    8,
+    11
+   ]
+  },
+  {
+   "from": "F8sQZXqzwYYo25h96HSt9a7yaLKpVMe4K215TumWmHT3",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 2,
+   "usdc": 200.0,
+   "n_x402": 2,
+   "usdc_x402": 200.0,
+   "first": "2026-12-20T07:54:14Z",
+   "last": "2026-12-20T11:12:59Z",
+   "active_hours": [
+    7,
+    11
+   ]
+  },
+  {
+   "from": "GEaVbMwELYE1bQgmw5kwkZP8CaBqH7wCLozx4igPfpWB",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 2,
+   "usdc": 10.0,
+   "n_x402": 2,
+   "usdc_x402": 10.0,
+   "first": "2026-12-20T06:21:20Z",
+   "last": "2026-12-20T11:13:30Z",
+   "active_hours": [
+    6,
+    11
+   ]
+  },
+  {
+   "from": "HMfYtsZZJeEXvPijgzyvY8q2Fka77KZHxvTUpDdtxKV",
+   "to": "G7doJyFj1tw2mTpApCoyeCPqA3QzyuuKwKNAZvzLErsT",
+   "n": 2,
+   "usdc": 0.01,
+   "n_x402": 2,
+   "usdc_x402": 0.01,
+   "first": "2026-12-20T07:57:14Z",
+   "last": "2026-12-20T07:57:16Z",
+   "active_hours": [
+    7
+   ]
+  },
+  {
+   "from": "26CC9rLzHHJy7rF8EHz3eRSDYnEu8hGoprp2syMGuNqq",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 5.0,
+   "n_x402": 1,
+   "usdc_x402": 5.0,
+   "first": "2026-12-20T08:23:32Z",
+   "last": "2026-12-20T08:23:32Z",
+   "active_hours": [
+    8
+   ]
+  },
+  {
+   "from": "34CMQ3HB3aDWPxwAbLSbQPrBtrFhi354zAsfbb3z5v2z",
+   "to": "12Ec2cJmfR1C9uwejzxcuMhUgEC7wDrLgm1wBvvR5w9E",
+   "n": 1,
+   "usdc": 0.007,
+   "n_x402": 1,
+   "usdc_x402": 0.007,
+   "first": "2026-12-20T06:01:35Z",
+   "last": "2026-12-20T06:01:35Z",
+   "active_hours": [
+    6
+   ]
+  },
+  {
+   "from": "5VK4Fbw1ftjq5Lz1DazDWgdkqrZkDV6AfFD1cnoNHvvE",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 5.0,
+   "n_x402": 1,
+   "usdc_x402": 5.0,
+   "first": "2026-12-20T10:52:37Z",
+   "last": "2026-12-20T10:52:37Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "919RtYEMG1rrzCpwAtZRcgYRhcsqtzHsq9x13sBKnFb1",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 5.0,
+   "n_x402": 1,
+   "usdc_x402": 5.0,
+   "first": "2026-12-20T07:00:45Z",
+   "last": "2026-12-20T07:00:45Z",
+   "active_hours": [
+    7
+   ]
+  },
+  {
+   "from": "Cj11ah1NCrWmD4bfRBHQ3dsWQ921ShHKBUrUBbACkGCq",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 5.0,
+   "n_x402": 1,
+   "usdc_x402": 5.0,
+   "first": "2026-12-20T11:33:09Z",
+   "last": "2026-12-20T11:33:09Z",
+   "active_hours": [
+    11
+   ]
+  },
+  {
+   "from": "CjmjGebdEaUB4vMm4gVF3a8nMwicT39UAQWoqEWVBKNM",
+   "to": "3Wuj6VjJXuCmQZjGRhW56xbEk6TzCyMEUVRZgLBYNE2Z",
+   "n": 1,
+   "usdc": 0.003,
+   "n_x402": 1,
+   "usdc_x402": 0.003,
+   "first": "2026-12-20T07:40:15Z",
+   "last": "2026-12-20T07:40:15Z",
+   "active_hours": [
+    7
+   ]
+  },
+  {
+   "from": "CpSY75wf4vWsGyjnSWnjxT5ygAL6NhqSrYcFEMruUWYD",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 100.0,
+   "n_x402": 1,
+   "usdc_x402": 100.0,
+   "first": "2026-12-20T08:46:59Z",
+   "last": "2026-12-20T08:46:59Z",
+   "active_hours": [
+    8
+   ]
+  },
+  {
+   "from": "CzpFzTxUfn5PWrQvxTEP7Hnf4L46PbiTXcn6v8ds5BRt",
+   "to": "3Wuj6VjJXuCmQZjGRhW56xbEk6TzCyMEUVRZgLBYNE2Z",
+   "n": 1,
+   "usdc": 0.003,
+   "n_x402": 1,
+   "usdc_x402": 0.003,
+   "first": "2026-12-20T06:43:46Z",
+   "last": "2026-12-20T06:43:46Z",
+   "active_hours": [
+    6
+   ]
+  },
+  {
+   "from": "D5JBqEJxbtamoUJTytw85u9HwA6VcfNwWkMsMFastsP7",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 150.0,
+   "n_x402": 1,
+   "usdc_x402": 150.0,
+   "first": "2026-12-20T06:20:19Z",
+   "last": "2026-12-20T06:20:19Z",
+   "active_hours": [
+    6
+   ]
+  },
+  {
+   "from": "E3ANzZ61QqWzczZtZsueKSBFdaQND5cLfoTUypJottG5",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 9.0,
+   "n_x402": 1,
+   "usdc_x402": 9.0,
+   "first": "2026-12-20T10:54:27Z",
+   "last": "2026-12-20T10:54:27Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "E7dkjGkcwwumYaw5ZpRPXa1mNLiB8g3hNQas7CxabibY",
+   "to": "3qwubFupQ6Uz7bXMvJ7HHKduaMSiXArhknENKvsjjHHu",
+   "n": 1,
+   "usdc": 0.01,
+   "n_x402": 1,
+   "usdc_x402": 0.01,
+   "first": "2026-12-20T10:34:36Z",
+   "last": "2026-12-20T10:34:36Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "E7dkjGkcwwumYaw5ZpRPXa1mNLiB8g3hNQas7CxabibY",
+   "to": "7H3QFT9KYYxmZYVRHBHAYyF6wArPPmVTJLdtVSrgAit8",
+   "n": 1,
+   "usdc": 0.05,
+   "n_x402": 1,
+   "usdc_x402": 0.05,
+   "first": "2026-12-20T10:41:14Z",
+   "last": "2026-12-20T10:41:14Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "E7dkjGkcwwumYaw5ZpRPXa1mNLiB8g3hNQas7CxabibY",
+   "to": "AUrbUARymrptPL4oLgFfYc54vtGPoNV3XqyAP3CEbzAF",
+   "n": 1,
+   "usdc": 0.01,
+   "n_x402": 1,
+   "usdc_x402": 0.01,
+   "first": "2026-12-20T10:37:05Z",
+   "last": "2026-12-20T10:37:05Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "E7dkjGkcwwumYaw5ZpRPXa1mNLiB8g3hNQas7CxabibY",
+   "to": "BQ7qBJD4kQVvse3j7Kp3HFDnXM9JG4McKRLKLkjYaKDv",
+   "n": 1,
+   "usdc": 0.01,
+   "n_x402": 1,
+   "usdc_x402": 0.01,
+   "first": "2026-12-20T10:35:33Z",
+   "last": "2026-12-20T10:35:33Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "E7dkjGkcwwumYaw5ZpRPXa1mNLiB8g3hNQas7CxabibY",
+   "to": "Gt2ZZb46i2VYFHTAmHnnCWyGPbMwxGFq74eQUgnQwEeG",
+   "n": 1,
+   "usdc": 0.01,
+   "n_x402": 1,
+   "usdc_x402": 0.01,
+   "first": "2026-12-20T10:41:50Z",
+   "last": "2026-12-20T10:41:50Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "E7dkjGkcwwumYaw5ZpRPXa1mNLiB8g3hNQas7CxabibY",
+   "to": "HqDgdBZ1QpWPNyg3eF6qVb9ATx49bpkwCTm8XAuZxmQB",
+   "n": 1,
+   "usdc": 0.01,
+   "n_x402": 1,
+   "usdc_x402": 0.01,
+   "first": "2026-12-20T10:36:19Z",
+   "last": "2026-12-20T10:36:19Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "Ev4NB6unvDVgajCoDa9xHnTvUZzZPe6Ncz51MK9hh2FU",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 2000.0,
+   "n_x402": 1,
+   "usdc_x402": 2000.0,
+   "first": "2026-12-20T06:27:38Z",
+   "last": "2026-12-20T06:27:38Z",
+   "active_hours": [
+    6
+   ]
+  },
+  {
+   "from": "Gptu4HVnqaSKzkhvc81Uja1FHiDVzBbDfbFbAy1DkTJ2",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 5.0,
+   "n_x402": 1,
+   "usdc_x402": 5.0,
+   "first": "2026-12-20T10:55:06Z",
+   "last": "2026-12-20T10:55:06Z",
+   "active_hours": [
+    10
+   ]
+  },
+  {
+   "from": "GuCBXNN3CvdJztncMMX3GtLPAnJyUiFdkVCQFd2z74ss",
+   "to": "7xvuVbuyzfoE8jLRAbdqwjNYgqLs9pVNx9FpkXPwVDVP",
+   "n": 1,
+   "usdc": 5.0,
+   "n_x402": 1,
+   "usdc_x402": 5.0,
+   "first": "2026-12-20T09:19:36Z",
+   "last": "2026-12-20T09:19:36Z",
+   "active_hours": [
+    9
+   ]
+  }
+ ],
+ "processors": {
+  "coinbase": {
+   "payments": 479,
+   "usdc": 3034.943518
+  },
+  "payAI": {
+   "payments": 299,
+   "usdc": 13.313176
+  }
+ },
+ "assets": {
+  "USDC": {
+   "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "payments": 731,
+   "usdc": 2020.256694
+  },
+  "USDT": {
+   "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+   "payments": 47,
+   "usdc": 1028.0
+  }
+ },
+ "sellers": {
+  "8iZbjedTiMYVYGE9PZBHPm7k2KeXRqWAuCpSAxHm7j68": [
+   "47620.xyz"
+  ],
+  "4Lwshq3sMH6tK5bsZaF9ynScJFdzvUSYdAJ8mnKQd7oA": [
+   "agenttollhub.onrender.com"
+  ],
+  "8tosK4UvkrkhBq1fFquS4ecZKvHpeYtjCoMRMgMvcsQz": [
+   "aidatatools.dev",
+   "astro-agent.dev"
+  ],
+  "8FpaqrVv86FESBBn1qYgPNvL8EbTbk7W9ccMPqvNELZb": [
+   "aijobsboom-x402.sonofgus.workers.dev"
+  ],
+  "72t8Ch9QUNiX2zxZ5Dkdxfoa63HUFUwRYuHJssVRyVXC": [
+   "alia-commerce-m3ma.onrender.com"
+  ],
+  "GV8KjQwQmpUZ2ULCygHQn65VvsiPXCNkVKqAuK87pzRq": [
+   "api.agentfuel.eu"
+  ],
+  "HpZ7TcKzX5GQ1jbFFYB3Npq321g8UrmsnaTKVNicu1Dv": [
+   "api.cookin.fun"
+  ],
+  "GEJySUi6LjHwQWKD2BDg3TiGKwhKmBU7JJTjZfk1RD54": [
+   "api.criptonlabs.com"
+  ],
+  "Bn7sLNmcL9ru5kt9gNwVn8e8Sx912dBTxiUBNiwjbiY8": [
+   "api.deepnets.ai"
+  ],
+  "9mMDrHabSf73MPn1ANdANSmsNw2wKiqE7JZ7eD6EUSRc": [
+   "api.mekler.ai",
+   "static-page-extractor.mekler.ai"
+  ],
+  "GxDijqxEFNQxd9myn9KxVkxPxdcY65D3d17hBn6EvGdJ": [
+   "api.odilelabs.com"
+  ],
+  "GtARxXoqZbtpoFWBTcQMTNMU2CeHrLRmcxWpUYSytDkz": [
+   "api.ruckerlabs.org"
+  ],
+  "66Qvhr1xnwqbCT36KfHfZF1JpoWdmCQ3uFYTN335CGXe": [
+   "api.solenrich.com"
+  ],
+  "743MFooQus1GvgKiVDNwALUk8eqNDUYrA4YFXkDtWc7o": [
+   "api.solodyssey.io"
+  ],
+  "CBYMYxfMGdA98qkzrYqTzTiQhP3H2scU95EB4ZxoRxuM": [
+   "api.suverse.io"
+  ],
+  "DcHLkNnLLDV4UFwwsDwfybQTMSP4SNPb5B9UUy72fhk4": [
+   "api.traverseengine.com"
+  ],
+  "AMbsiP9F8YY2y8n9uFdqtw7yNZZHvTWFEWSQGHKtmkoQ": [
+   "api.urbangametheory.xyz"
+  ],
+  "3ZgozBEjwvHKdDQPvZicG9Nwzr64iamB6iaZzmm3wfpF": [
+   "api.viper402.dev"
+  ],
+  "2gmFrGUUhRpAKETFJ4vF7PAjApfMySrMYWUEeUgCp42j": [
+   "app.criptonous.com"
+  ],
+  "FdQ2FmAydXBe87Nm7w4MjksRqTUjahPaqjj7mVshKvNa": [
+   "app.fortiblox.com"
+  ],
+  "37CP6YemJJQ6sMu4Ue6C7pgC7BXkN6iCcCHVeZunvPod": [
+   "cryptopulseapi.com"
+  ],
+  "9iubApKktcxphCVgBg9CPRPhSH8nkzVRSapxhYwxfCVS": [
+   "cyre.dev"
+  ],
+  "4ssdzXGZZA1m6wUc49Z5cCydLcJB1UJjwDTZePLNMBD1": [
+   "derivatives-pricer-production.up.railway.app"
+  ],
+  "AYAHd1gFkECpryqZtqoGVp5jEHB867zeXbXGiwPsooJy": [
+   "developer-pricing-facts.xiaog0055.workers.dev"
+  ],
+  "r9sr13PJ4u6ZvmkCWEQCs5AEenBo4zU3xF": [
+   "flows.xrpl-utilities.io",
+   "ledger.xrpl-utilities.io",
+   "pulse.xrpl-utilities.io",
+   "sentinel.xrpl-utilities.io",
+   "telemetry.xrpl-utilities.io",
+   "trust.xrpl-utilities.io",
+   "vault.xrpl-utilities.io"
+  ],
+  "J2AjnRuaBKWXmAyrnPpU9S1PEm1AtZh61qDJaLE4fsnW": [
+   "fmcsa-mcp-843680657471.us-central1.run.app"
+  ],
+  "H5qbtquJzLVrwYj5opedoQCy9edQQZAtiyPMTMFFaFb4": [
+   "gl1tchbased.xyz"
+  ],
+  "9MkM5Ra48KFcSv9HDQ8sb3C3r5HjouEwGQ6sp1cx1vde": [
+   "glim.sh",
+   "surf.cascade.fyi",
+   "twitter.surf.cascade.fyi"
+  ],
+  "B8wgBM5jkBtWzkZfNnpqsazxfqpEGhxg5K5gXw385pWN": [
+   "humanshot.dev"
+  ],
+  "Dbm8bw1BxtBQRDkWvvKUR5smqQfwQCTdYtP7EpyBxaez": [
+   "incomepilot.duckdns.org"
+  ],
+  "44QXKrTUzT1j5MPkZCQAE1y5jur6mxvugSrB7g61ERZ3": [
+   "inference.algono.co"
+  ],
+  "8D5DSpGroX5P9v6oGHLUVLFXujp6En1zYdf5KTTQ5N8V": [
+   "insider-radar-agent.insider-radar-agent.workers.dev",
+   "whodeployed.wtf"
+  ],
+  "GFpLvocNdEjnSsLH3VJQL6wGcjGxTbUBrj6fqN3Qe1Gs": [
+   "intel.twzrd.xyz"
+  ],
+  "CWJdBXpfaARqqWA6XrDXsVGVcZMM8rMcQbSfLqFwNeqc": [
+   "kestrova-api.onrender.com"
+  ],
+  "DUSTR26SBu8KBhd4wvN4mM7TCyFNCBE3ppHzYcNJCNAr": [
+   "lfgbot.humbledigital.net"
+  ],
+  "DVPAESemDyyQvtMSMEmBBJj9u9uyEnxuf1Ax1pr9UspD": [
+   "locomotive-production-fccf7f06.up.railway.app"
+  ],
+  "9qCyPu7sLjnwgcbHYY76eqvtjsrdDxis9nn1sjD8CyJo": [
+   "mcp.blocksize.info"
+  ],
+  "GPie12UzyScFUX5WGBCpbLQBi4LMtFkinmfr2HMzKHJk": [
+   "metamonitor.live"
+  ],
+  "7BaiqLprVshWYE15fMtRo5khNqtAJME1WbU4TVMtkGXX": [
+   "oracle.evebrief.org"
+  ],
+  "4s8XQC2WzRfgH8Xiep7ybnCW11VKRCMwxQF6jknx3VPf": [
+   "osd.x402jp.com"
+  ],
+  "GqSs5L9aPWGJwyRQe35YKQaWMDPh3R1dMqfSEPhSgkM": [
+   "palmyr.ai",
+   "tiktok.palmyr.ai"
+  ],
+  "BrYj2PMe2YLpEYnUkUDm5B5age2zTp3chWJr2hoAmG5S": [
+   "pumpdata.fun"
+  ],
+  "8HdCdZ1Vao3uDazrVLxatDJawNckdBw5Aa9hTw7Z12V": [
+   "router.sasona.ai"
+  ],
+  "1K85sMGPzSLbkSuEWb6p7tW7nmX1Sc6kGw7njeCLSHL": [
+   "rwa-data-api.dave-a-bear.workers.dev"
+  ],
+  "35tCuyL3E7M88jfhTeEaRxhrbuKFyQLWgxJQyf5QcLLe": [
+   "sanctions.nsgoods.org"
+  ],
+  "CTKigV78yuErumvqm7Qor8j1hMK2oxNxdhwpVrAKV85d": [
+   "scry.solanahub.de"
+  ],
+  "2wm4nh1gQ5AyNnGD8n5VSeTjjo9WRZZKbU3TeX4SPs6s": [
+   "sol.onhub.ai"
+  ],
+  "HD1ryR3dYSXBVNGfJZydbpmnChiE1wrAQkupWWtHt4pM": [
+   "solana-wallet-intel-phi.vercel.app"
+  ],
+  "Brpc8HoPo1d3Uiyo7kbERnjMqwLJJmbWxtwxHxzar6DU": [
+   "solana.pulsegateway.dev"
+  ],
+  "F1AbWuXJcBT9arW9wc6Xr2vom5NBtngWsz6Ht16jRBLM": [
+   "tick.twzrd.xyz"
+  ],
+  "2o35G1voC6YDWSThnAbYz4iF3WVxDLnzVf8mxnoKitDN": [
+   "tickerz.com"
+  ],
+  "FSnwAPTNNSxqnR8MtuNrtwLkyYusZ4hncp684HxYpdLb": [
+   "toolvend.dev"
+  ],
+  "226DYoWb2e6uYxDkFp7vK8jZhzzh2VNvHH6DgbDsNueC": [
+   "whaletape.xyz"
+  ],
+  "4a8o45skRPcyjAdyR8yES215Swvh8uTpZD6KLarhxCJ7": [
+   "x402.ochinimus.app"
+  ],
+  "Bd2xS189uhhnxUeBeVF3JFXrg8zQgrvqZtpqh8hgkCEQ": [
+   "x402.sniperx.fun"
+  ]
+ },
+ "window": "sol-2026-12-20T06"
+}
