@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 012ed64). Edit it there, not here.
 """board.py — The Board: every x402 seller on Base ranked by the payer wallets that come back, not by money.
 
 A directory that ranks by payments rewards loops and single payers: one wallet paying
@@ -75,6 +75,11 @@ MICRO = brief.MICRO
 MIN_CUSTOMER_USD = 0.01      # a payer counts as a customer only from this much in the window: dust is not a customer
 GAS_USD = 0.001              # about what one Base transfer costs the payer; the floor of what faking a row costs
 ONE_PAYER = "one payer is most of it"
+PAID_FIRST = "traced: the seller paid its payers first"
+# Sellers whose payers we traced on the chain and found paid by the seller before they paid it. Dated counts from a finished
+# trace, never a guess: ausrine-os records/research/2026-12-20-who-funded-the-payers.md. Not a claim about why.
+TRACED = {"0x17cd53c04d707ef0dd615ef56c633f02915a7905":
+          {"from": "2026-12-01", "to": "2026-12-19", "payers": 11905, "paid_first": 11894, "usdc_each": 0.05}}
 
 MEANS = ("x402 payments on Base, the newest %d daily pulls. A customer is a wallet that paid the seller's "
          "payTo wallet; a robot wallet (one that paid %d or more different sellers in the window) is left out of "
@@ -128,6 +133,12 @@ def shape(daily):
     if len(daily) >= 4 and all(daily[i] > daily[i - 1] for i in range(len(daily) - 3, len(daily))):
         return "ramping"
     return "uneven"
+
+
+def traced(wallet, dates):
+    """The trace of this seller when it covers every day of the window, else None: a trace says nothing about other days."""
+    t = TRACED.get(wallet.lower())
+    return dict(t) if t and t["from"] <= dates[0] and dates[-1] <= t["to"] else None
 
 
 def ceil10(p):
@@ -224,6 +235,9 @@ def compute(folder, snapshot, days=DAYS):
              "usdc": round(s["micro"] / MICRO, 2), "payments": s["payments"],
              "top_payer_share_pct": share, "one_payer_most": bool(s["micro"]) and 2 * top_micro > s["micro"],
              "daily_usdc": daily, "shape": shape(daily)}
+        t = traced(w, dates)
+        if t:
+            r["traced"] = t
         r["reason"] = reason(r, 100.0 * top_micro / s["micro"] if s["micro"] else None)
         out.append(r)
     out.sort(key=lambda r: (r["one_payer_most"], -r["returning"], -r["independent"], -r["customers"], r["host"], r["wallet"]))
@@ -268,6 +282,8 @@ def _row(r, site):
         cell += ' <span class="mono">+%d</span>' % (r["hosts_total"] - 1)
     if r["one_payer_most"]:
         cell += '<br><span class="pill one-payer">%s</span>' % ONE_PAYER
+    if r.get("traced"):
+        cell += '<br><span class="pill one-payer">%s</span>' % PAID_FIRST
     share = "—" if r["top_payer_share_pct"] is None else "%g%%" % r["top_payer_share_pct"]
     return ('<tr><td class="n">%d</td><td class="h">%s</td><td class="sells">%s</td><td>%s</td><td class="n">%s</td>'
             '<td class="n">%s</td><td class="n">%s</td><td class="days">%s</td><td class="shape">%s</td></tr>'

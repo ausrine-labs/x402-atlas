@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 012ed64). Edit it there, not here.
 """page_findings.py — what each record page shows about agents: the Board, sellers, buyers, operators, prices, hosting, rails.
 
 The same form and the same rule as pay_findings.py: (claim, evidence, reading, limit), worked out when the page is built, and
@@ -61,23 +61,36 @@ def addresses(sellers):
 
 # ── the Board ────────────────────────────────────────────────────────────
 
+def paid_first(r):
+    """Why a traced seller is not in the comparison. The counts are the trace's, with its own dates."""
+    t = r["traced"]
+    return (" We left out %s, which %s wallets paid this week. We traced its payers from %s to %s: the seller had first sent $%.2f to %s of "
+            "the %s wallets. Those payments returned its own money."
+            % (r["host"], num(r["customers"]), atlas_style.long_date(t["from"]), atlas_style.long_date(t["to"]), t["usdc_each"],
+               num(t["paid_first"]), num(t["payers"])))
+
+
 def crowds(rows):
-    """Does a seller with many customers see them again? The ten largest, seller by seller. rows: the Board's, all of them."""
-    top = sorted(rows, key=lambda r: (-r["customers"], r["host"]))[:CROWDS]
+    """Does a seller with many customers see them again? The ten largest, seller by seller. rows: the Board's, all of them.
+
+    A seller traced as having paid its payers first (board.TRACED) has no such customers: it is left out, and the text says so."""
+    largest = sorted(rows, key=lambda r: (-r["customers"], r["host"]))
+    top = [r for r in largest if not r.get("traced")][:CROWDS]
     if len(rows) < 100 or len(top) < CROWDS or top[-1]["customers"] < 30:
         return None
+    out = [r for r in largest[:largest.index(top[-1])] if r.get("traced")]       # every one passed over on the way to ten
     rate = lambda r: r["returning"] / r["customers"]
     low, high = min(top, key=lambda r: (rate(r), -r["customers"])), max(top, key=lambda r: (rate(r), r["customers"]))
     if rate(low) > 0.1 or rate(high) < 0.6:
         return None
     same = sum(r["returning"] for r in top) / sum(r["customers"] for r in top)
     few = sum(1 for r in top if rate(r) < 0.1)
-    return ("The number of customers says little about whether they come back.",
-            "We took the %s sellers with the most customers this week. If customers returned at the same rate everywhere, each would see about %d%% of "
-            "them again. Instead it runs from %s to %d%%. %s had %s customers, and %s paid again on another day. %s had %s, and %s did.%s"
+    return ("The number of paying wallets says little about whether they come back.",
+            "We took the %s sellers with the most paying wallets this week. If they returned at the same rate everywhere, each would see about %d%% of "
+            "them again. Instead it runs from %s to %d%%. %s had %s paying wallets, and %s paid again on another day. %s had %s, and %s did.%s"
             % (word(CROWDS), round(100 * same), "under 1%" if rate(low) < 0.01 else "%d%%" % round(100 * rate(low)), round(100 * rate(high)),
                low["host"], num(low["customers"]), word(low["returning"]), high["host"], num(high["customers"]), num(high["returning"]),
-               " At %s of the %s, fewer than one in ten returned." % (word(few), word(CROWDS)) if few > 1 else ""),
+               (" At %s of the %s, fewer than one in ten returned." % (word(few), word(CROWDS)) if few > 1 else "") + "".join(map(paid_first, out))),
             "A crowd and a customer base are different things. Many wallets can be created for one use. This is why the list below is "
             "ordered by return, not by size or money.",
             "The window is seven days, so a slower habit would not show. Some purchases, such as a gift card, are not weekly. A buyer "

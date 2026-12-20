@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 012ed64). Edit it there, not here.
 """Tests for page_findings.py: a claim appears when its numbers hold and is absent when they do not."""
 
 import os
@@ -27,13 +27,38 @@ def market(n=600, price=0.01, hosts=1):
 class Crowds(unittest.TestCase):
     def test_return_runs_from_nothing_to_nearly_all(self):
         got = f.crowds(board(*[(5000, 1), (100, 99)] + [(90, 30)] * 8 + [(3, 1)] * 100))
-        self.assertIn("5,000 customers, and one paid again", got[1])
+        self.assertIn("5,000 paying wallets, and one paid again", got[1])
         self.assertIn("from under 1% to 99%", got[1])
 
     def test_silent_when_the_large_sellers_are_alike(self):
         self.assertIsNone(f.crowds(board(*[(100, 40)] * 10 + [(3, 1)] * 100)))
         self.assertIsNone(f.crowds(board(*[(5000, 1), (100, 99)])))
         self.assertIsNone(f.crowds([]))
+
+
+class PaidFirst(unittest.TestCase):
+    def rows(self, crowd):
+        rows = board(*[(crowd, 1), (200, 3), (100, 99)] + [(90, 30)] * 8 + [(3, 1)] * 100)
+        rows[0]["traced"] = {"from": "2026-12-11", "to": "2026-12-17", "payers": 5915, "paid_first": 5908, "usdc_each": 0.05}
+        return rows
+
+    def test_a_seller_that_paid_its_payers_is_left_out_and_named(self):
+        text = f.crowds(self.rows(5968))[1]
+        self.assertNotIn("5,968 paying wallets, and", text)
+        self.assertIn("s001.example had 200 paying wallets, and three paid again", text)
+        self.assertIn("We left out s000.example, which 5,968 wallets paid this week.", text)
+        self.assertIn("11 December 2026 to 17 December 2026: the seller had first sent $0.05 to 5,908 of the 5,915 wallets", text)
+
+    def test_a_second_one_just_below_the_ten_is_named_too(self):
+        rows = board(*[(500 - i, 1 if i % 2 else 400) for i in range(13)] + [(3, 1)] * 100)
+        for i in (0, 10):
+            rows[i]["traced"] = self.rows(1)[0]["traced"]
+        text = f.crowds(rows)[1]
+        self.assertIn("We left out s000.example", text)
+        self.assertIn("We left out s010.example", text)
+
+    def test_not_named_when_it_is_not_among_the_largest(self):
+        self.assertNotIn("We left out", f.crowds(self.rows(5))[1])
 
 
 class Kept(unittest.TestCase):

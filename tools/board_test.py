@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 27bac39). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 012ed64). Edit it there, not here.
 """board_test.py — The Board, on a week small enough to count by hand.
 
 Seven days, 2026-01-01 to 2026-01-07. Sellers (payTo wallets) and the hosts on them:
@@ -260,6 +260,20 @@ class Pages(unittest.TestCase):
         # b.example's row: price, customers, returning, top payer, the 7 days, the shape
         self.assertIn('<td>$0.001–$0.005</td><td class="n">5</td><td class="n">0</td><td class="n">71.4%</td>'
                       '<td class="days">10.00 3.00 1.00 0.00 0.00 0.00 0.00</td><td class="shape">spike</td>', self.html)
+
+    def test_a_traced_seller_is_marked_and_no_other(self):
+        rows = [dict(r) for r in self.b["sellers"]]
+        self.assertFalse(any(r.get("traced") for r in rows))
+        self.assertNotIn(board.PAID_FIRST, board._row(rows[0], "https://x"))
+        self.assertIn(board.PAID_FIRST, board._row(dict(rows[0], traced=next(iter(board.TRACED.values()))), "https://x"))
+
+    def test_a_trace_speaks_only_for_its_own_days(self):
+        w, t = next(iter(board.TRACED.items()))
+        self.assertEqual(board.traced(w, [t["from"], t["to"]]), t)
+        self.assertEqual(board.traced(w, ["2026-12-12", "2026-12-18"]), t)
+        self.assertIsNone(board.traced(w, ["2026-12-14", "2026-12-20"]))
+        self.assertIsNone(board.traced(w, ["2026-11-28", "2026-12-04"]))
+        self.assertIsNone(board.traced("0x" + "1" * 40, ["2026-12-12", "2026-12-18"]))
 
     def test_a_section_per_category(self):
         for c in self.json["categories"]:
