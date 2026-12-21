@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit fb29bac). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 3b96b2b). Edit it there, not here.
 """Put the site's menu on the pages that are written outside the shared look (the briefs, the guide, the numbers page,
-Watch your agents), so no page is a dead end (Vilija, 2026-12-13: "hard to tell how to navigate for a human").
+Watch your agents, the notes), so no page is a dead end (Vilija, 2026-12-13: "hard to tell how to navigate for a human").
 
     menu_strip.py --site _site [--root https://atlas.infoharmoni.com]
 
@@ -16,7 +16,8 @@ import re
 import atlas_style
 
 MARK = 'class="ih-top"'
-PAGES = ("brief/index.html", "brief/*/index.html", "guide/index.html", "numbers/index.html", "watch/index.html")
+PAGES = ("brief/index.html", "brief/*/index.html", "guide/index.html", "numbers/index.html", "watch/index.html",
+         "notes/index.html", "notes/*/index.html")
 STYLE = """<style>.ih-top{all:initial;display:block;background:#06080F;font:15px/1.4 "Instrument Sans","Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif}
 .ih-top div{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;max-width:1280px;margin:0 auto;padding:12px 20px;box-sizing:border-box}
 .ih-top div+div{border-top:1px solid #23283A;font-size:14px}.ih-top a{color:#F3E7C9;text-decoration:none;padding:4px 0}.ih-top a:hover,.ih-top a[aria-current]{text-decoration:underline;text-decoration-color:#FF7A50;text-decoration-thickness:2px;text-underline-offset:6px}
@@ -38,7 +39,7 @@ def strip(root, path):
     e = lambda x: html.escape(x, quote=True)
     link = lambda w, u, here: '<a href="%s"%s>%s</a>' % (e(root + u), ' aria-current="%s"' % here if here else "", e(w))
     top = "".join(link(w, u, "true" if w == part else "") for w, u in atlas_style.MENU)
-    row = "".join(link(w, u, "page" if path.startswith(u) else "") for w, u in atlas_style.ROWS.get(part, ()))
+    row = "".join(link(w, u, "page" if atlas_style.here(path, u) else "") for w, u in atlas_style.ROWS.get(part, ()))
     return ('%s<header %s><div><a class="ih-b" href="%s/">Infoharmoni</a>%s</div>%s</header>'
             % (STYLE + NIGHT, MARK, e(root), top, "<div>%s</div>" % row if row else ""))
 
