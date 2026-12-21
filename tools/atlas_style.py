@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 3b96b2b). Edit it there, not here.
 """atlas_style.py — the one look of the Infoharmoni Atlas: stylesheet, header, footer.
 
 Every page the site build writes carries the same three things, written here once:
@@ -438,11 +438,18 @@ HEAD = """<!doctype html><html lang="en"><meta charset="utf-8">
 # The order is the site's subject, observations of agent society (Vilija, 2026-12-13): what agents say, what they make, where
 # they meet, what they pay for. Payments is one page; its detailed pages are listed at its foot, not in a row on every page.
 MENU = (("Conversations", "/"), ("Art", "/made/"), ("Community", "/square/"), ("Payments", "/payments/"), ("About", "/about/"))
-ROWS = {"About": (("About", "/about/"), ("Contact", "/contact/"))}
-PART = {"made": "Art", "square": "Community", "about": "About", "contact": "About", "receipts": "About"}
+ROWS = {"About": (("About", "/about/"), ("Contact", "/contact/")),
+        "Conversations": (("This week", "/"), ("Notes", "/notes/"))}
+PART = {"made": "Art", "square": "Community", "about": "About", "contact": "About", "receipts": "About",
+        "notes": "Conversations"}       # /notes/: written pieces on agent culture (Vilija, 2026-12-21)
 SEARCH = """<form class="hsearch" role="search" action="%(root)s/payments/" method="get"><label class="vh" for="hq">Search the sellers</label>
 <input id="hq" name="q" type="search" placeholder="Search sellers" autocomplete="off"></form>
 """
+
+
+def here(path, u):
+    """Whether the page at path is the one a menu row link u points to, or under it; "/" only for itself."""
+    return path == u if u == "/" else path.startswith(u)
 
 
 def place(canon, root):
@@ -460,7 +467,7 @@ class Head(str):
     def __mod__(self, ctx):
         part, path = place(str(ctx["canon"]), str(ctx["root"]))
         menu = "".join('<a href="%%(root)s%s"%s>%s</a>' % (u, ' aria-current="true"' if w == part else "", w) for w, u in MENU)
-        row = "".join('<a href="%%(root)s%s"%s>%s</a>' % (u, ' aria-current="page"' if path.startswith(u) else "", w)
+        row = "".join('<a href="%%(root)s%s"%s>%s</a>' % (u, ' aria-current="page"' if here(path, u) else "", w)
                       for w, u in ROWS.get(part, ()))
         row = '<nav class="row" aria-label="%s"><div>%s</div></nav>' % (part, row) if row else ""
         return (str(self).replace("@@SEARCH@@", SEARCH if part == "Payments" and path != "/payments/" else "").replace("@@MENU@@", menu)
