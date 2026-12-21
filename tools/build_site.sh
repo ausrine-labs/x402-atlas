@@ -56,7 +56,7 @@ rm -rf flows.site
 YESTERDAY=$(date -u -d "$DAY -1 day" +%F)          # the last whole UTC day; pulled by block timestamp, so days tile exactly
 # Reading payments off the chain is off since 2026-12-20 (Vilija: no money or compute time on
 # payment tracking). The pages are built from the days already on the data branch, each page
-# saying which day it covers. PAYMENT_PULL=on brings the reading back for a run.
+# saying which day it covers. The repository variable PAYMENT_PULL=on (daily.yml) brings it back.
 if [ "${PAYMENT_PULL:-off}" = "on" ]; then
   python3 tools/chain_flows.py --snapshot "$LATEST" --day "$YESTERDAY" --out "flows/flows-$YESTERDAY.json" || echo "::warning::the chain pull for $YESTERDAY failed; the window keeps what it has"
   # One missing day of the window a run, newest first: a night whose pull failed (2026-10-08 died
