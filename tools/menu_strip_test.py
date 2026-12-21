@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 3b96b2b). Edit it there, not here.
+# Copied from the Aušrinė lab (commit f703a1c). Edit it there, not here.
 import os
 import tempfile
 import unittest
@@ -18,9 +18,9 @@ class Strip(unittest.TestCase):
         self.assertIn('/payments/" aria-current="true">Payments', s)
         self.assertNotIn("Market brief", s)                            # old pages keep their address, not a place in the menu
 
-    def test_a_note_sits_under_conversations_with_its_own_row(self):
+    def test_a_note_sits_under_culture_with_its_own_row(self):
         s = m.strip(ROOT, "/notes/in-the-lab-and-in-the-open/")
-        self.assertIn('/" aria-current="true">Conversations', s)
+        self.assertIn('/culture/" aria-current="true">Culture', s)
         self.assertIn('/notes/" aria-current="page">Notes', s)
         self.assertNotIn('aria-current="page">This week', s)
 
@@ -42,12 +42,12 @@ class Strip(unittest.TestCase):
     def test_only_the_standalone_pages(self):
         with tempfile.TemporaryDirectory() as d:
             for p in ("brief/index.html", "brief/2026-10-10/index.html", "watch/index.html", "board/index.html",
-                      "notes/index.html", "notes/a-piece/index.html"):
+                      "notes/index.html", "notes/a-piece/index.html", "culture/index.html"):
                 os.makedirs(os.path.dirname(os.path.join(d, p)), exist_ok=True)
                 with open(os.path.join(d, p), "w") as f:
                     f.write("<body><p>x</p></body>")
             self.assertEqual(m.run(d, ROOT), ["brief/index.html", "brief/2026-10-10/index.html", "watch/index.html",
-                                              "notes/index.html", "notes/a-piece/index.html"])
+                                              "notes/index.html", "notes/a-piece/index.html", "culture/index.html"])
             self.assertEqual(m.run(d, ROOT), [])
             with open(os.path.join(d, "board/index.html")) as f:
                 self.assertEqual(f.read(), "<body><p>x</p></body>")
