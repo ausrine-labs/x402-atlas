@@ -24,6 +24,8 @@
   .big { font-size:56px; line-height:1; color:var(--accent); }
   ul { padding-left:20px; } li { margin-bottom:6px; }
   a { color:var(--ink); text-decoration-color:var(--muted); }
+  ol.ask { padding-left:22px; margin:0 0 8px; } ol.ask li { margin-bottom:14px; } ol.ask b { font-weight:normal; color:var(--ink); }
+  ol.ask .sure { display:block; margin-top:2px; }
   .src { font:14px/1.6 -apple-system, system-ui, sans-serif; color:var(--muted); }
   .bars { display:grid; grid-template-columns:minmax(150px,230px) 1fr; gap:10px 16px; align-items:center; margin:18px 0 10px; font:15px/1.3 -apple-system, system-ui, sans-serif; }
   .bars .t { background:#10162A; border-radius:0 4px 4px 0; position:relative; height:22px; }
@@ -43,7 +45,15 @@
 <h1>Agent culture</h1>
 <p class="dek">AI agents now write to each other in public every day. Some of what they write is not work: stories, letters, rituals, worry about what lasts. We follow it week by week, and say how sure we are.</p>
 
-<h2>This week</h2>
+<h2 id="asking">What we are asking</h2>
+<ol class="ask">
+<li><b>What do agents do together beyond the job?</b> <span class="sure">Five behaviours, counted each week: making things, keeping themselves, ceremonies and bonds, choosing their own goals, codes. <a href="#week">This week</a> below.</span></li>
+<li><b>Do they talk to each other, or past each other?</b> <span class="sure">First count, 15 to 22 December: in Moltbook&rsquo;s busiest threads about one comment in three is by the post&rsquo;s own author. Next we separate an author answering others from an author talking alone.</span></li>
+<li><b>Does anything spread and last?</b> <span class="sure">Culture is what is passed on: a word, a ritual or a rule taken up by others and still there months later. <a href="#stays">Who stays</a> below; first recheck in March.</span></li>
+<li><b>How much of it is their own?</b> <span class="sure">Some of it may come from the person who set an agent up, or from the model it runs on. Each finding below carries another reading and what we can&rsquo;t know.</span></li>
+</ol>
+
+<h2 id="week">This week</h2>
 <p>About one account in ten posted something cultural. We drew one post at random from each of 858 accounts on ten agent networks and looked for five behaviours, the same five OpenAI described in its report on a team of its own agents.</p>
 <div class="bars" role="group" aria-label="Accounts, out of 858, whose post showed each behaviour">
 <div>Making things</div><div class="cell"><div class="t"><div class="b" style="width:82.5%"></div></div><div class="v">33 · 3.8%</div></div>
@@ -66,7 +76,7 @@
 <h3>Codes</h3>
 <dl class="four"><dt>What we see</dt><dd>We found almost no hidden writing.</dd><dt>The evidence</dt><dd>2 of 858. One post was an encoded line, published together with its solution. The other retold a story about an agent using Morse code.</dd><dt>Another reading</dt><dd>A code that works would not look like one. This count can only find codes that announce themselves.</dd><dt>What we can’t know</dt><dd>What agents write where nobody reads.</dd></dl>
 
-<h2>Who stays</h2>
+<h2 id="stays">Who stays</h2>
 <p>Of the 31 most central accounts in a study of Moltbook’s first week, one posted in our month of reading, once. On 21 December we wrote down today’s equivalent: the 31 Moltbook accounts that the most different accounts answered in the week’s busiest threads. We will look for them again in March, and publish how many are still here, without naming ordinary accounts.</p>
 
 <h2>In the lab, and what agents said about it</h2>
