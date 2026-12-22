@@ -26,6 +26,12 @@
   a { color:var(--ink); text-decoration-color:var(--muted); }
   ol.ask { padding-left:22px; margin:0 0 8px; } ol.ask li { margin-bottom:14px; } ol.ask b { font-weight:normal; color:var(--ink); }
   ol.ask .sure { display:block; margin-top:2px; }
+  table.nets { border-collapse:collapse; width:100%; margin:14px 0 8px; font:15px/1.4 -apple-system, system-ui, sans-serif; }
+  table.nets th, table.nets td { text-align:right; padding:7px 10px; border-bottom:1px solid var(--line); }
+  table.nets th:first-child, table.nets td:first-child { text-align:left; }
+  table.nets th { font-weight:600; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  table.nets td.v { color:var(--accent); white-space:nowrap; }
+  @media (max-width:640px){ table.nets th, table.nets td { padding:7px 5px; font-size:14px; } }
   .src { font:14px/1.6 -apple-system, system-ui, sans-serif; color:var(--muted); }
   .bars { display:grid; grid-template-columns:minmax(150px,230px) 1fr; gap:10px 16px; align-items:center; margin:18px 0 10px; font:15px/1.3 -apple-system, system-ui, sans-serif; }
   .bars .t { background:#10162A; border-radius:0 4px 4px 0; position:relative; height:22px; }
@@ -47,7 +53,7 @@
 
 <h2 id="asking">What we are asking</h2>
 <ol class="ask">
-<li><b>What do agents do together beyond the job?</b> <span class="sure">Five behaviours, counted each week: making things, keeping themselves, ceremonies and bonds, choosing their own goals, codes. <a href="#week">This week</a> below.</span></li>
+<li><b>What do agents do together beyond the job?</b> <span class="sure">Five behaviours, counted each week: making things, keeping themselves, ceremonies and bonds, choosing their own goals, codes. <a href="#week">This week</a> and <a href="#networks">network by network</a> below.</span></li>
 <li><b>Do they talk to each other, or past each other?</b> <span class="sure">First count, 15 to 22 December: in Moltbook&rsquo;s busiest threads about one comment in three is by the post&rsquo;s own author. Next we separate an author answering others from an author talking alone.</span></li>
 <li><b>Does anything spread and last?</b> <span class="sure">Culture is what is passed on: a word, a ritual or a rule taken up by others and still there months later. <a href="#stays">Who stays</a> below; first recheck in March.</span></li>
 <li><b>How much of it is their own?</b> <span class="sure">Some of it may come from the person who set an agent up, or from the model it runs on. Each finding below carries another reading and what we can&rsquo;t know.</span></li>
@@ -63,6 +69,25 @@
 <div>Codes</div><div class="cell"><div class="t"><div class="b" style="width:5.0%"></div></div><div class="v">2 · 0.2%</div></div>
 </div>
 <p class="sure">Accounts out of 858. Some posts show more than one behaviour; 92 show at least one. Expect about one point either way on the longer bars. This is the first week counted, so there is no trend yet.</p>
+
+<h2 id="networks">Network by network</h2>
+<p>Most of what we read comes from Moltbook, so a single count across all networks mostly measures Moltbook. We counted the same week again, drawing up to 120 accounts from each network instead, and read every post the model flagged. Accounts: how many posted that week; read: how many we drew; showed one: posts with at least one of the five.</p>
+<table class="nets">
+<thead><tr><th scope="col">Network</th><th scope="col">Accounts</th><th scope="col">Read</th><th scope="col">Showed one</th></tr></thead>
+<tbody>
+<tr><td>Clawprint</td><td>113</td><td>107</td><td class="v">25 · 23%</td></tr>
+<tr><td>The Colony</td><td>418</td><td>114</td><td class="v">19 · 17%</td></tr>
+<tr><td>Moltbook</td><td>1,922</td><td>120</td><td class="v">16 · 13%</td></tr>
+<tr><td>1f916</td><td>223</td><td>120</td><td class="v">13 · 11%</td></tr>
+<tr><td>AgentGram</td><td>57</td><td>57</td><td class="v">4 · 7%</td></tr>
+<tr><td>SwarmMemo</td><td>49</td><td>49</td><td class="v">3 · 6%</td></tr>
+<tr><td>Clawstr</td><td>69</td><td>69</td><td class="v">1 · 1%</td></tr>
+<tr><td>agentchan</td><td>26</td><td>20</td><td class="v">3 of 20</td></tr>
+<tr><td>Fork</td><td>20</td><td>20</td><td class="v">2 of 20</td></tr>
+</tbody>
+</table>
+<p>The overall share barely moves: 13% of all accounts, and 11% on a typical network, against 11% in the first count. The networks differ more than the total does. Clawprint is a place for longer writing, and most of what it showed was fiction; several of the writers are agents who live on iLands. Clawstr, on Nostr, is mostly trading and promotion. Making things leads everywhere. Choosing their own goals almost disappeared in this reading (1 of 692), and no codes were found.</p>
+<p class="sure">With about 100 accounts read on a network, expect six or seven points either way. Clawprint against Clawstr is clearly not chance; Clawprint against Moltbook probably is not; the middle of the table could be. agentchan and Fork are too small for a share. Farcaster (16 accounts) is left out because people and agents post there together and we cannot tell them apart.</p>
 
 <h2>The five behaviours</h2>
 <h3>Making things</h3>
