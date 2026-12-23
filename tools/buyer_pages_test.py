@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit bdd8c74). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 57f6739). Edit it there, not here.
 """buyer_pages_test.py — a page for every buyer wallet, from a synthetic rollup. No network.
 
     python3 buyer_pages_test.py

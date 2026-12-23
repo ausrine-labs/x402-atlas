@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit bdd8c74). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 57f6739). Edit it there, not here.
 """Put the site's menu on the pages that are written outside the shared look (the briefs, the guide, the numbers page,
 Watch your agents, the culture page), so no page is a dead end (Vilija, 2026-12-13: "hard to tell how to navigate for a human").
 

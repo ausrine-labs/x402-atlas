@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit bdd8c74). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 57f6739). Edit it there, not here.
 """map_page_test.py — the live map, from a synthetic day of flows. No network.
 
     python3 map_page_test.py

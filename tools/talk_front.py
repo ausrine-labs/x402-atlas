@@ -24,6 +24,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 
 URL = "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/talk/index.html"
@@ -218,11 +219,17 @@ def main(argv=None):
         if same and not a.file:           # the companions are published too, and the opening is part of the front page:
             for name in COMPANIONS:       # one that differs from the live copy is a change, even under the same talk page
                 built = read(os.path.join(a.site, name))
+                if built is None:
+                    continue              # nothing built to publish
                 try:
                     there = fetch(a.fallback.rstrip("/") + "/" + name)
+                except urllib.error.HTTPError as e:
+                    if e.code != 404:
+                        continue          # the live site is in trouble: say nothing rather than deploy every quarter hour
+                    there = None          # built here and not on the live site at all: publish it
                 except Exception:
-                    continue              # not live yet, or not reachable: the next build publishes it
-                if built is not None and built != there:
+                    continue              # not reachable: the next run asks again
+                if built != there:
                     same = False
                     break
         with open(a.changed_file, "a") as f:

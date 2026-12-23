@@ -218,9 +218,16 @@ class TalkFront(unittest.TestCase):
             T.main(args)                                              # published: nothing to do
             del live["https://live.example/opening.html"]
             T.main(args)                                              # not readable on the live site: not counted
+            gone = [True]
+            def missing(url):
+                if gone[0] and url == "https://live.example/opening.html":
+                    raise T.urllib.error.HTTPError(url, 404, "Not Found", None, None)
+                return fetch(url)
+            T.fetch = missing
+            T.main(args)                                              # built here, not on the live site at all: a change
         finally:
             T.fetch = real
-        self.assertEqual(open(out).read().split(), ["changed=1", "changed=0", "changed=0"])
+        self.assertEqual(open(out).read().split(), ["changed=1", "changed=0", "changed=0", "changed=1"])
 
     def test_unreadable_url_changes_nothing(self):
         site = tempfile.mkdtemp()

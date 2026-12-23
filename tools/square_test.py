@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit bdd8c74). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 57f6739). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
