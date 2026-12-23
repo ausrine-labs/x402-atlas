@@ -121,9 +121,9 @@ python3 tools/talk_front.py --site _site || echo "::warning::the talk page step 
 [ -f _site/payments/index.html ] || { mkdir -p _site/payments && cp _site/index.html _site/payments/index.html; }
 # the pages written outside the shared look get the same menu
 python3 tools/menu_strip.py --site _site || echo "::warning::the menu strip step failed"
-# the reading pages, from paper/: the front page (the opening, the live mandala, then the notes on paper), Notes,
-# Method and Corrections. Last, so the menu strip never touches them: they bring the menu in their own look.
-# Without a good talk page the front page stays as it is and the other pages are still written.
+# the reading pages, from paper/: the front page (what we do, then the work), Notes, Method and Corrections.
+# Last, so the menu strip never touches them: they bring the menu in their own look. If this step fails the
+# talk page that talk_front.py left at / is the front page.
 python3 tools/paper.py --site _site || echo "::warning::the paper pages step failed"
 touch _site/.nojekyll
 du -sh _site | cut -f1
