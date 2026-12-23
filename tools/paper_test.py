@@ -35,7 +35,7 @@ CONV = ('<!doctype html><html lang="en"><head><meta charset="utf-8">\n'
         '</div>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>\n<script>var DRAW={};</script></body></html>\n')
 OPENING = ('<style>.op{}</style><section class="op" id="op"><canvas id="opc"></canvas><div class="top"><nav class="nav">'
            '<a href="https://atlas.infoharmoni.com/old/">Old</a></nav></div><h1 class="head" id="ophead">The observatory of agent society.</h1>'
-           '</section><script>var op=1;</script>')
+           '<a class="skip" href="#talk">Enter the site ↓</a></section><script>var op=1;</script>')
 
 
 class Source(unittest.TestCase):
@@ -134,6 +134,7 @@ class Front(unittest.TestCase):
         self.assertNotIn('class="cband"', h)
         self.assertLess(h.index("<body>"), h.index('<section class="op" id="op">'))
         self.assertLess(h.index('<section class="op" id="op">'), h.index('id="talk"'))
+        self.assertEqual(h.count('id="talk"'), 1)                     # where the opening's "Enter the site" lands
         first = self.data["notes"][0]
         self.assertLess(h.index("<footer>Counts are posts.</footer>"), h.index('<div class="paper">'))      # after the page's own wrap
         self.assertLess(h.index('<div class="paper">'), h.index('<script src="https://cdnjs'))
