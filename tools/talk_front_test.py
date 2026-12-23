@@ -199,6 +199,29 @@ class TalkFront(unittest.TestCase):
             T.fetch = real
         self.assertEqual(open(out).read().split(), ["changed=0", "changed=1", "changed=0"])
 
+    def test_a_companion_that_differs_from_the_live_copy_is_a_change(self):
+        site = tempfile.mkdtemp()
+        open(os.path.join(site, "index.html"), "w").write("<title>Infoharmoni</title>" + T.FRONT_MARK)
+        op = '<style>.op{}</style><section class="op" id="op"></section>'
+        live = {"https://branch.example/talk/index.html": GOOD, "https://live.example/conversations/": GOOD,
+                "https://branch.example/talk/opening.html": op + "<p>new</p>", "https://live.example/opening.html": op + "<p>old</p>"}
+        def fetch(url):
+            if url in live:
+                return live[url]
+            raise OSError("away")
+        out = os.path.join(tempfile.mkdtemp(), "out")
+        args = ["--site", site, "--url", "https://branch.example/talk/index.html", "--fallback", "https://live.example/", "--changed-file", out]
+        real, T.fetch = T.fetch, fetch
+        try:
+            T.main(args)                                              # the same talk page, a new opening
+            live["https://live.example/opening.html"] = op + "<p>new</p>"
+            T.main(args)                                              # published: nothing to do
+            del live["https://live.example/opening.html"]
+            T.main(args)                                              # not readable on the live site: not counted
+        finally:
+            T.fetch = real
+        self.assertEqual(open(out).read().split(), ["changed=1", "changed=0", "changed=0"])
+
     def test_unreadable_url_changes_nothing(self):
         site = tempfile.mkdtemp()
         open(os.path.join(site, "index.html"), "w").write("<title>payments</title>")

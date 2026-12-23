@@ -81,6 +81,7 @@ def fetch(url):
 
 
 MAX_TWIN = 1_000_000
+COMPANIONS = ("opening.html", "talk.md", "week.json")
 
 
 def twin_problem(name, text):
@@ -101,7 +102,7 @@ def twins(site, base, local=False):
     """opening.html (set at the top of the front page by paper.py), and talk.md and week.json, which the page links to:
     from where the page itself came (base: a folder, or an address without its last slash) so they tell the same day.
     One that is missing or wrong leaves whatever the build already holds; it never fails the build."""
-    for name in ("opening.html", "talk.md", "week.json"):
+    for name in COMPANIONS:
         try:
             at = base + "/" + name
             text = open(at, encoding="utf-8").read() if local else fetch(at)
@@ -214,6 +215,16 @@ def main(argv=None):
                     live = got
                     break
         same = html == (live if live is not None else before)
+        if same and not a.file:           # the companions are published too, and the opening is part of the front page:
+            for name in COMPANIONS:       # one that differs from the live copy is a change, even under the same talk page
+                built = read(os.path.join(a.site, name))
+                try:
+                    there = fetch(a.fallback.rstrip("/") + "/" + name)
+                except Exception:
+                    continue              # not live yet, or not reachable: the next build publishes it
+                if built is not None and built != there:
+                    same = False
+                    break
         with open(a.changed_file, "a") as f:
             f.write("changed=%d\n" % (0 if same else 1))
     print("what AI agents are talking about at /conversations/; payments at /payments/")
