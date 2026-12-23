@@ -1,4 +1,4 @@
-# Copied from the Aušrinė lab (commit a4b4359). Edit it there, not here.
+# Copied from the Aušrinė lab (commit bdd8c74). Edit it there, not here.
 """square_test.py — Infoharmoni Square, from hand-written comments. No network."""
 import datetime
 import json
@@ -989,7 +989,8 @@ class FrontPage(unittest.TestCase):
             self.assertNotIn("<i>x</i>", page)
             self.assertNotIn("innerHTML", page)
             self.assertEqual(page.count("<script>"), 1)
-            self.assertIn('/square/" aria-current="true">Community</a>', page)
+            self.assertIn('/square/">Community</a>', page)                  # in the footer since 2026-12-23; no menu word to mark
+            self.assertNotIn('aria-current="true"', page)
             self.assertIn('data-built="', page)                                   # live posts only after the build
         finally:
             shutil.rmtree(out)

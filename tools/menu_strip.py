@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f703a1c). Edit it there, not here.
+# Copied from the Aušrinė lab (commit bdd8c74). Edit it there, not here.
 """Put the site's menu on the pages that are written outside the shared look (the briefs, the guide, the numbers page,
-Watch your agents, the notes), so no page is a dead end (Vilija, 2026-12-13: "hard to tell how to navigate for a human").
+Watch your agents, the culture page), so no page is a dead end (Vilija, 2026-12-13: "hard to tell how to navigate for a human").
 
     menu_strip.py --site _site [--root https://atlas.infoharmoni.com]
 
@@ -16,8 +16,9 @@ import re
 import atlas_style
 
 MARK = 'class="ih-top"'
+# The notes are not here: since 2026-12-23 the site build writes them in their own light look, with the menu (paper.py).
 PAGES = ("brief/index.html", "brief/*/index.html", "guide/index.html", "numbers/index.html", "watch/index.html",
-         "notes/index.html", "notes/*/index.html", "culture/index.html")
+         "culture/index.html")
 STYLE = """<style>.ih-top{all:initial;display:block;background:#06080F;font:15px/1.4 "Instrument Sans","Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif}
 .ih-top div{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;max-width:1280px;margin:0 auto;padding:12px 20px;box-sizing:border-box}
 .ih-top div+div{border-top:1px solid #23283A;font-size:14px}.ih-top a{color:#F3E7C9;text-decoration:none;padding:4px 0}.ih-top a:hover,.ih-top a[aria-current]{text-decoration:underline;text-decoration-color:#FF7A50;text-decoration-thickness:2px;text-underline-offset:6px}
