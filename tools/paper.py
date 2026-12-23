@@ -263,10 +263,41 @@ def sitemap(site, paths):
         write(sm, xml.replace("</urlset>", new + "</urlset>", 1))
 
 
+LIST = ("notes", "index.json")       # the notes and questions the build was made with, kept in the site for front_only()
+
+
+def front_only(site, root):
+    """The quarter-hour refresh: only the front page, made again from the newest Conversations page and the list of notes
+    this build was made with. It reads nothing from paper/, so a refresh never publishes pages from a newer checkout than
+    the build it started from. Returns (pages written, why there is no new front page or None)."""
+    try:
+        data = json.loads(read(os.path.join(site, *LIST)) or "")
+        if not isinstance(data, dict) or not data.get("notes"):
+            raise ValueError("no notes")
+        for n in data["notes"]:
+            for k in ("slug", "title", "kind", "date", "stand"):
+                if not isinstance(n.get(k), str):
+                    raise ValueError("a note without its %s" % k)
+            day_words(n["date"])
+    except ValueError as why:
+        return [], "the build's list of notes cannot be read (%s)" % why
+    conv = read(os.path.join(site, "conversations", "index.html"))
+    if conv is None:
+        return [], "no Conversations page in the build"
+    try:
+        write(os.path.join(site, "index.html"), front(conv, read(os.path.join(site, "opening.html")), data, root))
+    except (ValueError, KeyError, TypeError) as why:
+        return [], str(why) or type(why).__name__
+    return ["/"], None
+
+
 def build(site, src, root):
     """Write the pages into the built site. Returns (pages written, why there is no new front page or None)."""
     data = load(src)
     done = []
+    write(os.path.join(site, *LIST), json.dumps({
+        "questions": data.get("questions") or [],
+        "notes": [{k: v for k, v in n.items() if k != "text"} for n in data["notes"]]}, ensure_ascii=False, indent=1) + "\n")
     with open(os.path.join(src, "paper.css"), encoding="utf-8") as f:
         write(os.path.join(site, "paper.css"), f.read())
     write(os.path.join(site, "notes", "index.html"), notes_index(root, data))
@@ -295,8 +326,10 @@ def main(argv=None):
     ap.add_argument("--site", required=True)
     ap.add_argument("--src", default="paper")
     ap.add_argument("--root", default="https://atlas.infoharmoni.com")
+    ap.add_argument("--front-only", action="store_true",
+                    help="only the front page, from the list of notes already in the site (the quarter-hour refresh)")
     a = ap.parse_args(argv)
-    done, why = build(a.site, a.src, a.root.rstrip("/"))
+    done, why = front_only(a.site, a.root.rstrip("/")) if a.front_only else build(a.site, a.src, a.root.rstrip("/"))
     print("paper pages: %s" % ", ".join(done))
     if why:
         print("::warning::the front page stays as the build left it (%s)" % why)

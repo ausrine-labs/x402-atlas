@@ -210,8 +210,39 @@ class Build(unittest.TestCase):
         self.assertEqual(self.read(d, "paper.css"), self.read(SRC, "paper.css"))
         self.assertEqual(self.read(d, "conversations", "index.html"), CONV)       # left as talk_front.py put it
         self.assertFalse([f for _, _, fs in os.walk(d) for f in fs if f.endswith(".tmp")])
-        again, _ = P.build(d, SRC, ROOT)                                           # a quarter-hour refresh: the same pages again
+        again, _ = P.build(d, SRC, ROOT)                                           # the same build again: the same pages
         self.assertEqual(again, done)
+
+    def test_a_refresh_makes_only_the_front_page_from_the_builds_own_list(self):
+        d = self.site()
+        P.build(d, SRC, ROOT)
+        before = {}
+        for at, _, fs in os.walk(d):
+            for f in fs:
+                before[os.path.join(at, f)] = open(os.path.join(at, f), "rb").read()
+        front = self.read(d, "index.html")
+        with open(os.path.join(d, "conversations", "index.html"), "w", encoding="utf-8") as f:
+            f.write(CONV.replace("43,453", "50,000"))                              # a newer talk page arrived
+        done, why = P.front_only(d, ROOT)
+        self.assertEqual((done, why), (["/"], None))
+        self.assertNotEqual(self.read(d, "index.html"), front)
+        self.assertIn(P.FRONT_MARK, self.read(d, "index.html"))
+        for at, was in before.items():                                             # nothing else is touched
+            if not at.endswith(os.path.join(d, "index.html")) and "conversations" not in at:
+                self.assertEqual(open(at, "rb").read(), was, at)
+        self.assertEqual(P.main(["--site", d, "--front-only", "--src", "/nowhere"]), 0)   # it reads nothing from paper/
+
+    def test_a_refresh_without_the_builds_list_leaves_the_front_page(self):
+        d = self.site()
+        done, why = P.front_only(d, ROOT)
+        self.assertEqual(done, [])
+        self.assertIn("list of notes", why)
+        self.assertEqual(self.read(d, "index.html"), "as the build left it")
+        os.makedirs(os.path.join(d, "notes"))
+        with open(os.path.join(d, "notes", "index.json"), "w") as f:
+            f.write('{"notes": [{"slug": "a"}]}')
+        self.assertEqual(P.front_only(d, ROOT)[0], [])
+        self.assertEqual(self.read(d, "index.html"), "as the build left it")
 
     def test_no_conversations_page_leaves_the_front_and_still_writes_the_notes(self):
         d = self.site(conv=None)
