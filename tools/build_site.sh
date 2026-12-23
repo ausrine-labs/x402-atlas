@@ -94,7 +94,7 @@ if [ ! -f "$WHALES" ]; then
 fi
 
 # 5. the site
-for p in data brief numbers guide notes culture LICENSE README.md robots.txt *.txt; do [ -e "$p" ] && cp -R "$p" _site/; done
+for p in data brief numbers guide culture LICENSE README.md robots.txt *.txt; do [ -e "$p" ] && cp -R "$p" _site/; done
 mkdir -p _site/map && cp index.html _site/map/index.html      # the 3D map moves to /map/; seller_pages.py writes the front door at /
 python3 tools/snapshot_handoff.py publish --store store --out _site/radar
 if [ -n "$WHALES" ] && [ -f "$WHALES" ]; then
@@ -113,14 +113,18 @@ if ls flows/flows-*.json >/dev/null 2>&1; then
   python3 tools/flows_handoff.py publish --store flows --out _site/flows || echo "::warning::nothing fit to publish under flows/"
   [ -f "flows/whales-$DAY.txt" ] && cp "flows/whales-$DAY.txt" _site/flows/whales-latest.txt
 fi
-# the front page: what AI agents are talking about, built each morning on the Mini and kept on the
-# `talk` branch. The payments front door moves to /payments/. Best effort: without a good talk
+# what AI agents are talking about, built twice a day on the Mini and kept on the `talk` branch: it goes to
+# /conversations/, and the payments front door moves to /payments/. Best effort: without a good talk
 # page the payments page stays at /.
-python3 tools/talk_front.py --site _site || echo "::warning::the talk front page step failed"
+python3 tools/talk_front.py --site _site || echo "::warning::the talk page step failed"
 # every page links to /payments/: on a day with no talk page the overview is at / and gets a copy there
 [ -f _site/payments/index.html ] || { mkdir -p _site/payments && cp _site/index.html _site/payments/index.html; }
 # the pages written outside the shared look get the same menu
 python3 tools/menu_strip.py --site _site || echo "::warning::the menu strip step failed"
+# the reading pages, from paper/: the front page (the opening, the live mandala, then the notes on paper), Notes,
+# Method and Corrections. Last, so the menu strip never touches them: they bring the menu in their own look.
+# Without a good talk page the front page stays as it is and the other pages are still written.
+python3 tools/paper.py --site _site || echo "::warning::the paper pages step failed"
 touch _site/.nojekyll
 du -sh _site | cut -f1
 

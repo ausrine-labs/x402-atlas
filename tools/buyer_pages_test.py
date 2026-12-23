@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit 23dc592). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 57f6739). Edit it there, not here.
 """buyer_pages_test.py — a page for every buyer wallet, from a synthetic rollup. No network.
 
     python3 buyer_pages_test.py
@@ -178,7 +178,8 @@ class Pages(unittest.TestCase):
 
     def test_the_nav_and_the_front_door_point_at_the_buyers(self):
         for p in (("s", "solo.example", "index.html"), ("b", PLAIN, "index.html")):
-            self.assertIn('<a href="https://example.test/atlas/payments/" aria-current="true">Payments</a>', self.page(*p))
+            self.assertIn('<a href="https://example.test/atlas/payments/">Payments archive</a>', self.page(*p))      # in the footer since 2026-12-23
+            self.assertNotIn('aria-current="true"', self.page(*p))
         self.assertIn('<a href="https://example.test/atlas/b/"><b>Buyers</b>', self.page("index.html"))   # the list at the foot of Payments (2026-12-13)
 
 

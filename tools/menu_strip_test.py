@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f703a1c). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 57f6739). Edit it there, not here.
 import os
 import tempfile
 import unittest
@@ -15,14 +15,16 @@ class Strip(unittest.TestCase):
         s = m.strip(ROOT, "/brief/")
         for w, u in atlas_style.MENU:
             self.assertRegex(s, '<a href="%s%s"[^>]*>%s</a>' % (ROOT, u, w))
-        self.assertIn('/payments/" aria-current="true">Payments', s)
+        self.assertNotIn("aria-current", s[s.index("<header"):])       # the payments record has no word in the menu to mark
+        self.assertNotIn(">Payments<", s)
         self.assertNotIn("Market brief", s)                            # old pages keep their address, not a place in the menu
 
-    def test_a_note_sits_under_culture_with_its_own_row(self):
-        s = m.strip(ROOT, "/notes/in-the-lab-and-in-the-open/")
+    def test_the_culture_page_is_marked_and_has_no_row_of_its_own(self):
+        s = m.strip(ROOT, "/culture/")
         self.assertIn('/culture/" aria-current="true">Culture', s)
-        self.assertIn('/notes/" aria-current="page">Notes', s)
-        self.assertNotIn('aria-current="page">This week', s)
+        self.assertEqual(s[s.index("<header"):].count("aria-current"), 1)
+        self.assertEqual(s.count("<div>"), 1)                           # one row: the menu
+        self.assertLess(s.index(">Notes<"), s.index(">Conversations<"))  # the site leads with what we write
 
     def test_added_once_after_the_body_and_the_page_is_kept(self):
         page = "<html><body>\n<main>words</main></body></html>"
@@ -46,11 +48,11 @@ class Strip(unittest.TestCase):
                 os.makedirs(os.path.dirname(os.path.join(d, p)), exist_ok=True)
                 with open(os.path.join(d, p), "w") as f:
                     f.write("<body><p>x</p></body>")
-            self.assertEqual(m.run(d, ROOT), ["brief/index.html", "brief/2026-10-10/index.html", "watch/index.html",
-                                              "notes/index.html", "notes/a-piece/index.html", "culture/index.html"])
+            self.assertEqual(m.run(d, ROOT), ["brief/index.html", "brief/2026-10-10/index.html", "watch/index.html", "culture/index.html"])
             self.assertEqual(m.run(d, ROOT), [])
-            with open(os.path.join(d, "board/index.html")) as f:
-                self.assertEqual(f.read(), "<body><p>x</p></body>")
+            for p in ("board/index.html", "notes/index.html", "notes/a-piece/index.html"):       # the notes bring their own menu
+                with open(os.path.join(d, p)) as f:
+                    self.assertEqual(f.read(), "<body><p>x</p></body>")
 
 
 if __name__ == "__main__":

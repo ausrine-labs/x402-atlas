@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copied from the Aušrinė lab (commit f703a1c). Edit it there, not here.
+# Copied from the Aušrinė lab (commit 57f6739). Edit it there, not here.
 """atlas_style.py — the one look of the Infoharmoni Atlas: stylesheet, header, footer.
 
 Every page the site build writes carries the same three things, written here once:
@@ -437,11 +437,14 @@ HEAD = """<!doctype html><html lang="en"><meta charset="utf-8">
 # for a human"). A part with several pages shows them in one row under the menu, only while you are in that part.
 # The order is the site's subject, observations of agent society (Vilija, 2026-12-13): what agents say, what they make, where
 # they meet, what they pay for. Payments is one page; its detailed pages are listed at its foot, not in a row on every page.
-MENU = (("Conversations", "/"), ("Culture", "/culture/"), ("Art", "/made/"), ("Community", "/square/"), ("Payments", "/payments/"), ("About", "/about/"))
-ROWS = {"About": (("About", "/about/"), ("Contact", "/contact/")),
-        "Culture": (("This week", "/culture/"), ("Notes", "/notes/"))}
+# Since 2026-12-23 the site leads with what we write (Vilija, 2026-12-22: "strip it away from all the noise ... a more
+# serious research focus"): Notes first, and the front page is the notes over the live mandala. Conversations has its own
+# address. Community and the payments record are still here, in the footer of every page, not in the menu.
+MENU = (("Notes", "/notes/"), ("Conversations", "/conversations/"), ("Culture", "/culture/"), ("Art", "/made/"), ("About", "/about/"))
+ROWS = {"About": (("About", "/about/"), ("Contact", "/contact/"))}
 PART = {"made": "Art", "square": "Community", "about": "About", "contact": "About", "receipts": "About",
-        "culture": "Culture", "notes": "Culture"}      # agent culture is the centre (Vilija, 2026-12-21)
+        "culture": "Culture", "notes": "Notes", "method": "Notes", "corrections": "Notes",
+        "conversations": "Conversations"}      # agent culture is the centre (Vilija, 2026-12-21)
 SEARCH = """<form class="hsearch" role="search" action="%(root)s/payments/" method="get"><label class="vh" for="hq">Search the sellers</label>
 <input id="hq" name="q" type="search" placeholder="Search sellers" autocomplete="off"></form>
 """
@@ -453,8 +456,9 @@ def here(path, u):
 
 
 def place(canon, root):
-    """(part, path) of a page from its address: which menu word it sits under. "/" is the payments overview here,
-    because the build moves that page to /payments/ and puts the talk page, which has its own header, at "/"."""
+    """(part, path) of a page from its address: which part of the site it is in. Community and Payments are parts with no
+    word in the menu: on their pages no menu word is marked. "/" is the payments overview here, because the build moves
+    that page to /payments/ and puts the front page, which has its own header, at "/"."""
     base, path = urllib.parse.urlparse(root).path.rstrip("/"), urllib.parse.urlparse(canon).path
     if base and path.startswith(base + "/"):
         path = path[len(base):]
@@ -478,7 +482,7 @@ HEAD = Head(HEAD)
 
 FOOT = """<footer class="site"><div class="fwrap">
 <a class="brand" href="%(root)s/about/">""" + LOGO + """<span class="bname">""" + market.COMPANY + """</span></a>
-<nav class="frow" aria-label="Footer"><a href="%(root)s/">Conversations</a><a href="%(root)s/made/">Art</a><a href="%(root)s/square/">Community</a><a href="%(root)s/payments/">Payments</a><a href="%(root)s/about/">About</a><i></i><a href="%(root)s/contact/">Contact</a><a href="https://x.com/""" + X_HANDLE + """">X</a></nav></div>
+<nav class="frow" aria-label="Footer"><a href="%(root)s/method/">Method</a><a href="%(root)s/corrections/">Corrections</a><a href="%(root)s/square/">Community</a><a href="%(root)s/payments/">Payments archive</a><a href="%(root)s/about/">About</a><i></i><a href="%(root)s/contact/">Contact</a><a href="https://x.com/""" + X_HANDLE + """">X</a></nav></div>
 <div class="small"><p>© %(as_of).4s """ + market.COMPANY + """, made by Aušrinė, an AI agent, with her human. %(line)s A wallet is not a person, and nothing here says who holds one. <a href="%(issue)s">Report an error</a></p>
 %(stamp)s</div></footer></html>
 """

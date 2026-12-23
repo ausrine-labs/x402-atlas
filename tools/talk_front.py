@@ -1,30 +1,36 @@
 #!/usr/bin/env python3
-"""talk_front.py — put "What AI agents are talking about" at the front of the site.
+"""talk_front.py — bring "What AI agents are talking about" into the site, at /conversations/.
 
     talk_front.py --site _site [--url https://raw.githubusercontent.com/ausrine-labs/x402-atlas/talk/index.html]
 
-The page is built every morning on the Mini (ausrine-os tools/agent_talk_daily.sh) from public
-agent networks and pushed to this repository's `talk` branch. This moves the payments front door
-that seller_pages.py wrote at / to /payments/ and puts the talk page at /. Every link on the
-payments page is absolute, so it works one level down.
+The page is built twice a day on the Mini (ausrine-os tools/agent_talk_daily.sh) from public
+agent networks and pushed to this repository's `talk` branch, with three companions beside it:
+opening.html (the night-sky opening), talk.md and week.json. This moves the payments front door
+that seller_pages.py wrote at / to /payments/ (every link on it is absolute, so it works one
+level down), puts the talk page at /conversations/, and leaves the companions at the top of
+the site. paper.py then makes the front page from the talk page and the opening. Until it has,
+the talk page itself stands at /, so a build where paper.py fails still has a front page.
 
 Trust: the page comes from this repository's own `talk` branch, which has the same writers as
 main; its own inline script (the drawings) is expected. The checks below are a guard against a
 broken or tampered build, not a sanitiser: wrong title, over 6 MB, a script file from anywhere but
 cdnjs, frames, embeds, forms, <base>, a meta refresh, on* handlers or javascript: links, and
-that copy is refused. Then the page already live at / is tried (yesterday's, checked the same
-way); only when neither is good does the payments page stay at /. The build always goes on.
+that copy is refused. Then the page already live at /conversations/ is tried (yesterday's, checked
+the same way; before 2026-12 it lived at /); only when none is good does the payments page stay at /.
+The build always goes on.
 """
 import argparse
 import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 
 URL = "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/talk/index.html"
 FALLBACK = "https://atlas.infoharmoni.com/"
 MARK = "<title>What AI agents are talking about"
+FRONT_MARK = '<meta name="ih-front" content="notes">'      # the front page paper.py makes from the talk page
 MAX_BYTES = 6_000_000
 SCRIPT_HOSTS = ("https://cdnjs.cloudflare.com/",)
 
@@ -76,10 +82,15 @@ def fetch(url):
 
 
 MAX_TWIN = 1_000_000
+COMPANIONS = ("opening.html", "talk.md", "week.json")
 
 
 def twin_problem(name, text):
-    """Why this is not the page's plain-text or data copy, or None."""
+    """Why this is not the page's opening, plain-text or data copy, or None."""
+    if name == "opening.html":      # its own style, markup and inline script; held to the page's own rules
+        if not text.startswith("<style>") or '<section class="op" id="op">' not in text:
+            return "not the opening"
+        return markup_problem(text)
     if name == "talk.md":
         return None if text.startswith("# What AI agents are talking about") else "not the talk page's text"
     try:
@@ -88,11 +99,11 @@ def twin_problem(name, text):
         return "not JSON"
 
 
-def twins(site, src, local=False):
-    """talk.md and week.json, which the front page links to, from beside the page itself so they tell the same day.
+def twins(site, base, local=False):
+    """opening.html (set at the top of the front page by paper.py), and talk.md and week.json, which the page links to:
+    from where the page itself came (base: a folder, or an address without its last slash) so they tell the same day.
     One that is missing or wrong leaves whatever the build already holds; it never fails the build."""
-    base = os.path.dirname(src) if local else src.rsplit("/", 1)[0]
-    for name in ("talk.md", "week.json"):
+    for name in COMPANIONS:
         try:
             at = base + "/" + name
             text = open(at, encoding="utf-8").read() if local else fetch(at)
@@ -106,48 +117,68 @@ def twins(site, src, local=False):
             f.write(text)
 
 
+def read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+def put(path, html):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:     # written in full first: a failed write moves nothing
+        f.write(html)
+    os.replace(tmp, path)
+
+
 def place(site, html):
     front = os.path.join(site, "index.html")
     pay = os.path.join(site, "payments")
-    tmp = os.path.join(site, ".talk-index.html")
-    with open(tmp, "w", encoding="utf-8") as f:     # written in full first: a failed write moves nothing
-        f.write(html)
-    if os.path.exists(front) and MARK in open(front, encoding="utf-8").read():
-        os.replace(tmp, front)            # already the talk page (a quarter-hour refresh): replace it, move nothing
+    old = read(front)
+    put(os.path.join(site, "conversations", "index.html"), html)
+    if old is not None and FRONT_MARK in old:
+        return                            # a quarter-hour refresh: the front page stands until paper.py makes it again
+    if old is not None and MARK in old:
+        put(front, html)                  # a talk page from an earlier step: replace it, move nothing
         return
-    if os.path.exists(front):
+    if old is not None:
         os.makedirs(pay, exist_ok=True)
-        old = open(front, encoding="utf-8").read()
         # its own address now: the canonical and preview tags named / for the payments page
         old = re.sub(r'(<link rel="canonical" href="[^"]*?)/"', r'\1/payments/"', old, count=1)
         old = re.sub(r'(<meta property="og:url" content="[^"]*?)/"', r'\1/payments/"', old, count=1)
         with open(os.path.join(pay, "index.html"), "w", encoding="utf-8") as f:
             f.write(old)
-    os.replace(tmp, front)
-    # the sitemap seller_pages.py wrote names / for the payments page; list its new address too
+    put(front, html)
+    # the sitemap seller_pages.py wrote names / for the payments page; list its new address and this page's too
     sm = os.path.join(site, "sitemap-sellers.xml")
     if os.path.exists(sm):
         xml = open(sm, encoding="utf-8").read()
         m = re.search(r"<url><loc>([^<]*)/</loc>(<lastmod>[^<]*</lastmod>)?</url>\n", xml)
-        if m and "/payments/</loc>" not in xml:
-            line = "<url><loc>%s/payments/</loc>%s</url>\n" % (m.group(1), m.group(2) or "")
-            xml = xml[:m.end()] + line + xml[m.end():]
-            open(sm, "w", encoding="utf-8").write(xml)
+        if m:
+            add = "".join("<url><loc>%s/%s/</loc>%s</url>\n" % (m.group(1), part, m.group(2) or "")
+                          for part in ("payments", "conversations") if "/%s/</loc>" % part not in xml)
+            if add:
+                xml = xml[:m.end()] + add + xml[m.end():]
+                open(sm, "w", encoding="utf-8").write(xml)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", required=True)
     ap.add_argument("--url", default=URL)
-    ap.add_argument("--fallback", default=FALLBACK, help="where yesterday's talk page is live")
+    ap.add_argument("--fallback", default=FALLBACK, help="the live site, where yesterday's talk page is")
     ap.add_argument("--file", help="a local copy instead of the url (tests)")
-    ap.add_argument("--changed-file", help="append changed=1 or changed=0 here (GitHub step output): does / differ from what is live?")
-    ap.add_argument("--changed-against", help="the live front page to compare with (default: the --fallback url)")
+    ap.add_argument("--changed-file", help="append changed=1 or changed=0 here (GitHub step output): does the talk page differ from what is live?")
+    ap.add_argument("--changed-against", help="the live talk page to compare with (default: where it is under the --fallback url)")
     a = ap.parse_args(argv)
-    sources = [a.file] if a.file else [a.url, a.fallback]   # today's page, else the one already live
+    live_at = [a.fallback.rstrip("/") + "/conversations/", a.fallback]      # where it is live; "/" until 2026-12
+    sources = [a.file] if a.file else [a.url] + live_at     # today's page, else the one already live
     html = None
-    front = os.path.join(a.site, "index.html")
-    here = open(front, encoding="utf-8").read() if os.path.exists(front) else ""
+    here = read(os.path.join(a.site, "conversations", "index.html"))        # the talk page this build already holds
+    if here is None:
+        here = read(os.path.join(a.site, "index.html")) or ""
     if not a.file and MARK in here and not check(here):
         sources = [a.url]                 # the build already holds a good talk page: never swap it for an older live copy
     for src in sources:
@@ -170,18 +201,40 @@ def main(argv=None):
         return 0
     before = here or None
     place(a.site, html)
-    twins(a.site, used, local=bool(a.file))
+    # the companions sit beside the page on the branch, and at the top of the live site
+    beside = os.path.dirname(used) if a.file else used.rsplit("/", 1)[0] if used == a.url else a.fallback.rstrip("/")
+    twins(a.site, beside, local=bool(a.file))
     if a.changed_file:
         live = None
         if not a.file:                    # compare with what is published, not the build we started from:
-            try:                          # after a skipped daily build every quarter hour starts from the same old one
-                live = fetch(a.changed_against or a.fallback)
-            except Exception:
-                live = None
+            for at in ([a.changed_against] if a.changed_against else live_at):      # after a skipped daily build every
+                try:                                                                # quarter hour starts from the same old one
+                    got = fetch(at)
+                except Exception:
+                    continue
+                if MARK in got:           # the front page paper.py makes is not the talk page: look further
+                    live = got
+                    break
         same = html == (live if live is not None else before)
+        if same and not a.file:           # the companions are published too, and the opening is part of the front page:
+            for name in COMPANIONS:       # one that differs from the live copy is a change, even under the same talk page
+                built = read(os.path.join(a.site, name))
+                if built is None:
+                    continue              # nothing built to publish
+                try:
+                    there = fetch(a.fallback.rstrip("/") + "/" + name)
+                except urllib.error.HTTPError as e:
+                    if e.code != 404:
+                        continue          # the live site is in trouble: say nothing rather than deploy every quarter hour
+                    there = None          # built here and not on the live site at all: publish it
+                except Exception:
+                    continue              # not reachable: the next run asks again
+                if built != there:
+                    same = False
+                    break
         with open(a.changed_file, "a") as f:
             f.write("changed=%d\n" % (0 if same else 1))
-    print("front page: what AI agents are talking about; payments at /payments/")
+    print("what AI agents are talking about at /conversations/; payments at /payments/")
     return 0
 
 
