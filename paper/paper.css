@@ -86,3 +86,31 @@ article ul { padding-left:22px; margin:0 0 16px; } article li { margin-bottom:6p
 @media (max-width:640px){ .pair { grid-template-columns:1fr; } }
 @media print { .top nav, .foot { display:none; } .top { background:none; color:var(--ink); } }
 .top .name svg { margin-right:10px; }
+/* the front page: the statement on the night band, then the work */
+.top .lead { max-width:1080px; padding:56px 24px 68px; }
+.top .lead h1 { max-width:16em; }
+.top .lead .say { max-width:34em; }
+.top .lead .go { margin:26px 0 0; font:15px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; }
+.top .lead .go a { text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:1px; text-underline-offset:5px; }
+.wrap.wide { max-width:1080px; }
+.wide section { border-top:1px solid var(--rule); padding:44px 0 12px; }
+.wide section.first { border-top:0; padding-top:0; }
+ul.cards { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.card { display:flex; flex-direction:column; height:100%; background:#fff; border:1px solid var(--rule); text-decoration:none; }
+.card .pic { display:block; aspect-ratio:16/9; background:#fff; border-bottom:1px solid var(--rule); overflow:hidden; }
+.card .pic img { display:block; width:100%; height:100%; object-fit:cover; object-position:left top; }
+.card .pic .none { display:flex; height:100%; align-items:center; justify-content:center; color:var(--rule); }
+.card .d { font:13px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--soft); padding:16px 18px 0; }
+.card .t { font-size:21px; line-height:1.3; padding:6px 18px 20px; }
+.card:hover .t { text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:1px; text-underline-offset:4px; }
+.wide ol.q, .wide ul.recent { max-width:760px; }
+ul.recent { list-style:none; padding:0; margin:0; }
+ul.recent li { padding:18px 0; border-top:1px solid var(--rule); }
+ul.recent li:first-child { border-top:0; padding-top:0; }
+ul.recent .t { font-size:23px; line-height:1.3; display:block; text-decoration:none; }
+ul.recent .d { font:14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--soft); display:block; margin:4px 0 6px; }
+ul.recent p { margin:0; color:var(--soft); font-size:17px; line-height:1.55; }
+.wide .more { font:15px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; margin:18px 0 0; }
+figure.chart img { display:block; width:100%; height:auto; border:1px solid var(--rule); background:#fff; }
+@media (max-width:860px){ ul.cards { grid-template-columns:1fr; max-width:520px; } }
+

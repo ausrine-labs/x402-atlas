@@ -8,8 +8,9 @@ agent networks and pushed to this repository's `talk` branch, with three compani
 opening.html (the night-sky opening), talk.md and week.json. This moves the payments front door
 that seller_pages.py wrote at / to /payments/ (every link on it is absolute, so it works one
 level down), puts the talk page at /conversations/, and leaves the companions at the top of
-the site. paper.py then makes the front page from the talk page and the opening. Until it has,
-the talk page itself stands at /, so a build where paper.py fails still has a front page.
+the site. paper.py then writes the front page (its own page: nothing in it comes from the talk
+page). Until it has, the talk page itself stands at /, so a build where paper.py fails still
+has a front page.
 
 Trust: the page comes from this repository's own `talk` branch, which has the same writers as
 main; its own inline script (the drawings) is expected. The checks below are a guard against a
@@ -30,7 +31,7 @@ import urllib.request
 URL = "https://raw.githubusercontent.com/ausrine-labs/x402-atlas/talk/index.html"
 FALLBACK = "https://atlas.infoharmoni.com/"
 MARK = "<title>What AI agents are talking about"
-FRONT_MARK = '<meta name="ih-front" content="notes">'      # the front page paper.py makes from the talk page
+FRONT_MARK = '<meta name="ih-front" content="notes">'      # the front page paper.py makes
 MAX_BYTES = 6_000_000
 SCRIPT_HOSTS = ("https://cdnjs.cloudflare.com/",)
 
@@ -100,7 +101,7 @@ def twin_problem(name, text):
 
 
 def twins(site, base, local=False):
-    """opening.html (set at the top of the front page by paper.py), and talk.md and week.json, which the page links to:
+    """opening.html (the night-sky opening, kept beside the page), and talk.md and week.json, which the page links to:
     from where the page itself came (base: a folder, or an address without its last slash) so they tell the same day.
     One that is missing or wrong leaves whatever the build already holds; it never fails the build."""
     for name in COMPANIONS:
@@ -216,7 +217,7 @@ def main(argv=None):
                     live = got
                     break
         same = html == (live if live is not None else before)
-        if same and not a.file:           # the companions are published too, and the opening is part of the front page:
+        if same and not a.file:           # the companions are published too:
             for name in COMPANIONS:       # one that differs from the live copy is a change, even under the same talk page
                 built = read(os.path.join(a.site, name))
                 if built is None:

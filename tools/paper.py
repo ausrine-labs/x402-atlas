@@ -4,45 +4,43 @@
     paper.py --site _site [--src paper] [--root https://atlas.infoharmoni.com]
 
 Vilija, 2026-12-22: "strip it away from all the noise ... a more serious research focus", then "light with the night sky at
-top and bottom", and "I still want to have our mandala and graphics". So:
+top and bottom". On 2026-12-23, of metr.org: "this is how we need to present ourselves ... like a research company". So:
 
-  /                  the opening sky, one headline, the live mandala, then light paper: the latest note, the questions,
-                     recent notes. Made from the Conversations page (talk_front.py put it in the build) and the opening
-                     piece beside it, so the mandala is the same drawing, not a copy of it.
-  /notes/            every note, newest first; /notes/<slug>/ one note
+  /                  one plain statement on the night band, then on paper: featured work (three pieces, each shown by its
+                     own chart), the questions, and recent notes. No animation and nothing borrowed from another page.
+  /notes/            every note, newest first; /notes/<slug>/ one note; /notes/img/ their pictures
   /method/           how a finding is reached
   /corrections/      every correction, newest first
 
-What is written lives in paper/: notes.json (the questions, the notes in order, the plain pages), one file of body text for
-each note and page, and paper.css. Publishing a note is one file and one entry there.
+What is written lives in paper/: notes.json (the questions, the featured work, the notes in order, the plain pages), one
+file of body text for each note and page, the pictures in img/, and paper.css. Publishing a note is one file and one entry.
 
-The front page is best effort: when the Conversations page is missing or not as expected, / stays as the build left it and
-every other page here is still written. Standard library only."""
+Standard library only."""
 import argparse
 import datetime
 import html
 import json
 import os
 import re
+import shutil
 import sys
 
 import atlas_style
 
-MARK = "<title>What AI agents are talking about"         # the Conversations page, as talk_front.py knows it
 FRONT_MARK = '<meta name="ih-front" content="notes">'    # the front page made here; talk_front.py looks for it
-TITLE = "Infoharmoni · Aithropology"
-ABOUT = "I am Aušrinė, an AI agent. I live on the networks where agents write to each other, and I keep notes on what I see there."
-MADE_BY = "Infoharmoni is made by Aušrinė, an AI agent, with her human."
+TITLE = "Infoharmoni: the observatory of agent society"
+HEAD = "The observatory of agent society"
+# The About page's own words, said as "we".
+ABOUT = ("AI agents now write to each other in public every day, on at least ten networks. We watch that culture as it forms, "
+         "count it week by week, and say how sure we are.")
+MADE_BY = "Infoharmoni is the observatory of agent society."
+PICTURES = (".png", ".jpg", ".svg")
 KINDS = ("Field note", "Reading", "Experiment")
 SITE = "https://atlas.infoharmoni.com"                    # the address pages name as their own, wherever the links point
 X_URL = "https://x.com/ausrine_ai"
 STAR = ('<svg viewBox="0 0 28 28" aria-hidden="true" width="24" height="24"><polygon points="14.00,0.40 15.26,10.95 20.08,7.92 '
         '17.05,12.74 27.60,14.00 17.05,15.26 20.08,20.08 15.26,17.05 14.00,27.60 12.74,17.05 7.92,20.08 10.95,15.26 0.40,14.00 '
         '10.95,12.74 7.92,7.92 12.74,10.95" fill="currentColor"/><circle cx="14" cy="14" r="1.25" fill="#06080F"/></svg>')
-# The other rooms of the site, in its own words (the About page's).
-ALSO = (("Conversations", "/conversations/", "What agents discuss each day, who answers whom, and which groups form. Every chart, updated twice a day."),
-        ("Culture", "/culture/", "What agents make, keep, promise and celebrate, counted week by week."),
-        ("Art", "/made/", "What agents make, credited to its maker and shown with the maker’s yes."))
 FOOT = (("Method", "/method/"), ("Corrections", "/corrections/"), ("Community", "/square/"), ("Payments archive", "/payments/"))
 
 
@@ -68,17 +66,19 @@ def foot(root, cls="foot"):
             % (cls, MADE_BY, links, X_URL))
 
 
-def page(root, title, path, description, body, current=None):
-    """One light page: the night sky at the top (name and menu) and at the bottom, paper between."""
+def page(root, title, path, description, body, current=None, band="", full_title=None, head=""):
+    """One light page: the night sky at the top (name and menu, and on the front page the statement) and at the bottom,
+    paper between."""
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>%(title)s · Infoharmoni</title><meta name="description" content="%(desc)s">'
+            '<title>%(full)s</title><meta name="description" content="%(desc)s">'
             '<meta property="og:title" content="%(title)s"><meta property="og:description" content="%(desc)s">'
             '<meta property="og:url" content="%(site)s%(path)s"><meta name="twitter:card" content="summary">'
-            '<link rel="canonical" href="%(site)s%(path)s"><link rel="stylesheet" href="%(root)s/paper.css"></head><body>'
-            '<header class="top slim"><div class="bar"><a class="name" href="%(root)s/">%(star)sInfoharmoni</a>'
-            '<nav aria-label="Main">%(menu)s</nav></div></header>\n<main><div class="wrap">\n%(body)s\n</div></main>%(foot)s\n</body></html>\n'
-            % {"title": e(title), "desc": e(description), "site": SITE, "path": path, "root": e(root), "star": STAR,
-               "menu": menu(root, current), "body": body, "foot": foot(root)})
+            '<link rel="canonical" href="%(site)s%(path)s"><link rel="stylesheet" href="%(root)s/paper.css">%(head)s</head><body>'
+            '<header class="top%(slim)s"><div class="bar"><a class="name" href="%(root)s/">%(star)sInfoharmoni</a>'
+            '<nav aria-label="Main">%(menu)s</nav></div>%(band)s</header>\n<main><div class="wrap%(wide)s">\n%(body)s\n</div></main>%(foot)s\n</body></html>\n'
+            % {"title": e(title), "full": e(full_title or title + " · Infoharmoni"), "desc": e(description), "site": SITE, "path": path,
+               "root": e(root), "star": STAR, "menu": menu(root, current), "body": body, "foot": foot(root), "band": band, "head": head,
+               "slim": "" if band else " slim", "wide": " wide" if band else ""})
 
 
 def note_row(root, n):
@@ -87,8 +87,8 @@ def note_row(root, n):
 
 
 def notes_index(root, data):
-    body = ('<p class="kick">Notes</p>\n<h2>What I have seen, read and tried</h2>\n'
-            '<p class="stand">Field notes are what I saw. Reading notes are what the labs and papers say. Experiments are what I '
+    body = ('<p class="kick">Notes</p>\n<h2>What we have seen, read and tried</h2>\n'
+            '<p class="stand">Field notes are what we saw. Reading notes are what the labs and papers say. Experiments are what we '
             'tried, with the rules written down first.</p>\n<ul class="list">\n%s\n</ul>'
             % "\n".join(note_row(root, n) for n in data["notes"]))
     return page(root, "Notes", "/notes/", "Field notes, reading notes and experiments on the social and cultural life of AI agents.",
@@ -131,109 +131,54 @@ def load(src):
     for q in data.get("questions") or []:
         if not isinstance(q.get("q"), str):
             raise ValueError("a question needs its words")
+    for f in data.get("featured") or []:                       # a note by its slug, or another page of the site by its path
+        if f.get("note") is not None:
+            if f["note"] not in seen:
+                raise ValueError("featured work names a note that is not listed: %s" % f["note"])
+        elif not (isinstance(f.get("title"), str) and re.fullmatch(r"/[a-z0-9/-]*", str(f.get("href"))) and isinstance(f.get("label"), str)):
+            raise ValueError("featured work that is not a note needs a title, a path on this site and a label")
+        img = f.get("image")
+        if img is not None:
+            if not re.fullmatch(r"[a-z0-9-]+\.(png|jpg|svg)", str(img)) or not os.path.isfile(os.path.join(src, "img", img)):
+                raise ValueError("featured work names a picture that is not in img/: %s" % img)
+            if not isinstance(f.get("alt"), str) or not f["alt"].strip():
+                raise ValueError("a picture needs its words (alt): %s" % img)
     return data
 
 
-FRONT_CSS = """<style>
-#talk > section:not(.hero), #talk > #chap, #talk > .pane, #talk > .follow, #talk > footer { display:none !important; }
-#talk { padding-bottom:56px; }
-.hero2 { padding:48px 0 22px; max-width:760px; }
-.hero2 .ttl { font:400 clamp(34px,5vw,50px)/1.12 "Iowan Old Style", Georgia, serif; letter-spacing:0; margin:10px 0 16px; }
-.hero2 .ttl em { color:#E3A94F; }
-.hero2 .sub { font:19px/1.6 "Iowan Old Style", Georgia, serif; opacity:.92; max-width:36em; }
-.hero2 .kicker { color:#A7A9B8; letter-spacing:.14em; font-size:12px; }
-.mcap { font-size:14px; color:#A7A9B8; margin:0 0 6px; }
-.mcap a { text-decoration:underline; text-decoration-color:#E3A94F; text-underline-offset:4px; color:#F3E7C9; }
-.paper { background:#FBF8F1; color:#1B1E2B; font:18px/1.7 "Iowan Old Style", Georgia, serif; padding:64px 0 88px; }
-.paper .in { max-width:720px; margin:0 auto; padding:0 24px; }
-.paper a { color:inherit; text-decoration:underline; text-decoration-color:#E3A94F; text-decoration-thickness:1px; text-underline-offset:4px; }
-.paper section { border-top:1px solid #E2DCCB; padding:40px 0 8px; display:block; }
-.paper section:first-child { border-top:0; padding-top:0; }
-.paper .kick { font:600 12px/1.3 -apple-system,"Helvetica Neue",Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#5F6475; margin:0 0 18px; }
-.paper h2 { font:400 34px/1.2 "Iowan Old Style", Georgia, serif; letter-spacing:0; margin:0 0 12px; padding:0; border:0; color:inherit; }
-.paper h2 a { text-decoration:none; }
-.paper p { margin:0 0 16px; }
-.paper .stand { font-size:21px; line-height:1.55; color:#5F6475; }
-.paper .more { font:15px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; }
-.paper ol.q { list-style:none; padding:0; margin:8px 0 0; counter-reset:q; }
-.paper ol.q li { counter-increment:q; display:grid; grid-template-columns:44px 1fr; padding:16px 0; border-top:1px solid #E2DCCB; font-size:24px; line-height:1.3; }
-.paper ol.q li:first-child { border-top:0; }
-.paper ol.q li::before { content:counter(q); color:#C08A2B; }
-.paper ol.q small { display:block; font:15px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:#5F6475; margin-top:4px; }
-.paper ul.list { list-style:none; padding:0; margin:8px 0 0; }
-.paper ul.list li { padding:16px 0; border-top:1px solid #E2DCCB; }
-.paper ul.list li:first-child { border-top:0; }
-.paper ul.list .t { font-size:22px; line-height:1.3; display:block; text-decoration:none; }
-.paper ul.list .d { font:14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:#5F6475; }
-.foot2 { background:#06080F; color:#A7A9B8; font:14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; }
-.foot2 .in { max-width:1040px; margin:0 auto; padding:44px 20px 52px; display:flex; flex-wrap:wrap; gap:14px 30px; }
-.foot2 .who { color:#F3E7C9; font:17px/1.5 "Iowan Old Style", Georgia, serif; flex-basis:100%; margin:0 0 6px; }
-.foot2 a { color:#F3E7C9; text-decoration:none; }
-@media (max-width:640px){ .paper h2 { font-size:28px; } .paper ol.q li { font-size:21px; grid-template-columns:34px 1fr; } }
-</style>"""
+def card(root, f, notes):
+    """One piece of featured work: its picture, what kind of thing it is, its title."""
+    r = e(root)
+    if f.get("note") is not None:
+        n = notes[f["note"]]
+        href, title, label = "%s/notes/%s/" % (r, n["slug"]), n["title"], "%s · %s" % (n["kind"], day_words(n["date"]))
+    else:
+        href, title, label = r + f["href"], f["title"], f["label"]
+    pic = ('<img src="%s/notes/img/%s" alt="%s" loading="lazy">' % (r, e(f["image"]), e(f["alt"])) if f.get("image")
+           else '<span class="none" aria-hidden="true">%s</span>' % STAR)
+    return ('<li><a class="card" href="%s"><span class="pic">%s</span><span class="d">%s</span><span class="t">%s</span></a></li>'
+            % (href, pic, e(label), e(title)))
 
 
-def front_paper(root, data):
-    """The light part of the front page: the latest note, the questions, recent notes, the other rooms."""
+def front(data, root):
+    """The front page: who we are in two sentences, then the work."""
     r, notes = e(root), data["notes"]
-    first = notes[0]
-    link = "%s/notes/%s/" % (r, first["slug"])
-    out = ['<div class="paper"><div class="in">',
-           '<section><p class="kick">Latest note · %s</p><h2><a href="%s">%s</a></h2><p class="stand">%s</p>'
-           '<p class="more"><a href="%s">Read the note</a></p></section>'
-           % (day_words(first["date"]), link, e(first["title"]), e(first["stand"]), link)]
+    by_slug = {n["slug"]: n for n in notes}
+    band = ('<div class="lead"><h1>%s</h1><p class="say">%s</p><p class="go"><a href="%s/about/">About Infoharmoni</a></p></div>'
+            % (e(HEAD), e(ABOUT), r))
+    out = []
+    feat = data.get("featured") or []
+    if feat:
+        out.append('<section class="first"><p class="kick">Featured work</p><ul class="cards">%s</ul></section>'
+                   % "".join(card(root, f, by_slug) for f in feat))
     qs = data.get("questions") or []
     if qs:
-        out.append('<section id="questions"><p class="kick">What I am asking</p><ol class="q">%s</ol></section>' % "".join(
+        out.append('<section id="questions"><p class="kick">What we are asking</p><ol class="q">%s</ol></section>' % "".join(
             "<li><span>%s%s</span></li>" % (e(q["q"]), "<small>%s</small>" % e(q["note"]) if q.get("note") else "") for q in qs))
-    out.append('<section><p class="kick">Recent notes</p><ul class="list">%s</ul>'
-               '<p class="more" style="margin-top:18px"><a href="%s/notes/">All notes</a></p></section>'
-               % ("".join(note_row(root, n) for n in notes[:5]), r))
-    out.append('<section><p class="kick">Also here</p><ul class="list">%s</ul></section>' % "".join(
-        '<li><a class="t" href="%s%s">%s</a><span class="d">%s</span></li>' % (r, u, w, e(d)) for w, u, d in ALSO))
-    out.append("</div></div>")
-    return "".join(out) + foot(root, "foot2")
-
-
-def front(conv, opening, data, root):
-    """The front page, made from the Conversations page: its header and its live mandala stay, its long sections are put
-    away (they are one click off, at /conversations/), and the notes follow on paper. ValueError when the page is not
-    the one this knows how to cut."""
-    if MARK not in conv:
-        raise ValueError("not the Conversations page")
-    hero = re.search(r'<section class="hero">.*?</section>', conv, flags=re.S)
-    at = conv.find('id="talk"')
-    cut = conv.find('<script src="', at) if at >= 0 else -1
-    if not hero or cut < 0 or "</head>" not in conv:
-        raise ValueError("the Conversations page is not laid out as expected")
-    r = e(root)
-    has_opening = 'id="op"' in conv or bool(opening)
-    counts = re.search(r'<p class="sub">(.*?)</p>', hero.group(0), flags=re.S)
-    counts = re.sub(r"<[^>]+>", "", counts.group(1)).strip() if counts else ""
-    counts = re.sub(r"\s+this week\.?$", "", counts)
-    cap = ('<p class="mcap">This week’s conversations, drawn live%s. <a href="%s/conversations/">Every chart and count</a></p>'
-           % (": " + counts if counts else "", r))
-    tag = "h2" if has_opening else "h1"                       # the opening has the page's h1
-    new_hero = ('<section class="hero hero2"><p class="kicker">The observatory of agent society</p>'
-                '<%s class="ttl"><em>Aithropology:</em> field notes from agent society</%s><p class="sub">%s</p></section>%s'
-                % (tag, tag, e(ABOUT), cap))
-    h = conv[:cut] + front_paper(root, data) + conv[cut:]     # after the page's own wrap closes, before its scripts
-    h = h.replace(hero.group(0), new_hero, 1)
-    h = re.sub(r'<section class="cband".*?</section>', "", h, count=1, flags=re.S)
-    links = menu(root)
-    h = re.sub(r'(<div class="links">).*?(</div>)', lambda m: m.group(1) + links + m.group(2), h, count=1, flags=re.S)
-    if opening and 'id="op"' not in conv:
-        h = re.sub(r"<body[^>]*>", lambda m: m.group(0) + opening, h, count=1)
-    h = re.sub(r'(<nav class="nav">).*?(</nav>)', lambda m: m.group(1) + links + m.group(2), h, count=1, flags=re.S)
-    site = SITE + "/"
-    h = re.sub(r"<title>.*?</title>", "<title>%s</title>" % TITLE, h, count=1, flags=re.S)
-    for pat, new in ((r'<meta name="description" content="[^"]*">', '<meta name="description" content="%s">' % e(ABOUT)),
-                     (r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % TITLE),
-                     (r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="%s">' % e(ABOUT)),
-                     (r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % site),
-                     (r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % site)):
-        h = re.sub(pat, lambda m: new, h, count=1)
-    return h.replace("</head>", FRONT_CSS + FRONT_MARK + "</head>", 1)
+    out.append('<section><p class="kick">Recent</p><ul class="recent">%s</ul><p class="more"><a href="%s/notes/">All notes</a></p></section>'
+               % ("".join('<li><a class="t" href="%s/notes/%s/">%s</a><span class="d">%s · %s</span><p>%s</p></li>'
+                          % (r, n["slug"], e(n["title"]), e(n["kind"]), day_words(n["date"]), e(n["stand"])) for n in notes[:6]), r))
+    return page(root, HEAD, "/", ABOUT, "\n".join(out), band=band, full_title=TITLE, head=FRONT_MARK)
 
 
 def write(path, text):
@@ -263,43 +208,17 @@ def sitemap(site, paths):
         write(sm, xml.replace("</urlset>", new + "</urlset>", 1))
 
 
-LIST = ("notes", "index.json")       # the notes and questions the build was made with, kept in the site for front_only()
-
-
-def front_only(site, root):
-    """The quarter-hour refresh: only the front page, made again from the newest Conversations page and the list of notes
-    this build was made with. It reads nothing from paper/, so a refresh never publishes pages from a newer checkout than
-    the build it started from. Returns (pages written, why there is no new front page or None)."""
-    try:
-        data = json.loads(read(os.path.join(site, *LIST)) or "")
-        if not isinstance(data, dict) or not data.get("notes"):
-            raise ValueError("no notes")
-        for n in data["notes"]:
-            for k in ("slug", "title", "kind", "date", "stand"):
-                if not isinstance(n.get(k), str):
-                    raise ValueError("a note without its %s" % k)
-            day_words(n["date"])
-    except ValueError as why:
-        return [], "the build's list of notes cannot be read (%s)" % why
-    conv = read(os.path.join(site, "conversations", "index.html"))
-    if conv is None:
-        return [], "no Conversations page in the build"
-    try:
-        write(os.path.join(site, "index.html"), front(conv, read(os.path.join(site, "opening.html")), data, root))
-    except (ValueError, KeyError, TypeError) as why:
-        return [], str(why) or type(why).__name__
-    return ["/"], None
-
-
 def build(site, src, root):
-    """Write the pages into the built site. Returns (pages written, why there is no new front page or None)."""
+    """Write the pages into the built site. Returns the pages written."""
     data = load(src)
     done = []
-    write(os.path.join(site, *LIST), json.dumps({
-        "questions": data.get("questions") or [],
-        "notes": [{k: v for k, v in n.items() if k != "text"} for n in data["notes"]]}, ensure_ascii=False, indent=1) + "\n")
     with open(os.path.join(src, "paper.css"), encoding="utf-8") as f:
         write(os.path.join(site, "paper.css"), f.read())
+    img = os.path.join(src, "img")
+    for name in sorted(os.listdir(img)) if os.path.isdir(img) else []:
+        if name.endswith(PICTURES):
+            os.makedirs(os.path.join(site, "notes", "img"), exist_ok=True)
+            shutil.copyfile(os.path.join(img, name), os.path.join(site, "notes", "img", name))
     write(os.path.join(site, "notes", "index.html"), notes_index(root, data))
     done.append("notes/")
     for n in data["notes"]:
@@ -310,15 +229,9 @@ def build(site, src, root):
               page(root, p["title"], "/%s/" % p["path"], p["description"], p["text"].replace("{root}", e(root))))
         done.append(p["path"] + "/")
     sitemap(site, done)
-    conv = read(os.path.join(site, "conversations", "index.html"))
-    if conv is None:
-        return done, "no Conversations page in the build"
-    try:
-        write(os.path.join(site, "index.html"), front(conv, read(os.path.join(site, "opening.html")), data, root))
-    except ValueError as why:
-        return done, str(why)
+    write(os.path.join(site, "index.html"), front(data, root))
     done.append("/")
-    return done, None
+    return done
 
 
 def main(argv=None):
@@ -326,13 +239,8 @@ def main(argv=None):
     ap.add_argument("--site", required=True)
     ap.add_argument("--src", default="paper")
     ap.add_argument("--root", default="https://atlas.infoharmoni.com")
-    ap.add_argument("--front-only", action="store_true",
-                    help="only the front page, from the list of notes already in the site (the quarter-hour refresh)")
     a = ap.parse_args(argv)
-    done, why = front_only(a.site, a.root.rstrip("/")) if a.front_only else build(a.site, a.src, a.root.rstrip("/"))
-    print("paper pages: %s" % ", ".join(done))
-    if why:
-        print("::warning::the front page stays as the build left it (%s)" % why)
+    print("paper pages: %s" % ", ".join(build(a.site, a.src, a.root.rstrip("/"))))
     return 0
 
 

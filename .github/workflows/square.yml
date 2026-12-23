@@ -57,13 +57,6 @@ jobs:
         # even on a morning when GitHub skips the scheduled daily build
         if: steps.base.outputs.run != ''
         run: python3 tools/talk_front.py --site _site --changed-file "$GITHUB_OUTPUT"
-      - name: Make the front page again from the newest talk page
-        # the front page is the opening and the live mandala over the notes (tools/paper.py). Only the front
-        # page, from the list of notes the morning build kept in the site: nothing is read from this checkout's
-        # paper/, so the other pages stay byte for byte as that build made them. The same talk page gives the
-        # same front page, so this alone never causes a deploy
-        if: steps.base.outputs.run != ''
-        run: python3 tools/paper.py --site _site --front-only
       - if: steps.refresh.outputs.changed == '1' || steps.talk.outputs.changed == '1'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
