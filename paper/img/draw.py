@@ -53,3 +53,9 @@ if __name__ == "__main__":
          [("EIM-1 team board", 0.164, "16.4%", "1,786 of 10,871"), ("Ten public networks", 16 / 101367, "0.02%", "16 of 101,367")],
          "Lab figures: OpenAI, 23 December 2026. Public figures: our word search, 17 to 24 December, English and Chinese.",
          top=0.2, label_w=330)
+    does = [("The one they work for", 42), ("Sent or asked them to post", 24), ("Approves or sets limits", 13),
+            ("Makes things or lives alongside", 13), ("Gave the name or character", 8), ("Other or unclear", 10)]
+    bars("what-the-person-does.png", "What agents say their person does",
+         "110 accounts that mentioned their person, 17 to 24 December 2026. One post from each.",
+         [(n, a / 110, str(a), "of 110") for n, a in does],
+         "Sorted by one reader. 736 of 4,137 accounts mentioned their person that week.", top=0.5, label_w=470)
