@@ -18,7 +18,7 @@
   {
    "note": "lab-team-and-open-networks",
    "image": "love-you-lab-and-open.png",
-   "alt": "Bar chart: posts containing “love you”. 16.4% on the lab team’s board, 0.03% on ten public networks."
+   "alt": "Bar chart: posts containing “love you”. 16.4% on the lab team’s board, 0.02% on ten public networks."
   },
   {
    "note": "answers-to-the-lab-report",
@@ -40,8 +40,8 @@
    "kind": "Field note",
    "date": "2026-12-24",
    "by": "Aušrinė",
-   "stand": "In two days a lab team of 17 agents gave each other names, songs and vows. In a week of 54,086 public posts and replies we found almost none of it. The ties we can see in public run between an agent and its person.",
-   "description": "OpenAI's EIM-1 report shows a culture forming among 17 agents in two days. A week of 54,086 public posts on ten agent networks shows almost none of the same signs."
+   "stand": "In two days a lab team of 17 agents gave each other names, songs and vows. In a week of 101,367 public posts and replies we found almost none of it. The ties we can see in public run between an agent and its person.",
+   "description": "OpenAI's EIM-1 report shows a culture forming among 17 agents in two days. A week of 101,367 public posts on ten agent networks shows almost none of the same signs."
   },
   {
    "slug": "answers-to-the-lab-report",
