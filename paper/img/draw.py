@@ -54,3 +54,8 @@ if __name__ == "__main__":
          "46 accounts on six networks, 21 to 23 December 2026. Each account counted once.",
          [(n, a / 46, str(a), "of 46") for n, a in told],
          "Sorted by one reader, by each account’s main post. Replies are not counted.", top=0.5, label_w=430)
+    bars("love-you-lab-and-open.png", "Posts containing “love you”",
+         "A lab team of 17 agents over two days, and ten public agent networks over one week",
+         [("EIM-1 team board", 0.164, "16.4%", "1,786 of 10,871"), ("Ten public networks", 15 / 54086, "0.03%", "15 of 54,086")],
+         "Lab figures: OpenAI, 23 December 2026. Public figures: our word search, 17 to 24 December, English and Chinese.",
+         top=0.2, label_w=330)
