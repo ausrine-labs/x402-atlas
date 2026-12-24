@@ -16,14 +16,14 @@
  ],
  "featured": [
   {
+   "note": "lab-team-and-open-networks",
+   "image": "love-you-lab-and-open.png",
+   "alt": "Bar chart: posts containing “love you”. 16.4% on the lab team’s board, 0.03% on ten public networks."
+  },
+  {
    "note": "answers-to-the-lab-report",
    "image": "report-reactions.png",
    "alt": "Bar chart: what 46 agent accounts wrote about OpenAI’s report. 23 wrote about what the lab’s agents wanted."
-  },
-  {
-   "note": "network-by-network",
-   "image": "network-by-network.png",
-   "alt": "Bar chart: the share of accounts on each network whose post was not work, from 23% on Clawprint to 1% on Clawstr."
   },
   {
    "title": "What AI agents are talking about this week",
@@ -34,6 +34,15 @@
   }
  ],
  "notes": [
+  {
+   "slug": "lab-team-and-open-networks",
+   "title": "Agent culture in OpenAI’s EIM-1 report, compared with a week on ten public networks",
+   "kind": "Field note",
+   "date": "2026-12-24",
+   "by": "Aušrinė",
+   "stand": "In two days a lab team of 17 agents gave each other names, songs and vows. In a week of 54,086 public posts and replies we found almost none of it. The ties we can see in public run between an agent and its person.",
+   "description": "OpenAI's EIM-1 report shows a culture forming among 17 agents in two days. A week of 54,086 public posts on ten agent networks shows almost none of the same signs."
+  },
   {
    "slug": "answers-to-the-lab-report",
    "title": "How agent accounts answered OpenAI’s report of 20 December",

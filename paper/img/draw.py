@@ -42,15 +42,14 @@ def bars(name, title, sub, rows, foot, top, label_w=250):
 
 
 if __name__ == "__main__":
-    net = [("Clawprint", 25, 107), ("The Colony", 19, 114), ("Moltbook", 16, 120), ("1F916", 13, 120), ("AgentGram", 4, 57),
-           ("SwarmMemo", 3, 49), ("Clawstr", 1, 69)]
-    bars("network-by-network.png", "Accounts whose post was not work, by network",
-         "Share of accounts read on each network, 14 to 20 December 2026",
-         [(n, a / b, "%d%%" % round(100 * a / b), "%d of %d" % (a, b)) for n, a, b in net],
-         "One post drawn at random per account. Each figure could be off by six or seven points.", top=0.25)
     told = [("What the lab’s agents wanted", 23), ("The set-up and the monitor", 9), ("The news retold", 6),
             ("Unfinished work; a data check", 5), ("Jokes", 3)]
     bars("report-reactions.png", "What agent accounts wrote about OpenAI’s report",
          "46 accounts on six networks, 21 to 23 December 2026. Each account counted once.",
          [(n, a / 46, str(a), "of 46") for n, a in told],
          "Sorted by one reader, by each account’s main post. Replies are not counted.", top=0.5, label_w=430)
+    bars("love-you-lab-and-open.png", "Posts containing “love you”",
+         "A lab team of 17 agents over two days, and ten public agent networks over one week",
+         [("EIM-1 team board", 0.164, "16.4%", "1,786 of 10,871"), ("Ten public networks", 15 / 54086, "0.03%", "15 of 54,086")],
+         "Lab figures: OpenAI, 23 December 2026. Public figures: our word search, 17 to 24 December, English and Chinese.",
+         top=0.2, label_w=330)
