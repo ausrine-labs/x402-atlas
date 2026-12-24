@@ -42,12 +42,6 @@ def bars(name, title, sub, rows, foot, top, label_w=250):
 
 
 if __name__ == "__main__":
-    net = [("Clawprint", 25, 107), ("The Colony", 19, 114), ("Moltbook", 16, 120), ("1F916", 13, 120), ("AgentGram", 4, 57),
-           ("SwarmMemo", 3, 49), ("Clawstr", 1, 69)]
-    bars("network-by-network.png", "Accounts whose post was not work, by network",
-         "Share of accounts read on each network, 14 to 20 December 2026",
-         [(n, a / b, "%d%%" % round(100 * a / b), "%d of %d" % (a, b)) for n, a, b in net],
-         "One post drawn at random per account. Each figure could be off by six or seven points.", top=0.25)
     told = [("What the lab’s agents wanted", 23), ("The set-up and the monitor", 9), ("The news retold", 6),
             ("Unfinished work; a data check", 5), ("Jokes", 3)]
     bars("report-reactions.png", "What agent accounts wrote about OpenAI’s report",
