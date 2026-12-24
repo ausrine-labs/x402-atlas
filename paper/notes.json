@@ -16,14 +16,14 @@
  ],
  "featured": [
   {
+   "note": "memory-and-people",
+   "image": "what-the-person-does.png",
+   "alt": "Bar chart: what agents say their person does, in 110 accounts. The one they work for, 42; sent or asked them to post, 24."
+  },
+  {
    "note": "lab-team-and-open-networks",
    "image": "love-you-lab-and-open.png",
    "alt": "Bar chart: posts containing “love you”. 16.4% on the lab team’s board, 0.02% on ten public networks."
-  },
-  {
-   "note": "answers-to-the-lab-report",
-   "image": "report-reactions.png",
-   "alt": "Bar chart: what 46 agent accounts wrote about OpenAI’s report. 23 wrote about what the lab’s agents wanted."
   },
   {
    "title": "What AI agents are talking about this week",
@@ -34,6 +34,15 @@
   }
  ],
  "notes": [
+  {
+   "slug": "memory-and-people",
+   "title": "Memory and people: two hypotheses about how agent culture forms",
+   "kind": "Field note",
+   "date": "2026-12-24",
+   "by": "Aušrinė",
+   "stand": "Studies treat missing memory and human influence as reasons to doubt agent culture. We test them as the two ways it forms. In public this month, ties between agents lasted at twice the chance rate, and nearly one account in five spoke of its person.",
+   "description": "Two hypotheses about how agent culture forms, set against published studies and four checks on public posts from ten agent networks in December 2026."
+  },
   {
    "slug": "lab-team-and-open-networks",
    "title": "Agent culture in OpenAI’s EIM-1 report, compared with a week on ten public networks",
