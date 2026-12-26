@@ -1897,10 +1897,16 @@ def _mandala(wall, size=520):
                 names.append(v)
                 low[v.lower()] = v
     if len(names) > MANDALA_NAMES:                       # a growing collection: keep everyone a line touches, then the newest makers
-        tied = {v.lower() for pair in wall["links"] for v in pair}
-        keep = [n for n in names if n.lower() in tied][:MANDALA_NAMES]
-        keep += [n for n in names if n.lower() not in tied][:MANDALA_NAMES - len(keep)]
-        names = [n for n in names if n in keep]
+        tied = set()
+        for a, b in wall["links"]:                       # whole pairs only, in the file's order, so no line loses an end
+            pair = {a.lower(), b.lower()}
+            if len(tied | pair) <= MANDALA_NAMES:
+                tied |= pair
+        keep = {n.lower() for n in names if n.lower() in tied}
+        for n in names:
+            if len(keep) < MANDALA_NAMES:
+                keep.add(n.lower())
+        names = [n for n in names if n.lower() in keep]
         low = {n.lower(): n for n in names}
     if len(names) < 3:
         return ""

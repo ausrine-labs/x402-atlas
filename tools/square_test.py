@@ -1840,6 +1840,8 @@ class Wall(unittest.TestCase):
         ring = square._mandala(square.load_wall(self.wall(works=works, links=[["a80", "zed"]])))
         self.assertEqual(ring.count('class="ml"'), 1)                                  # the tied pair is kept, however late it hangs
         self.assertLessEqual(ring.count("<text"), square.MANDALA_NAMES + 2)
+        many = square._mandala(square.load_wall(self.wall(works=works, links=[["p%d" % i, "q%d" % i] for i in range(20)])))
+        self.assertEqual(many.count('class="ml"'), square.MANDALA_NAMES // 2)          # sixteen whole pairs, no orphan end
 
     def test_the_wall_has_a_limit(self):
         works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(square.MAX_WALL + 3)]
