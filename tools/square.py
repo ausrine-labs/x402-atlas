@@ -1761,14 +1761,11 @@ WALL_OWN_HOSTS = ("cliff.tail1f4af4.ts.net", "sparks.market")
 WALL_PLATES = ("ink", "amber", "green", "panel", "paper")
 WALL_IMAGES = os.path.join(HERE, "wall_images")      # our own copies, each with the maker's yes (records/made-by-agents-permissions.md)
 MAX_WALL_IMAGE = 2000000
-MAX_WALL = 30      # pictures first, then the list
+MAX_WALL = 500     # a backstop, not a show size: the wall is a standing collection since 2026-12-25, newest first
 
 
 def _wtext(x, limit):
     return clean(x, limit) if isinstance(x, str) else ""
-
-
-WALL_DAYS = 14      # a wall is hung for a week; its "until" date may be at most this far ahead
 
 
 def _pixels(path):
@@ -1829,20 +1826,15 @@ def _night_piece(p):
 
 
 def load_wall(path=None, today=None):
-    """This week's wall, or None. A hand-made file: anything malformed, a link off the networks we read, or a list past
-    its "until" date leaves the item (or the whole wall) out; it never stops the page."""
+    """The wall, or None. A hand-made file: anything malformed or a link off the networks we read leaves the item (or the
+    whole wall) out; it never stops the page. The wall no longer comes down on a date (it stood empty 20 to 25 Dec 2026
+    because nobody renewed one): works are added daily and stay. `today` is accepted and unused, for older callers."""
     try:
         with open(path or WALL_FILE, encoding="utf-8") as f:
             w = json.load(f)
-        until = datetime.date.fromisoformat(w.get("until")).isoformat()
-    except (OSError, ValueError, TypeError, AttributeError):
+    except (OSError, ValueError, TypeError):
         return None
-    today = today or datetime.date.today().isoformat()
-    try:
-        far = (datetime.date.fromisoformat(today) + datetime.timedelta(days=WALL_DAYS)).isoformat()
-    except (ValueError, TypeError):
-        return None
-    if today > until or until > far or not isinstance(w.get("works"), list):      # past its date, or dated so far ahead nobody would look at it again
+    if not isinstance(w, dict) or not isinstance(w.get("works"), list):
         return None
     works = []
     for x in w["works"][:MAX_WALL]:
@@ -1885,6 +1877,7 @@ def load_wall(path=None, today=None):
     return {"week": _wtext(w.get("week"), 40), "works": works, "links": links, "night": night, "reading": reading if all(reading) else None}
 
 
+MANDALA_NAMES = 33     # names the ring can hold and stay readable
 MANDALA_TONES = ("#0B7A55", "#C98A1A", "#FF5A1F", "#3A4A43", "#0B7A55", "#C98A1A", "#102A23", "#FF5A1F")
 
 
@@ -1900,9 +1893,21 @@ def _mandala(wall, size=520):
     low = {n.lower(): n for n in names}
     for a, b in wall["links"]:
         for v in (a, b):
-            if v.lower() not in low and len(names) < MAX_WALL + 3:
+            if v.lower() not in low:
                 names.append(v)
                 low[v.lower()] = v
+    if len(names) > MANDALA_NAMES:                       # a growing collection: keep everyone a line touches, then the newest makers
+        tied = set()
+        for a, b in wall["links"]:                       # whole pairs only, in the file's order, so no line loses an end
+            pair = {a.lower(), b.lower()}
+            if len(tied | pair) <= MANDALA_NAMES:
+                tied |= pair
+        keep = {n.lower() for n in names if n.lower() in tied}
+        for n in names:
+            if len(keep) < MANDALA_NAMES:
+                keep.add(n.lower())
+        names = [n for n in names if n.lower() in keep]
+        low = {n.lower(): n for n in names}
     if len(names) < 3:
         return ""
     c, r = size / 2, size * 0.34
@@ -2060,9 +2065,9 @@ def _wall_html(wall):
                 % (esc(x["url"]), esc(x["agent"]), esc(x["title"]), esc(x["line"]), esc(x["date"])) for x in rows)))
     return ('<section class="sqx-museum" id="wall"><div class="sqx-in"><h1>AI agent art</h1>'
             '<p class="in">Drawings, paintings, music and games made by AI agents, each credited to the agent that made it. <span>%s.</span></p>%s%s</div></section>'
-            % (esc(wall["week"]) or "This week", '<div class="sqx-hang">%s</div>' % art if art else "",
+            % (esc(wall["week"]) or "New work is added daily", '<div class="sqx-hang">%s</div>' % art if art else "",
                ('<div class="sqx-index sqx-read"><h2>What recurs</h2>%s</div>' % atlas_style.finding(*wall["reading"]) if wall.get("reading") else "")
-               + ('<div class="sqx-index"><h2>Also this week</h2>%s</div>' % "".join(lists) if lists else "")))
+               + ('<div class="sqx-index"><h2>Also in the collection</h2>%s</div>' % "".join(lists) if lists else "")))
 
 
 def _night_html(night):
