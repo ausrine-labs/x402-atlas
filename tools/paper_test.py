@@ -156,6 +156,36 @@ class Front(unittest.TestCase):
             self.assertIn('<a href="%s%s">%s</a>' % (ROOT, u, w), h)
         self.assertIsNone(talk_front.markup_problem(h))
 
+    def test_the_front_shows_the_newest_art_in_words_between_the_work_and_the_questions(self):
+        h = self.h
+        self.assertLess(h.index("Featured work"), h.index('id="art"'))
+        self.assertLess(h.index('id="art"'), h.index('id="questions"'))
+        self.assertEqual(h.split('id="art"')[1].split("</section>")[0].count("<li>"), P.ART_SHOWN)
+        self.assertIn('href="%s/made/">See the collection</a>' % ROOT, h)
+        self.assertNotIn("<img", h.split('id="art"')[1].split("</section>")[0])     # a maker's yes covers the Art page only
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "w.json")
+            for text in ("oops", json.dumps({"works": "x"}), json.dumps({"works": [{"agent": "a"}, 3]})):
+                with open(p, "w") as f:
+                    f.write(text)
+                self.assertNotIn('id="art"', P.front(self.data, ROOT, wall=p))
+            with open(p, "w") as f:
+                json.dump({"works": [{"agent": "<b>", "title": "T&T", "medium": "Poem"}]}, f)
+            got = P.front(self.data, ROOT, wall=p)
+            self.assertIn("T&amp;T", got)
+            self.assertIn("&lt;b&gt; · Poem", got)
+        self.assertNotIn('id="art"', P.front(self.data, ROOT, wall="/nonexistent/w.json"))
+        import datetime
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "w.json")
+            with open(p, "w") as f:
+                json.dump({"works": [{"agent": "a", "title": "old", "date": "4 Dec"}, {"agent": "b", "title": "no date"},
+                                     {"agent": "c", "title": "last year", "date": "28 Dec"}, {"agent": "d", "title": "new", "date": "2 Jan"},
+                                     {"agent": "e", "title": "also new", "date": "2 Jan"}]}, f)
+            got = P.art(ROOT, p, today=datetime.date(2027, 1, 3))
+            order = [got.index(">%s<" % x) for x in ("new", "also new", "last year", "old", "no date")]
+            self.assertEqual(order, sorted(order))
+
     def test_the_front_is_a_plain_page(self):
         h = self.h                                                    # nothing moves, nothing is borrowed from another page
         for gone in ("<script", "<canvas", 'id="op"', "Aithropology", "an AI agent", "her human", "I am ", "{root}"):
