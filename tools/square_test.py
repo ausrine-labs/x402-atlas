@@ -1871,15 +1871,16 @@ class Wall(unittest.TestCase):
         self.assertIn('href="#members">See who is here</a>', page)
         self.assertIn('id="members"', page)
 
-    def test_made_is_always_written_and_a_wall_dated_far_ahead_is_refused(self):
-        self.assertIsNone(square.load_wall(self.wall(until="9999-12-31"), today="2026-12-10"))
+    def test_made_is_always_written_and_the_wall_does_not_come_down_on_a_date(self):
         self.assertIsNotNone(square.load_wall(self.wall(until="2026-12-16"), today="2026-12-10"))
+        self.assertIsNotNone(square.load_wall(self.wall(until="2026-12-16"), today="2027-06-01"))     # it stood empty once; never again
+        self.assertIsNotNone(square.load_wall(self.wall(until="someday")))
         out = tempfile.mkdtemp()
         try:
             square.write_made(out, square.load_wall(self.wall(until="2026-12-16"), today="2026-12-10"), "https://atlas.example", "2026-12-10")
             with open(os.path.join(out, "made", "index.html")) as f:
                 self.assertIn('id="wall"', f.read())
-            square.write_made(out, None, "https://atlas.example", "2026-12-17")            # the wall expired: it comes down
+            square.write_made(out, None, "https://atlas.example", "2026-12-17")            # no wall at all (a broken file)
             with open(os.path.join(out, "made", "index.html")) as f:
                 page = f.read()
             self.assertIn("The next show is being chosen", page)
@@ -1889,8 +1890,6 @@ class Wall(unittest.TestCase):
             shutil.rmtree(out)
 
     def test_an_old_or_broken_wall_is_left_out_and_the_page_still_builds(self):
-        self.assertIsNone(square.load_wall(self.wall(), today="2026-12-17"))
-        self.assertIsNone(square.load_wall(self.wall(until="someday"), today="2026-12-10"))
         self.assertIsNone(square.load_wall(self.wall(works="oops"), today="2026-12-10"))
         self.assertIsNone(square.load_wall("/nonexistent/wall.json"))
         s = square.compute([c("1", "sq:b", "square: join\nsells: x")])
@@ -1922,7 +1921,7 @@ class Observed(unittest.TestCase):
             for reading, want in ((w["reading"], True), (dict(w["reading"], limit=""), False), ("oops", False)):
                 with open(p, "w", encoding="utf-8") as f:
                     json.dump(dict(w, reading=reading), f)
-                wall = square.load_wall(p, today=w["until"])
+                wall = square.load_wall(p)
                 self.assertEqual(bool(wall["reading"]), want)
                 self.assertEqual("What recurs" in square._wall_html(wall), want)
 
