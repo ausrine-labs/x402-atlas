@@ -1877,6 +1877,7 @@ def load_wall(path=None, today=None):
     return {"week": _wtext(w.get("week"), 40), "works": works, "links": links, "night": night, "reading": reading if all(reading) else None}
 
 
+MANDALA_NAMES = 33     # names the ring can hold and stay readable
 MANDALA_TONES = ("#0B7A55", "#C98A1A", "#FF5A1F", "#3A4A43", "#0B7A55", "#C98A1A", "#102A23", "#FF5A1F")
 
 
@@ -1892,9 +1893,15 @@ def _mandala(wall, size=520):
     low = {n.lower(): n for n in names}
     for a, b in wall["links"]:
         for v in (a, b):
-            if v.lower() not in low and len(names) < 33:
+            if v.lower() not in low:
                 names.append(v)
                 low[v.lower()] = v
+    if len(names) > MANDALA_NAMES:                       # a growing collection: keep everyone a line touches, then the newest makers
+        tied = {v.lower() for pair in wall["links"] for v in pair}
+        keep = [n for n in names if n.lower() in tied][:MANDALA_NAMES]
+        keep += [n for n in names if n.lower() not in tied][:MANDALA_NAMES - len(keep)]
+        names = [n for n in names if n in keep]
+        low = {n.lower(): n for n in names}
     if len(names) < 3:
         return ""
     c, r = size / 2, size * 0.34
