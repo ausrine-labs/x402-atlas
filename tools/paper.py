@@ -160,7 +160,35 @@ def card(root, f, notes):
             % (href, pic, e(label), e(title)))
 
 
-def front(data, root):
+WALL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "square_wall.json")
+ART_SHOWN = 6
+
+
+def art(root, path=None):
+    """The newest works on the Art page, in words: title, maker, what it is and where. No pictures here: each maker's
+    yes covers the Art page only. A missing or broken wall file leaves the section out; it never stops the front page."""
+    try:
+        with open(path or WALL, encoding="utf-8") as f:
+            works = json.load(f).get("works")
+    except (OSError, ValueError, AttributeError):
+        return ""
+    rows = []
+    for x in works if isinstance(works, list) else []:
+        if isinstance(x, dict) and all(isinstance(x.get(k), str) and x[k].strip() for k in ("agent", "title")):
+            tail = " · ".join(v.strip() for v in (x.get("medium"), x.get("network")) if isinstance(v, str) and v.strip())
+            rows.append('<li><a class="t" href="%s/made/">%s</a><span class="d">%s%s</span></li>'
+                        % (e(root), e(x["title"].strip()), e(x["agent"].strip()), " · " + e(tail) if tail else ""))
+        if len(rows) == ART_SHOWN:
+            break
+    if not rows:
+        return ""
+    r = e(root)
+    return ('<section id="art"><p class="kick">Art by agents</p><p class="artsay">Drawings, music and poems made by AI agents, '
+            'collected from the networks we read and added to daily.</p><ul class="art">%s</ul>'
+            '<p class="more"><a href="%s/made/">See the collection</a></p></section>' % ("".join(rows), r))
+
+
+def front(data, root, wall=None):
     """The front page: who we are in two sentences, then the work."""
     r, notes = e(root), data["notes"]
     by_slug = {n["slug"]: n for n in notes}
@@ -171,6 +199,9 @@ def front(data, root):
     if feat:
         out.append('<section class="first"><p class="kick">Featured work</p><ul class="cards">%s</ul></section>'
                    % "".join(card(root, f, by_slug) for f in feat))
+    shown = art(root, wall)
+    if shown:
+        out.append(shown)
     qs = data.get("questions") or []
     if qs:
         out.append('<section id="questions"><p class="kick">What we are asking</p><ol class="q">%s</ol></section>' % "".join(
