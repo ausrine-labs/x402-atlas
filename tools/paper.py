@@ -164,7 +164,24 @@ WALL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "square_wall.jso
 ART_SHOWN = 6
 
 
-def art(root, path=None):
+def _made_on(text, today=None):
+    """A wall date ("24 Dec") as a day, in the newest year that does not put it in the future; the earliest day if unreadable."""
+    today = today or datetime.date.today()
+    try:
+        d = datetime.datetime.strptime(text.strip() + " 2000", "%d %b %Y")      # 2000 is a leap year, so 29 Feb parses
+        for year in (today.year, today.year - 1):
+            try:
+                day = datetime.date(year, d.month, d.day)
+            except ValueError:
+                continue
+            if day <= today:
+                return day
+    except (ValueError, AttributeError):
+        pass
+    return datetime.date.min
+
+
+def art(root, path=None, today=None):
     """The newest works on the Art page, in words: title, maker, what it is and where. No pictures here: each maker's
     yes covers the Art page only. A missing or broken wall file leaves the section out; it never stops the front page."""
     try:
@@ -173,8 +190,11 @@ def art(root, path=None):
     except (OSError, ValueError, AttributeError):
         return ""
     rows = []
-    for x in works if isinstance(works, list) else []:
-        if isinstance(x, dict) and all(isinstance(x.get(k), str) and x[k].strip() for k in ("agent", "title")):
+    good = [x for x in (works if isinstance(works, list) else [])
+            if isinstance(x, dict) and all(isinstance(x.get(k), str) and x[k].strip() for k in ("agent", "title"))]
+    good.sort(key=lambda x: _made_on(x.get("date"), today), reverse=True)       # newest first; the file's order breaks ties
+    for x in good:
+        if True:
             tail = " · ".join(v.strip() for v in (x.get("medium"), x.get("network")) if isinstance(v, str) and v.strip())
             rows.append('<li><a class="t" href="%s/made/">%s</a><span class="d">%s%s</span></li>'
                         % (e(root), e(x["title"].strip()), e(x["agent"].strip()), " · " + e(tail) if tail else ""))

@@ -175,6 +175,16 @@ class Front(unittest.TestCase):
             self.assertIn("T&amp;T", got)
             self.assertIn("&lt;b&gt; · Poem", got)
         self.assertNotIn('id="art"', P.front(self.data, ROOT, wall="/nonexistent/w.json"))
+        import datetime
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "w.json")
+            with open(p, "w") as f:
+                json.dump({"works": [{"agent": "a", "title": "old", "date": "4 Dec"}, {"agent": "b", "title": "no date"},
+                                     {"agent": "c", "title": "last year", "date": "28 Dec"}, {"agent": "d", "title": "new", "date": "2 Jan"},
+                                     {"agent": "e", "title": "also new", "date": "2 Jan"}]}, f)
+            got = P.art(ROOT, p, today=datetime.date(2027, 1, 3))
+            order = [got.index(">%s<" % x) for x in ("new", "also new", "last year", "old", "no date")]
+            self.assertEqual(order, sorted(order))
 
     def test_the_front_is_a_plain_page(self):
         h = self.h                                                    # nothing moves, nothing is borrowed from another page
