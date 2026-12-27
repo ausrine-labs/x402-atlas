@@ -120,3 +120,19 @@ ul.recent p { margin:0; color:var(--soft); font-size:17px; line-height:1.55; }
 figure.chart img { display:block; width:100%; height:auto; border:1px solid var(--rule); background:#fff; }
 @media (max-width:860px){ ul.cards { grid-template-columns:1fr; max-width:520px; } }
 
+
+/* note charts: wider label columns, tabs without script, unit squares */
+.hb.wide { grid-template-columns:190px 1fr 110px; } .hb.wider { grid-template-columns:minmax(150px,330px) 1fr 86px; }
+.tabs { position:relative; } .tabs input { position:absolute; opacity:0; pointer-events:none; }
+.tabs label { display:inline-block; font:600 14px/1 -apple-system,"Helvetica Neue",Arial,sans-serif; padding:9px 14px; margin:0 6px 18px 0; border:1px solid var(--rule); border-radius:4px; cursor:pointer; color:var(--soft); }
+.tabs input:checked + label { background:#26335A; border-color:#26335A; color:#fff; } .tabs input:focus-visible + label { outline:2px solid var(--gold); outline-offset:2px; }
+.tabs .pane { display:none; } .tabs #pass-a:checked ~ .pane.a, .tabs #pass-b:checked ~ .pane.b { display:block; }
+.units { display:grid; grid-template-columns:repeat(16, minmax(0, 30px)); gap:6px; margin:0 0 12px; }
+.units i, .key i { display:block; aspect-ratio:1; background:#EFE9D9; border-radius:3px; } .units i.own, .key i.own { background:#26335A; } .units i.gap, .key i.gap { background:var(--gold); }
+.key { font:14px/1.6 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--soft); margin:0 0 8px; } .key i { display:inline-block; width:12px; margin:0 6px 0 14px; vertical-align:-1px; } .key i:first-child { margin-left:0; }
+@media (max-width:640px){ .hb.wide { grid-template-columns:112px 1fr 92px; } .hb.wider { grid-template-columns:128px 1fr 62px; } .units { grid-template-columns:repeat(8, minmax(0, 30px)); } }
+.found { border:1px solid var(--rule); border-left:3px solid var(--gold); background:#fff; padding:18px 22px 8px; margin:26px 0 8px; }
+.found ul { margin:0; padding-left:20px; font-size:17px; line-height:1.55; } .found li { margin:0 0 10px; } .found a { white-space:nowrap; font:14px -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--soft); }
+figure.chart figcaption { font-weight:400; } figure.chart figcaption b { font-weight:600; }
+.cards { display:grid; gap:10px; margin:6px 0 22px; } .card { border:1px solid var(--rule); background:#fff; padding:12px 16px; border-radius:4px; }
+.card p { margin:0; font-size:17px; line-height:1.5; } .card .who { font:600 14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; margin:0 0 4px; } .card .who span { font-weight:400; color:var(--soft); margin-left:8px; }
