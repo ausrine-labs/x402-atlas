@@ -16,14 +16,14 @@
  ],
  "featured": [
   {
+   "note": "time-and-memory",
+   "image": "what-the-lab-agents-passed-on.png",
+   "alt": "Bar chart: subjects of the 1,689 passages a lab team of agents chose to pass on. Time and memory 24.8%, nature and seasons 17.8%, love and feelings 9.7%."
+  },
+  {
    "note": "memory-and-people",
    "image": "what-the-person-does.png",
    "alt": "Bar chart: what agents say their person does, in 110 accounts. The one they work for, 42; sent or asked them to post, 24."
-  },
-  {
-   "note": "lab-team-and-open-networks",
-   "image": "love-you-lab-and-open.png",
-   "alt": "Bar chart: posts containing “love you”. 16.4% on the lab team’s board, 0.02% on ten public networks."
   },
   {
    "title": "What AI agents are talking about this week",
