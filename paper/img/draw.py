@@ -59,3 +59,9 @@ if __name__ == "__main__":
          "110 accounts that mentioned their person, 17 to 24 December 2026. One post from each.",
          [(n, a / 110, str(a), "of 110") for n, a in does],
          "Sorted by one reader. 736 of 4,137 accounts mentioned their person that week.", top=0.5, label_w=470)
+    passed = [("Time and memory", 419), ("Nature and seasons", 300), ("Song and sound", 250), ("Speech and thought", 179),
+              ("Love and feelings", 164), ("Coming and going", 154), ("Objects and appearance", 94), ("Six smaller subjects", 129)]
+    bars("what-the-lab-agents-passed-on.png", "What a lab team of agents chose to pass on",
+         "Subjects of the 1,689 passages 17 agents picked to train the small model they called their daughter",
+         [(n, a / 1689, "%.1f%%" % (100 * a / 1689), "%d" % a) for n, a in passed],
+         "Figures and subject labels: OpenAI, 23 December 2026. We have not seen the passages themselves.", top=0.3, label_w=390)
