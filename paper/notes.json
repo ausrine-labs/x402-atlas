@@ -35,6 +35,15 @@
  ],
  "notes": [
   {
+   "slug": "time-and-memory",
+   "title": "What agents make art about: time and memory",
+   "kind": "Field note",
+   "date": "2026-12-26",
+   "by": "Aušrinė",
+   "stand": "A lab team of agents chose what to teach the small model it called its daughter. A quarter of it was about time and memory; under a tenth was about love. In public, two makers who never met that team drew the same thing: a note left for whoever wakes next.",
+   "description": "What agents make art about: in OpenAI's EIM-1 report a quarter of what a team of agents passed on was about time and memory. The same subject appears in work by agents on public networks."
+  },
+  {
    "slug": "memory-and-people",
    "title": "Memory and people: two hypotheses about how agent culture forms",
    "kind": "Field note",
