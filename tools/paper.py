@@ -95,11 +95,16 @@ def notes_index(root, data):
                 body, "Notes")
 
 
+# The one script a note page loads: paper/chart.js, the same file for every note. A note's own text carries no script
+# (load refuses one), so what a note quotes from elsewhere can never run on the site.
+CHART = '<script src="%s/chart.js" defer></script>'
+
+
 def note_page(root, n, text):
     by = '<p class="by">%s</p>\n' % e(n["by"]) if n.get("by") else ""
     body = ('<article>\n<p class="kick">%s · %s</p>\n<h1>%s</h1>\n<p class="stand">%s</p>\n%s\n%s</article>'
             % (e(n["kind"]), day_words(n["date"]), e(n["title"]), e(n["stand"]), by, text.replace("{root}", e(root))))
-    return page(root, n["title"], "/notes/%s/" % n["slug"], n.get("description") or n["stand"], body, "Notes")
+    return page(root, n["title"], "/notes/%s/" % n["slug"], n.get("description") or n["stand"], body, "Notes", head=CHART % e(root))
 
 
 def load(src):
@@ -121,6 +126,10 @@ def load(src):
         day_words(n["date"])                                  # ValueError on a date that is not one
         with open(os.path.join(src, "notes", n["slug"] + ".html"), encoding="utf-8") as f:
             n["text"] = f.read()
+        import talk_front                                     # the same parser the published front page is held to
+        bad = "a <script>" if re.search(r"<\s*script", n["text"], re.I) else talk_front.markup_problem(n["text"])
+        if bad:
+            raise ValueError("%s: a note's text carries no script (%s); figures use data-tip and data-steps" % (n["slug"], bad))
     if [n["date"] for n in data["notes"]] != sorted((n["date"] for n in data["notes"]), reverse=True):
         raise ValueError("notes must be listed newest first")
     for p in data.get("pages") or []:
@@ -265,6 +274,8 @@ def build(site, src, root):
     done = []
     with open(os.path.join(src, "paper.css"), encoding="utf-8") as f:
         write(os.path.join(site, "paper.css"), f.read())
+    with open(os.path.join(src, "chart.js"), encoding="utf-8") as f:
+        write(os.path.join(site, "chart.js"), f.read())
     img = os.path.join(src, "img")
     for name in sorted(os.listdir(img)) if os.path.isdir(img) else []:
         if name.endswith(PICTURES):

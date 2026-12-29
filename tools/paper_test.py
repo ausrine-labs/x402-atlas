@@ -2,6 +2,7 @@
 """Tests for paper.py. Run: python3 tools/paper_test.py"""
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -46,6 +47,10 @@ class Source(unittest.TestCase):
             finally:
                 shutil.rmtree(d)
         self.assertEqual(load(lambda d: None)["notes"][0]["text"], "<p>x</p>")
+        for text in ("<p>x</p><script>1</script>", "<p>x</p>< SCRIPT src=x>", '<p onclick="x()">x</p>', '<a href="javascript:x()">x</a>'):
+            with self.assertRaises(ValueError) as c:              # a note's text can never run anything
+                load(lambda d: None, text)
+            self.assertIn("a-note: a note's text carries no script", str(c.exception))
         for change in (lambda d: d["notes"][0].update(slug="../x"), lambda d: d["notes"][0].update(slug="A Note"),
                        lambda d: d["notes"][0].update(kind="Opinion"), lambda d: d["notes"][0].update(date="22 December"),
                        lambda d: d["notes"][0].update(stand=""), lambda d: d["notes"][0].pop("title"),
@@ -128,6 +133,18 @@ class Pages(unittest.TestCase):
         self.assertNotIn("{root}", note)
         self.assertNotIn('class="by"', P.note_page(ROOT, dict(first, by=""), "x"))
         self.assertIn('<link rel="canonical" href="https://atlas.infoharmoni.com/notes/%s/">' % first["slug"], P.note_page(ROOT, first, "x"))
+
+    def test_a_note_page_loads_one_script_and_a_note_carries_none(self):
+        for n in self.data["notes"]:                                  # the shared chart file, and nothing else that runs
+            page = P.note_page(ROOT, n, n["text"])
+            self.assertEqual(re.findall(r"<script[^>]*>", page), ['<script src="%s/chart.js" defer>' % ROOT], n["slug"])
+        for page in (P.notes_index(ROOT, self.data), P.front(self.data, ROOT)):
+            self.assertNotIn("<script", page)
+        with open(os.path.join(SRC, "chart.js"), encoding="utf-8") as f:
+            js = f.read()
+        for gone in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Function(", "fetch(", "XMLHttpRequest",
+                     "import(", "http:", "https:", "cookie", "localStorage", "location"):
+            self.assertNotIn(gone, js)                                # it writes text and asks nothing of the network
 
 
 class Front(unittest.TestCase):
@@ -244,9 +261,14 @@ class Build(unittest.TestCase):
             page = self.read(d, rel.strip("/"), "index.html") if rel != "/" else self.read(d, "index.html")
             self.assertIn('<link rel="stylesheet" href="%s/paper.css">' % ROOT, page, rel)
             self.assertNotIn("{root}", page, rel)
+            if rel.startswith("notes/") and rel != "notes/":                       # a note page: the shared chart file, once
+                self.assertEqual(page.count(P.CHART % ROOT), 1, rel)
+                page = page.replace(P.CHART % ROOT, "")
             self.assertIsNone(talk_front.markup_problem(page), rel)
+            self.assertNotIn("<script", page, rel)
         self.assertIn(P.FRONT_MARK, self.read(d, "index.html"))
         self.assertEqual(self.read(d, "paper.css"), self.read(SRC, "paper.css"))
+        self.assertEqual(self.read(d, "chart.js"), self.read(SRC, "chart.js"))
         for f in data["featured"]:                                                 # every picture a card names is there
             with open(os.path.join(SRC, "img", f["image"]), "rb") as a, open(os.path.join(d, "notes", "img", f["image"]), "rb") as b:
                 self.assertEqual(a.read(), b.read())
