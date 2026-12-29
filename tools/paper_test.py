@@ -47,10 +47,25 @@ class Source(unittest.TestCase):
             finally:
                 shutil.rmtree(d)
         self.assertEqual(load(lambda d: None)["notes"][0]["text"], "<p>x</p>")
-        for text in ("<p>x</p><script>1</script>", "<p>x</p>< SCRIPT src=x>", '<p onclick="x()">x</p>', '<a href="javascript:x()">x</a>'):
-            with self.assertRaises(ValueError) as c:              # a note's text can never run anything
+        for text in ("<p>x</p><script>1</script>", "<p>x</p><SCRIPT src=x>", "<p>x</p><script\n>1</script>", '<p onclick="x()">x</p>', '<a href="javascript:x()">x</a>',
+                     "<p>x</p><img src=x onerror=alert(1) ", '<p>x</p><img src=x onerror=alert(1) title="',
+                     "<svg><style><img src=x onerror=alert(1)></style></svg>", "<!--><img src=x onerror=alert(1)>-->",
+                     "<!-- --!><img src=x onerror=alert(1)>-->", "<![CDATA[><img src=x onerror=alert(1)>]]>",
+                     "<style></style x><img src=x onerror=alert(1)></style>", '<svg><a xlink:href="javascript:x()">x</a></svg>',
+                     '<button formaction="javascript:x()">x</button>', '<link rel=stylesheet href=https://x.example/a.css>',
+                     "<style>@import url(https://x.example/a.css)</style>", '<img src="https://x.example/a.png">',
+                     '<p style="background:url(https://x.example/a)">x</p>', '<a href="data:text/html,x">x</a>',
+                     '<a href="vbscript:x">x</a>', '<a href=" javascript:x()">x</a>', '<a href="//x.example/">x</a>',
+                     '<p class="a" class="b">x</p>', '<iframe srcdoc="x"></iframe>', '<input type="image" src="{root}/notes/img/a.png">',
+                     "<p>x</p><?x ?>", "<math><mi>x</mi></math>", "<p>x</p><a href='https://x.example/'"):
+            with self.assertRaises(ValueError, msg=text) as c:    # a note's text can never run or fetch anything of its own
                 load(lambda d: None, text)
-            self.assertIn("a-note: a note's text carries no script", str(c.exception))
+            self.assertIn("a-note: a note's text may not hold", str(c.exception), text)
+        for text in ('<p style="margin-top:22px">x</p><span class="tr" data-tip="4 of 100 < 5"><i style="width:4.0%"></i></span>',
+                     '<a href="{root}/method/">m</a> <a href="#taught">t</a> <a href="https://openai.com/index/x-1/?a=b&amp;c=d">o</a>',
+                     '<img src="{root}/notes/img/a-b.png" alt="x" width="1200" height="675" loading="lazy">',
+                     '<input type="radio" name="pass" id="pass-a" checked><label for="pass-a">A</label><p>a &amp; b &lt;c&gt;</p>'):
+            self.assertEqual(load(lambda d: None, text)["notes"][0]["text"], text)
         for change in (lambda d: d["notes"][0].update(slug="../x"), lambda d: d["notes"][0].update(slug="A Note"),
                        lambda d: d["notes"][0].update(kind="Opinion"), lambda d: d["notes"][0].update(date="22 December"),
                        lambda d: d["notes"][0].update(stand=""), lambda d: d["notes"][0].pop("title"),
@@ -143,7 +158,8 @@ class Pages(unittest.TestCase):
         with open(os.path.join(SRC, "chart.js"), encoding="utf-8") as f:
             js = f.read()
         for gone in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Function(", "fetch(", "XMLHttpRequest",
-                     "import(", "http:", "https:", "cookie", "localStorage", "location"):
+                     "import(", "http:", "https:", "cookie", "localStorage", "location", "createElement(\"script", "createElement('script", ".src",
+                     "sendBeacon", "WebSocket", "EventSource", "Image(", "\"href\"", "'href'", "open("):
             self.assertNotIn(gone, js)                                # it writes text and asks nothing of the network
 
 

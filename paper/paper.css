@@ -138,9 +138,9 @@ figure.chart figcaption { font-weight:400; } figure.chart figcaption b { font-we
 .quotes .q p { margin:0; font-size:17px; line-height:1.5; } .quotes .q .who { font:600 14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; margin:0 0 4px; } .quotes .q .who span { font-weight:400; color:var(--soft); margin-left:8px; }
 
 /* chart.js: the tip, a marked row, the slider */
-.tip { position:absolute; z-index:5; max-width:280px; background:#1B2444; color:#fff; font:14px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif; padding:9px 12px; border-radius:4px; pointer-events:none; box-shadow:0 2px 10px rgba(27,36,68,.25); }
-.tip[hidden] { display:none; }
-.hb .tr[data-tip], .units i[data-tip] { cursor:help; } .hb .tr:focus-visible, .units i:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+div.tip[role="tooltip"] { position:absolute; z-index:5; max-width:280px; background:#1B2444; color:#fff; font:14px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif; padding:9px 12px; border-radius:4px; pointer-events:none; box-shadow:0 2px 10px rgba(27,36,68,.25); }
+div.tip[hidden] { display:none; }
+.hb [data-tip], .units i[data-tip] { cursor:pointer; } .hb .tr:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
 .hb .tr.on i { background:var(--gold); } .units i.on { outline:2px solid #1B2444; outline-offset:1px; }
 .hb .later { opacity:.22; } .hb .tr.now i { background:var(--gold); } .hb span, .hb .tr i { transition:opacity .15s, background-color .15s; }
 .stepper { margin:0 0 18px; font:14px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--soft); }

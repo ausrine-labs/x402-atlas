@@ -95,9 +95,47 @@ def notes_index(root, data):
                 body, "Notes")
 
 
-# The one script a note page loads: paper/chart.js, the same file for every note. A note's own text carries no script
-# (load refuses one), so what a note quotes from elsewhere can never run on the site.
+# The one script a note page loads: paper/chart.js, the same file for every note. A note's own text is held to the
+# short list below (text_problem), so a note cannot bring a script, a handler, a style sheet or a remote picture.
 CHART = '<script src="%s/chart.js" defer></script>'
+
+TEXT_TAGS = frozenset("a article b br details div figcaption figure h2 h3 i input label li ol p small span strong summary "
+                      "table tbody td th thead tr ul img em blockquote sup sub".split())
+TEXT_ATTRS = frozenset("class id href src alt width height loading style type name checked for title colspan rowspan open "
+                       "data-tip data-steps aria-label aria-hidden role".split())
+STYLE_OK = re.compile(r"(?:\s*(?:width|margin-top|margin-bottom)\s*:\s*\d+(?:\.\d+)?(?:px|%)\s*;?)+")
+HREF_OK = re.compile(r"(?:\{root\}/[a-z0-9/-]*|#[a-z0-9-]+|https://[^\s\"'<>`\\]+)")
+SRC_OK = re.compile(r"\{root\}/notes/img/[a-z0-9-]+\.(?:png|jpg|svg)")
+
+
+def text_problem(text):
+    """The first thing in a note's or page's own text that is not on the short list, or None. An allow-list on purpose:
+    what a parser and a browser read differently (comments, CDATA, raw-text tags, a tag left open) is refused outright."""
+    from html.parser import HTMLParser
+    for mark, name in (("<!", "a comment or declaration"), ("<?", "a processing instruction"), ("\x00", "a null byte")):
+        if mark in text:
+            return name
+    found = []
+
+    class T(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag not in TEXT_TAGS:
+                found.append("a <%s>" % tag)
+            seen = set()
+            for k, v in attrs:
+                v = v or ""
+                if k not in TEXT_ATTRS or k in seen:
+                    found.append("%s on <%s>" % (k, tag))
+                seen.add(k)
+                if (k == "style" and not STYLE_OK.fullmatch(v)) or (k == "href" and not HREF_OK.fullmatch(v)) \
+                        or (k == "src" and not SRC_OK.fullmatch(v)) or (k == "type" and v != "radio"):
+                    found.append("%s=\"%s\" on <%s>" % (k, v[:40], tag))
+        handle_startendtag = handle_starttag
+    t = T(convert_charrefs=False)
+    t.feed(text)
+    if t.rawdata.strip():                                     # a tag left open: the page's own markup would close it
+        found.append("a tag left open at the end")
+    return found[0] if found else None
 
 
 def note_page(root, n, text):
@@ -126,10 +164,9 @@ def load(src):
         day_words(n["date"])                                  # ValueError on a date that is not one
         with open(os.path.join(src, "notes", n["slug"] + ".html"), encoding="utf-8") as f:
             n["text"] = f.read()
-        import talk_front                                     # the same parser the published front page is held to
-        bad = "a <script>" if re.search(r"<\s*script", n["text"], re.I) else talk_front.markup_problem(n["text"])
+        bad = text_problem(n["text"])
         if bad:
-            raise ValueError("%s: a note's text carries no script (%s); figures use data-tip and data-steps" % (n["slug"], bad))
+            raise ValueError("%s: a note's text may not hold %s; figures use data-tip and data-steps" % (n["slug"], bad))
     if [n["date"] for n in data["notes"]] != sorted((n["date"] for n in data["notes"]), reverse=True):
         raise ValueError("notes must be listed newest first")
     for p in data.get("pages") or []:
@@ -137,6 +174,9 @@ def load(src):
             raise ValueError("a page needs a path, a title and a description")
         with open(os.path.join(src, os.path.basename(str(p.get("file")))), encoding="utf-8") as f:
             p["text"] = f.read()
+        bad = text_problem(p["text"])
+        if bad:
+            raise ValueError("%s: a page's text may not hold %s" % (p["path"], bad))
     for q in data.get("questions") or []:
         if not isinstance(q.get("q"), str):
             raise ValueError("a question needs its words")

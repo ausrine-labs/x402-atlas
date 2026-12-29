@@ -10,6 +10,8 @@
 (function () {
   "use strict";
   var doc = document, tip = null, shown = null;
+  if (doc.documentElement.getAttribute("data-chart")) return;          /* once a page */
+  doc.documentElement.setAttribute("data-chart", "1");
 
   function el(tag, cls, text) {
     var n = doc.createElement(tag);
@@ -54,6 +56,7 @@
   /* bar grids: a row is three cells in a flat grid; the whole row answers for the tip on its track */
   each(doc.querySelectorAll("figure.chart .hb"), function (hb) {
     var cells = hb.children;
+    if (cells.length % 3) return;                                       /* not label, track, value: leave it alone */
     for (var i = 0; i + 2 < cells.length; i += 3) {
       var row = [cells[i], cells[i + 1], cells[i + 2]], text = row[1].getAttribute("data-tip");
       if (!text) continue;
@@ -69,29 +72,31 @@
     var text = sq.getAttribute("data-tip") || sq.getAttribute("title");
     if (!text) return;
     sq.setAttribute("data-tip", text);
-    sq.removeAttribute("title");
-    sq.tabIndex = 0;
-    sq.setAttribute("role", "img");
-    sq.setAttribute("aria-label", text);
+    sq.removeAttribute("title");                                        /* the key under the squares says the same in words */
   });
 
-  doc.addEventListener("mouseover", function (e) { var t = target(e); if (t) show(t); else hide(); });
+  function held() { return shown && doc.activeElement === (shown._anchor || shown); }   /* shown by the keyboard */
+  doc.addEventListener("mouseover", function (e) {
+    var t = target(e);
+    if (t) show(t);
+    else if (shown && e.target === (shown._anchor || shown).parentNode) return;        /* the gap between a row's cells */
+    else if (!held()) hide();
+  });
   doc.addEventListener("focusin", function (e) { var t = target(e); if (t) show(t); else hide(); });
-  doc.addEventListener("click", function (e) { var t = target(e); if (t && t !== shown) show(t); else if (!t) hide(); });
-  doc.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
-  window.addEventListener("scroll", hide, { passive: true });
+  doc.addEventListener("focusout", hide);
+  doc.addEventListener("click", function (e) { var t = target(e); if (t) show(t); else hide(); });
+  doc.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Esc") hide(); });
   window.addEventListener("resize", hide);
 
   /* sliders: step through a bar grid's rows in order; rows after the chosen one fade */
   each(doc.querySelectorAll("figure.chart .hb[data-steps]"), function (hb, k) {
     var cells = hb.children, n = Math.floor(cells.length / 3);
-    if (n < 2) return;
+    if (n < 2 || cells.length % 3) return;
     var box = el("div", "stepper"), id = "chart-steps-" + k;
     var label = el("label", null, hb.getAttribute("data-steps"));
     var input = el("input"), now = el("p", "now"), big = el("b"), what = el("span");
     label.htmlFor = id;
     input.type = "range"; input.id = id; input.min = "1"; input.max = String(n); input.step = "1"; input.value = String(n);
-    now.setAttribute("aria-live", "polite");
     now.appendChild(big); now.appendChild(what);
     box.appendChild(label); box.appendChild(input); box.appendChild(now);
     hb.parentNode.insertBefore(box, hb);
