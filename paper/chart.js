@@ -75,12 +75,16 @@
     sq.removeAttribute("title");                                        /* the key under the squares says the same in words */
   });
 
-  function held() { return shown && doc.activeElement === (shown._anchor || shown); }   /* shown by the keyboard */
+  function focused() {                                                 /* the track the keyboard is on, if any */
+    var a = doc.activeElement;
+    return a && a.closest && a.getAttribute("data-tip") && a.closest("figure.chart") ? a : null;
+  }
   doc.addEventListener("mouseover", function (e) {
-    var t = target(e);
+    var t = target(e), f;
     if (t) show(t);
     else if (shown && e.target === (shown._anchor || shown).parentNode) return;        /* the gap between a row's cells */
-    else if (!held()) hide();
+    else if ((f = focused())) { if (shown !== f) show(f); }                            /* the pointer left: back to the focused one */
+    else hide();
   });
   doc.addEventListener("focusin", function (e) { var t = target(e); if (t) show(t); else hide(); });
   doc.addEventListener("focusout", hide);

@@ -99,43 +99,48 @@ def notes_index(root, data):
 # short list below (text_problem), so a note cannot bring a script, a handler, a style sheet or a remote picture.
 CHART = '<script src="%s/chart.js" defer></script>'
 
-TEXT_TAGS = frozenset("a article b br details div figcaption figure h2 h3 i input label li ol p small span strong summary "
-                      "table tbody td th thead tr ul img em blockquote sup sub".split())
+TEXT_TAGS = frozenset("a article b br details div figcaption figure h2 h3 h4 i input label li ol p small span strong summary "
+                      "table tbody td th thead tr ul img em blockquote sup sub hr code cite abbr caption time del".split())
 TEXT_ATTRS = frozenset("class id href src alt width height loading style type name checked for title colspan rowspan open "
-                       "data-tip data-steps aria-label aria-hidden role".split())
-STYLE_OK = re.compile(r"(?:\s*(?:width|margin-top|margin-bottom)\s*:\s*\d+(?:\.\d+)?(?:px|%)\s*;?)+")
-HREF_OK = re.compile(r"(?:\{root\}/[a-z0-9/-]*|#[a-z0-9-]+|https://[^\s\"'<>`\\]+)")
+                       "data-tip data-steps aria-label aria-hidden role lang scope start".split())
+STYLE_OK = re.compile(r"(?:\s*(?:width|margin-top|margin-bottom)\s*:\s*\d+(?:\.\d+)?(?:px|%)?\s*;?)+")
+HREF_OK = re.compile(r"(?:\{root\}/(?:[a-z0-9-]+/)*(?:#[a-z0-9-]+)?|#[a-z0-9-]+|https://[^\s\"'<>`\\]+)")
 SRC_OK = re.compile(r"\{root\}/notes/img/[a-z0-9-]+\.(?:png|jpg|svg)")
+# A tag as this site writes it and nothing looser: a lowercase name, then attributes as name="value" (or a bare name),
+# one plain space before each, double quotes, no < or > inside a value. Read by this pattern and not by a parser, so
+# what we accept is what any browser reads.
+TEXT_TAG = re.compile(r'<(/?)([a-z][a-z0-9]*)((?: [a-z][a-z0-9-]*(?:="[^"<>]*")?)*)>')
+TEXT_ATTR = re.compile(r' ([a-z][a-z0-9-]*)(?:="([^"<>]*)")?')
 
 
 def text_problem(text):
-    """The first thing in a note's or page's own text that is not on the short list, or None. An allow-list on purpose:
-    what a parser and a browser read differently (comments, CDATA, raw-text tags, a tag left open) is refused outright."""
-    from html.parser import HTMLParser
-    for mark, name in (("<!", "a comment or declaration"), ("<?", "a processing instruction"), ("\x00", "a null byte")):
-        if mark in text:
-            return name
-    found = []
-
-    class T(HTMLParser):
-        def handle_starttag(self, tag, attrs):
-            if tag not in TEXT_TAGS:
-                found.append("a <%s>" % tag)
-            seen = set()
-            for k, v in attrs:
-                v = v or ""
-                if k not in TEXT_ATTRS or k in seen:
-                    found.append("%s on <%s>" % (k, tag))
-                seen.add(k)
-                if (k == "style" and not STYLE_OK.fullmatch(v)) or (k == "href" and not HREF_OK.fullmatch(v)) \
-                        or (k == "src" and not SRC_OK.fullmatch(v)) or (k == "type" and v != "radio"):
-                    found.append("%s=\"%s\" on <%s>" % (k, v[:40], tag))
-        handle_startendtag = handle_starttag
-    t = T(convert_charrefs=False)
-    t.feed(text)
-    if t.rawdata.strip():                                     # a tag left open: the page's own markup would close it
-        found.append("a tag left open at the end")
-    return found[0] if found else None
+    """The first thing in a note's or page's own text that is not on the short list, or None. An allow-list on purpose,
+    and strict about spelling: every < must open a tag written exactly as TEXT_TAG says."""
+    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\x85\u2028\u2029]", text):
+        return "a control character"
+    at = text.find("<")
+    while at != -1:
+        m = TEXT_TAG.match(text, at)
+        if not m:
+            return "a < that does not open a plainly written tag (%s)" % text[at:at + 24].replace("\n", " ")
+        closing, tag, rest = m.groups()
+        if tag not in TEXT_TAGS:
+            return "a <%s>" % tag
+        if closing and rest:
+            return "attributes on </%s>" % tag
+        seen = {}
+        for k, v in TEXT_ATTR.findall(rest):
+            v = html.unescape(v)
+            if k not in TEXT_ATTRS or k in seen or (k == "name" and tag != "input"):
+                return "%s on <%s>" % (k, tag)
+            seen[k] = v
+            if (k == "style" and not STYLE_OK.fullmatch(v)) or (k == "href" and not HREF_OK.fullmatch(v)) \
+                    or (k == "src" and not SRC_OK.fullmatch(v)) or re.search(r"[\x00-\x1f\x7f]", v):
+                return "%s=\"%s\" on <%s>" % (k, v[:40], tag)
+        if tag == "input" and not closing and seen.get("type") != "radio":
+            return "an <input> that is not a radio button"
+        at = text.find("<", m.end())
+    return None
 
 
 def note_page(root, n, text):

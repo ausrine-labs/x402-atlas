@@ -57,11 +57,19 @@ class Source(unittest.TestCase):
                      '<p style="background:url(https://x.example/a)">x</p>', '<a href="data:text/html,x">x</a>',
                      '<a href="vbscript:x">x</a>', '<a href=" javascript:x()">x</a>', '<a href="//x.example/">x</a>',
                      '<p class="a" class="b">x</p>', '<iframe srcdoc="x"></iframe>', '<input type="image" src="{root}/notes/img/a.png">',
-                     "<p>x</p><?x ?>", "<math><mi>x</mi></math>", "<p>x</p><a href='https://x.example/'"):
+                     "<p>x</p><?x ?>", "<math><mi>x</mi></math>", "<p>x</p><a href='https://x.example/'",
+                     '<details open title=="a ontoggle=alert(1) b">x</details>', '<img alt=="a src=x onerror=alert(1) b">',
+                     '<a title=="a href=javascript:alert(1) b">go</a>', '<details open title=\xa0"a ontoggle=alert(1) b">x</details>',
+                     '<details open title=\x0b"a ontoggle=alert(1) b">x</details>', '<details open title=\x1c"a ontoggle=alert(1) b">x</details>',
+                     '<details open title=\x85"a ontoggle=alert(1) b">x</details>', '<details open title=\u2028"a ontoggle=alert(1) b">x</details>',
+                     '<img name="querySelectorAll" src="{root}/notes/img/x.png" alt="">', "<P>x</P>", "<p  class=\"a\">x</p>",
+                     "<p class='a'>x</p>", "<p class=a>x</p>", "<br/>", "<p\nclass=\"a\">x</p>", '<a href="&#106;avascript:x()">x</a>',
+                     '<a href="{root}/../x/">x</a>', '<input name="q">', "<p>1 < 2</p>", '<p title="a>b">x</p>'):
             with self.assertRaises(ValueError, msg=text) as c:    # a note's text can never run or fetch anything of its own
                 load(lambda d: None, text)
             self.assertIn("a-note: a note's text may not hold", str(c.exception), text)
-        for text in ('<p style="margin-top:22px">x</p><span class="tr" data-tip="4 of 100 < 5"><i style="width:4.0%"></i></span>',
+        for text in ('<p style="margin-top:22px">x</p><span class="tr" data-tip="4 of 100, “love you”"><i style="width:0"></i></span>',
+                     '<p lang="lt">R&#D, AT&T, 2 > 1, 1 &lt; 2</p><a href="{root}/notes/a-note/#fig-1">f</a><hr>',
                      '<a href="{root}/method/">m</a> <a href="#taught">t</a> <a href="https://openai.com/index/x-1/?a=b&amp;c=d">o</a>',
                      '<img src="{root}/notes/img/a-b.png" alt="x" width="1200" height="675" loading="lazy">',
                      '<input type="radio" name="pass" id="pass-a" checked><label for="pass-a">A</label><p>a &amp; b &lt;c&gt;</p>'):
