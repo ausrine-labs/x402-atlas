@@ -64,7 +64,9 @@ class Source(unittest.TestCase):
                      '<details open title=\x85"a ontoggle=alert(1) b">x</details>', '<details open title=\u2028"a ontoggle=alert(1) b">x</details>',
                      '<img name="querySelectorAll" src="{root}/notes/img/x.png" alt="">', "<P>x</P>", "<p  class=\"a\">x</p>",
                      "<p class='a'>x</p>", "<p class=a>x</p>", "<br/>", "<p\nclass=\"a\">x</p>", '<a href="&#106;avascript:x()">x</a>',
-                     '<a href="{root}/../x/">x</a>', '<input name="q">', "<p>1 < 2</p>", '<p title="a>b">x</p>'):
+                     '<a href="{root}/../x/">x</a>', '<input name="q">', "<p>1 < 2</p>", '<p title="a>b">x</p>',
+                     '<a href="{root}&#1;/method/">x</a>', '<img src="&#127;{root}/notes/img/a.png" alt="">',
+                     '<a href="https://op&#x1;enai.com/">x</a>', '<img src="{&#1;root}/notes/img/a.png" alt="">'):
             with self.assertRaises(ValueError, msg=text) as c:    # a note's text can never run or fetch anything of its own
                 load(lambda d: None, text)
             self.assertIn("a-note: a note's text may not hold", str(c.exception), text)

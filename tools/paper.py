@@ -130,6 +130,8 @@ def text_problem(text):
             return "attributes on </%s>" % tag
         seen = {}
         for k, v in TEXT_ATTR.findall(rest):
+            if "&#" in v and k in ("href", "src", "style"):   # a numbered character here is read one way by us, another by a browser
+                return "a numbered character in %s on <%s>" % (k, tag)
             v = html.unescape(v)
             if k not in TEXT_ATTRS or k in seen or (k == "name" and tag != "input"):
                 return "%s on <%s>" % (k, tag)

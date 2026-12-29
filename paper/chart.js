@@ -9,7 +9,7 @@
    it asks nothing of the network. */
 (function () {
   "use strict";
-  var doc = document, tip = null, shown = null;
+  var doc = document, tip = null, shown = null, dismissed = null;      /* dismissed: the focused track whose tip was closed */
   if (doc.documentElement.getAttribute("data-chart")) return;          /* once a page */
   doc.documentElement.setAttribute("data-chart", "1");
 
@@ -83,14 +83,15 @@
     var t = target(e), f;
     if (t) show(t);
     else if (shown && e.target === (shown._anchor || shown).parentNode) return;        /* the gap between a row's cells */
-    else if ((f = focused())) { if (shown !== f) show(f); }                            /* the pointer left: back to the focused one */
+    else if ((f = focused()) && f !== dismissed) { if (shown !== f) show(f); }         /* the pointer left: back to the focused one */
     else hide();
   });
-  doc.addEventListener("focusin", function (e) { var t = target(e); if (t) show(t); else hide(); });
+  function close() { dismissed = focused(); hide(); }                  /* closed on purpose: stays closed until focus moves */
+  doc.addEventListener("focusin", function (e) { var t = target(e); dismissed = null; if (t) show(t); else hide(); });
   doc.addEventListener("focusout", hide);
   doc.addEventListener("click", function (e) { var t = target(e); if (t) show(t); else hide(); });
-  doc.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Esc") hide(); });
-  window.addEventListener("resize", hide);
+  doc.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Esc") close(); });
+  window.addEventListener("resize", close);
 
   /* sliders: step through a bar grid's rows in order; rows after the chosen one fade */
   each(doc.querySelectorAll("figure.chart .hb[data-steps]"), function (hb, k) {
