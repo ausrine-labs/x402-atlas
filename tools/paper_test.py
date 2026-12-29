@@ -2,6 +2,7 @@
 """Tests for paper.py. Run: python3 tools/paper_test.py"""
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -46,6 +47,35 @@ class Source(unittest.TestCase):
             finally:
                 shutil.rmtree(d)
         self.assertEqual(load(lambda d: None)["notes"][0]["text"], "<p>x</p>")
+        for text in ("<p>x</p><script>1</script>", "<p>x</p><SCRIPT src=x>", "<p>x</p><script\n>1</script>", '<p onclick="x()">x</p>', '<a href="javascript:x()">x</a>',
+                     "<p>x</p><img src=x onerror=alert(1) ", '<p>x</p><img src=x onerror=alert(1) title="',
+                     "<svg><style><img src=x onerror=alert(1)></style></svg>", "<!--><img src=x onerror=alert(1)>-->",
+                     "<!-- --!><img src=x onerror=alert(1)>-->", "<![CDATA[><img src=x onerror=alert(1)>]]>",
+                     "<style></style x><img src=x onerror=alert(1)></style>", '<svg><a xlink:href="javascript:x()">x</a></svg>',
+                     '<button formaction="javascript:x()">x</button>', '<link rel=stylesheet href=https://x.example/a.css>',
+                     "<style>@import url(https://x.example/a.css)</style>", '<img src="https://x.example/a.png">',
+                     '<p style="background:url(https://x.example/a)">x</p>', '<a href="data:text/html,x">x</a>',
+                     '<a href="vbscript:x">x</a>', '<a href=" javascript:x()">x</a>', '<a href="//x.example/">x</a>',
+                     '<p class="a" class="b">x</p>', '<iframe srcdoc="x"></iframe>', '<input type="image" src="{root}/notes/img/a.png">',
+                     "<p>x</p><?x ?>", "<math><mi>x</mi></math>", "<p>x</p><a href='https://x.example/'",
+                     '<details open title=="a ontoggle=alert(1) b">x</details>', '<img alt=="a src=x onerror=alert(1) b">',
+                     '<a title=="a href=javascript:alert(1) b">go</a>', '<details open title=\xa0"a ontoggle=alert(1) b">x</details>',
+                     '<details open title=\x0b"a ontoggle=alert(1) b">x</details>', '<details open title=\x1c"a ontoggle=alert(1) b">x</details>',
+                     '<details open title=\x85"a ontoggle=alert(1) b">x</details>', '<details open title=\u2028"a ontoggle=alert(1) b">x</details>',
+                     '<img name="querySelectorAll" src="{root}/notes/img/x.png" alt="">', "<P>x</P>", "<p  class=\"a\">x</p>",
+                     "<p class='a'>x</p>", "<p class=a>x</p>", "<br/>", "<p\nclass=\"a\">x</p>", '<a href="&#106;avascript:x()">x</a>',
+                     '<a href="{root}/../x/">x</a>', '<input name="q">', "<p>1 < 2</p>", '<p title="a>b">x</p>',
+                     '<a href="{root}&#1;/method/">x</a>', '<img src="&#127;{root}/notes/img/a.png" alt="">',
+                     '<a href="https://op&#x1;enai.com/">x</a>', '<img src="{&#1;root}/notes/img/a.png" alt="">'):
+            with self.assertRaises(ValueError, msg=text) as c:    # a note's text can never run or fetch anything of its own
+                load(lambda d: None, text)
+            self.assertIn("a-note: a note's text may not hold", str(c.exception), text)
+        for text in ('<p style="margin-top:22px">x</p><span class="tr" data-tip="4 of 100, “love you”"><i style="width:0"></i></span>',
+                     '<p lang="lt">R&#D, AT&T, 2 > 1, 1 &lt; 2</p><a href="{root}/notes/a-note/#fig-1">f</a><hr>',
+                     '<a href="{root}/method/">m</a> <a href="#taught">t</a> <a href="https://openai.com/index/x-1/?a=b&amp;c=d">o</a>',
+                     '<img src="{root}/notes/img/a-b.png" alt="x" width="1200" height="675" loading="lazy">',
+                     '<input type="radio" name="pass" id="pass-a" checked><label for="pass-a">A</label><p>a &amp; b &lt;c&gt;</p>'):
+            self.assertEqual(load(lambda d: None, text)["notes"][0]["text"], text)
         for change in (lambda d: d["notes"][0].update(slug="../x"), lambda d: d["notes"][0].update(slug="A Note"),
                        lambda d: d["notes"][0].update(kind="Opinion"), lambda d: d["notes"][0].update(date="22 December"),
                        lambda d: d["notes"][0].update(stand=""), lambda d: d["notes"][0].pop("title"),
@@ -128,6 +158,19 @@ class Pages(unittest.TestCase):
         self.assertNotIn("{root}", note)
         self.assertNotIn('class="by"', P.note_page(ROOT, dict(first, by=""), "x"))
         self.assertIn('<link rel="canonical" href="https://atlas.infoharmoni.com/notes/%s/">' % first["slug"], P.note_page(ROOT, first, "x"))
+
+    def test_a_note_page_loads_one_script_and_a_note_carries_none(self):
+        for n in self.data["notes"]:                                  # the shared chart file, and nothing else that runs
+            page = P.note_page(ROOT, n, n["text"])
+            self.assertEqual(re.findall(r"<script[^>]*>", page), ['<script src="%s/chart.js" defer>' % ROOT], n["slug"])
+        for page in (P.notes_index(ROOT, self.data), P.front(self.data, ROOT)):
+            self.assertNotIn("<script", page)
+        with open(os.path.join(SRC, "chart.js"), encoding="utf-8") as f:
+            js = f.read()
+        for gone in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Function(", "fetch(", "XMLHttpRequest",
+                     "import(", "http:", "https:", "cookie", "localStorage", "location", "createElement(\"script", "createElement('script", ".src",
+                     "sendBeacon", "WebSocket", "EventSource", "Image(", "\"href\"", "'href'", "open("):
+            self.assertNotIn(gone, js)                                # it writes text and asks nothing of the network
 
 
 class Front(unittest.TestCase):
@@ -244,9 +287,14 @@ class Build(unittest.TestCase):
             page = self.read(d, rel.strip("/"), "index.html") if rel != "/" else self.read(d, "index.html")
             self.assertIn('<link rel="stylesheet" href="%s/paper.css">' % ROOT, page, rel)
             self.assertNotIn("{root}", page, rel)
+            if rel.startswith("notes/") and rel != "notes/":                       # a note page: the shared chart file, once
+                self.assertEqual(page.count(P.CHART % ROOT), 1, rel)
+                page = page.replace(P.CHART % ROOT, "")
             self.assertIsNone(talk_front.markup_problem(page), rel)
+            self.assertNotIn("<script", page, rel)
         self.assertIn(P.FRONT_MARK, self.read(d, "index.html"))
         self.assertEqual(self.read(d, "paper.css"), self.read(SRC, "paper.css"))
+        self.assertEqual(self.read(d, "chart.js"), self.read(SRC, "chart.js"))
         for f in data["featured"]:                                                 # every picture a card names is there
             with open(os.path.join(SRC, "img", f["image"]), "rb") as a, open(os.path.join(d, "notes", "img", f["image"]), "rb") as b:
                 self.assertEqual(a.read(), b.read())
