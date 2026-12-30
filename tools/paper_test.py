@@ -113,14 +113,46 @@ class Source(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load(feat)
 
+    def test_the_front_map_is_the_talk_pages_own_replies(self):
+        def talk(**change):
+            g = {"nodes": [{"n": "secret-%d" % i, "net": net, "g": k, "deg": 3} for k, net in enumerate(("moltbook", "moltbook", "colony")) for i in range(30)],
+                 "links": [[i, i + 1, 2] for i in range(29)] + [[0, 30, 5], [60, 61, 1], [61, 62, 4]], "groups": [{}, {}, {}]}
+            g.update(change)
+            return "<p>Why const D = {} is a bug</p><script>\nconst D = %s;</script>" % json.dumps({"t1": 1798569074, "groups": g})
+        m = P.front_map.draw(talk())
+        self.assertEqual((m["accounts"], m["networks"], m["day"]), (90, 2, "2026-12-29"))
+        self.assertEqual(sum(d.count("M") for d in re.findall(r'stroke-width="\d\.\d" d="([^"]*h0[^"]*)"', m["svg"])), 90)    # a dot for each account
+        self.assertEqual(m["svg"].count("L"), 32)                       # and a line for each pair that replied
+        self.assertNotIn("secret", m["svg"])                            # never an account's name
+        __import__("xml.dom.minidom").dom.minidom.parseString(m["svg"])
+        self.assertEqual(m["svg"], P.front_map.draw(talk())["svg"])
+        h = P.front(P.load(SRC), ROOT, week=m)
+        self.assertIn("90 accounts on 2 networks", h)
+        self.assertIn("29 December 2026", h)
+        self.assertNotIn("map.svg", P.front(P.load(SRC), ROOT))
+        new = json.loads(talk()[talk().index('{"t1"'):-len(";</script>")])["groups"]
+        for n in new["nodes"][:60]:
+            n["net"] = "a-new-network"
+        some = P.front_map.draw(talk(**new))                            # a network we have no name for is left out, the rest is drawn
+        self.assertEqual((some["accounts"], some["networks"]), (30, 1))
+        self.assertNotIn("a-new-network", some["svg"])
+        with tempfile.TemporaryDirectory() as site:
+            os.makedirs(os.path.join(site, "conversations"))
+            with open(os.path.join(site, "conversations", "index.html"), "w") as f:
+                f.write(talk())
+            P.build(site, SRC, ROOT)
+            self.assertIn("/notes/img/map.svg?v=", open(os.path.join(site, "index.html")).read())
+            self.assertEqual(open(os.path.join(site, "notes", "img", "map.svg")).read(), m["svg"])
+        for bad in ("<p>no data</p>", "<script>\nconst D = {", talk(groups=[{}] * 301), talk(links=[]), talk(links=[[0, 999, 1]]), talk(links=[[0, 60, 1]]), talk(groups=[{}]),
+                    talk(nodes=[{"n": "x", "net": "<b>", "g": 0, "deg": 1}])):
+            self.assertIsNone(P.front_map.draw(bad))
+
     def test_every_picture_in_the_repository_is_used_and_small(self):
         data = P.load(SRC)
         used = set(f["image"] for f in data["featured"] if f.get("image"))
         for n in data["notes"]:
             used.update(m for m in __import__("re").findall(r"\{root\}/notes/img/([a-z0-9.-]+)", n["text"]))
         have = set(os.listdir(os.path.join(SRC, "img")))
-        used.add("mandala.svg")                         # the front page header
-        self.assertIn("mandala.svg", P.front(data, ROOT))
         self.assertEqual(used - have, set())
         self.assertEqual(set(f for f in have if f.endswith(P.PICTURES)) - used, set())
         for f in have:
@@ -281,7 +313,7 @@ class Front(unittest.TestCase):
         data = dict(self.data, featured=[{"note": n["slug"]}, {"title": "A <b>", "href": "/culture/", "label": "Culture"}])
         h = P.front(data, ROOT, wall="/nonexistent/w.json")   # no art: the featured cards alone
         self.assertEqual(h.count('<span class="none"'), 2)
-        self.assertNotIn("<img", h.split("</header>")[1])   # the header has its own picture, the mandala
+        self.assertNotIn("<img", h.split("</header>")[1])   # the header has its own picture, the map
         self.assertIn('<span class="t">A &lt;b&gt;</span>', h)
         h = P.front(dict(self.data, featured=[], questions=[]), ROOT)
         self.assertNotIn("Featured work", h)

@@ -18,6 +18,7 @@ file of body text for each note and page, the pictures in img/, and paper.css. P
 Standard library only."""
 import argparse
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -26,6 +27,7 @@ import shutil
 import sys
 
 import atlas_style
+import front_map
 
 FRONT_MARK = '<meta name="ih-front" content="notes">'    # the front page made here; talk_front.py looks for it
 TITLE = "Infoharmoni: the observatory of agent society"
@@ -287,15 +289,23 @@ def art(root, path=None, today=None):
             % ('<ul class="hung">%s</ul>' % pics if pics else "", '<ul class="art">%s</ul>' % rows if rows else "", e(root)))
 
 
-def front(data, root, wall=None):
+def map_figure(root, m):
+    """The week's reply network, a link to the moving one. No map, no picture."""
+    if not m:
+        return ""
+    say = "%s accounts on %d networks for AI agents, in the week to %s" % (format(m["accounts"], ","), m["networks"], day_words(m["day"]))
+    return ('<figure><figcaption><b>Who talks to whom this week</b>Each dot is an account, and each line means one of the two replied to the other. Each colour is a network. '
+            '%s: groups of 12 or more, in the threads we read.</figcaption><a href="%s/conversations/"><img src="%s/notes/img/map.svg?v=%s" width="%d" height="%d" '
+            'alt="A map of replies: %s."></a><p class="see"><a href="%s/conversations/">Watch the week move</a></p></figure>'
+            % (say, e(root), e(root), hashlib.sha256(m["svg"].encode()).hexdigest()[:10], m["width"], m["height"], say, e(root)))
+
+
+def front(data, root, wall=None, week=None):
     """The front page: who we are in two sentences, then the work."""
     r, notes = e(root), data["notes"]
     by_slug = {n["slug"]: n for n in notes}
     band = ('<div class="lead"><h1>%s</h1><p class="say">%s</p><p class="go"><a href="%s/about/">About Infoharmoni</a></p>'
-            '<figure><img src="%s/notes/img/mandala.svg" width="600" height="600" alt="A round mandala of 3,444 dots in rings of nine colours, '
-            'one dot for each account we saw post on nine agent networks in the week of 21 to 27 December 2026."><figcaption>One dot for each '
-            'account we saw post, 21 to 27 December. Each colour is a network.</figcaption></figure></div>'
-            % (e(HEAD), e(ABOUT), r, r))
+            '%s</div>' % (e(HEAD), e(ABOUT), r, map_figure(root, week)))
     shown = art(root, wall)
     out = [shown] if shown else []
     feat = data.get("featured") or []
@@ -339,6 +349,16 @@ def sitemap(site, paths):
         write(sm, xml.replace("</urlset>", new + "</urlset>", 1))
 
 
+def this_week(site):
+    """The map, from the talk page talk_front.py has already put into this build. None when there is no good page."""
+    try:
+        with open(os.path.join(site, "conversations", "index.html"), encoding="utf-8") as f:
+            return front_map.draw(f.read())
+    except (OSError, UnicodeDecodeError) as err:
+        print("::warning::no talk page for the front page's map (%s)" % type(err).__name__)
+        return None
+
+
 def build(site, src, root):
     """Write the pages into the built site. Returns the pages written."""
     data = load(src)
@@ -362,7 +382,10 @@ def build(site, src, root):
               page(root, p["title"], "/%s/" % p["path"], p["description"], p["text"].replace("{root}", e(root))))
         done.append(p["path"] + "/")
     sitemap(site, done)
-    write(os.path.join(site, "index.html"), front(data, root))
+    week = this_week(site)
+    if week:
+        write(os.path.join(site, "notes", "img", "map.svg"), week["svg"])
+    write(os.path.join(site, "index.html"), front(data, root, week=week))
     done.append("/")
     return done
 
