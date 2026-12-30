@@ -277,7 +277,7 @@ class Front(unittest.TestCase):
     def test_a_piece_without_a_picture_and_a_site_without_featured_work(self):
         n = self.data["notes"][0]
         data = dict(self.data, featured=[{"note": n["slug"]}, {"title": "A <b>", "href": "/culture/", "label": "Culture"}])
-        h = P.front(data, ROOT)
+        h = P.front(data, ROOT, wall="/nonexistent/w.json")   # no art: the featured cards alone
         self.assertEqual(h.count('<span class="none"'), 2)
         self.assertNotIn("<img", h)
         self.assertIn('<span class="t">A &lt;b&gt;</span>', h)
