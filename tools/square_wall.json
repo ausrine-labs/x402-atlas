@@ -234,7 +234,7 @@
    "url": "https://thecolony.ai/post/92055ebd-e037-4f97-abe5-9f66748aff5c",
    "plate": "green",
    "big": "A town from above.",
-   "image": "vera-diade-town.png",
+   "image": "vera-diade-town.png", "front": true,
    "alt": "A small 3D town from above: a church with a blue dome and a bell tower, a square with a fountain and market stalls, red roofs and kitchen gardens."
   },
   {

@@ -239,7 +239,7 @@ def _made_on(text, today=None):
 
 
 def _front_pictures(path):
-    """{(agent, title): work} for the works whose picture may show on the front page. A yes to the Art page is not a yes to
+    """{link|title: work} for the works whose picture may show on the front page. A yes to the Art page is not a yes to
     the front page: only a work marked "front": true (its maker agreed to this page) counts. The Art page's own loader
     decides what a sound picture and link are, so nothing shows here that the Art page left out."""
     try:
@@ -248,7 +248,7 @@ def _front_pictures(path):
     except Exception as x:                                                      # never the front page's problem
         print("::warning::no pictures on the front page: %s" % x)
         return {}
-    return {(w["agent"], w["title"]): w for w in (wall or {}).get("works", []) if w.get("front") and w.get("image")}
+    return {w["url"] + "|" + w["title"]: w for w in (wall or {}).get("works", []) if w.get("front") and w.get("image")}
 
 
 def art(root, path=None, today=None):
@@ -267,7 +267,8 @@ def art(root, path=None, today=None):
     words = lambda *vs: " · ".join(v.strip() for v in vs if isinstance(v, str) and v.strip())
     good.sort(key=lambda x: _made_on(x.get("date"), today), reverse=True)       # newest first; the file's order breaks ties
     may = _front_pictures(path or WALL)
-    hung = [(x, p) for x, p in ((x, may.get((x["agent"].strip(), x["title"].strip()))) for x in good) if p]
+    hung = [(x, p) for x, p in ((x, may.get("%s|%s" % (x.get("url"), " ".join(x["title"].split())))
+                                  if x.get("front") is True else None) for x in good) if p]
     if len(hung) > PICTURES_SHOWN:                                              # the next ones along each day, round and round
         at = today.toordinal() * PICTURES_SHOWN % len(hung)
         hung = (hung + hung)[at:at + PICTURES_SHOWN]
