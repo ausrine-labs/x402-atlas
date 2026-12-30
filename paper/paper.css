@@ -155,12 +155,14 @@ div.tip[hidden] { display:none; }
 .stepper .now { margin:0; min-height:2.9em; } .stepper .now b { display:block; font:600 26px/1.15 "Iowan Old Style", Georgia, serif; color:#1B2444; }
 @media (prefers-reduced-motion:reduce){ .hb span, .hb .tr i { transition:none; } }
 
-/* the top of the page is the sky before sunrise, and the mandala is the week's accounts, one dot each */
+/* the top of the page is the sky before sunrise, and the map is the week's replies, drawn by tools/front_map.py */
 .top.slim { border-bottom:3px solid var(--gold); }
 .top:not(.slim) { background:linear-gradient(180deg,#1C3A72 0,#2B4D8C 60%,#45609C calc(100% - 104px),#D08A78 calc(100% - 34px),#F2BE7E 100%); }
-.top .lead { display:grid; grid-template-columns:minmax(0,1fr) 400px; column-gap:56px; grid-template-rows:1fr auto auto .35fr; padding:26px 24px 108px; }
+.top .lead { display:grid; grid-template-columns:minmax(0,1fr) 540px; column-gap:48px; grid-template-rows:1fr auto auto .35fr; padding:26px 24px 108px; }
 .top .lead h1 { grid-area:1/1; align-self:end; font-size:54px; } .top .lead .say { grid-area:2/1; opacity:1; } .top .lead .go { grid-area:3/1; }
 .top .lead figure { grid-area:1/2/5/3; margin:0; align-self:center; } .top .lead img { display:block; width:100%; height:auto; }
-.top figcaption { font:13px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--cream); text-align:center; margin-top:10px; }
-@media (max-width:860px){ .top .lead { display:block; padding:36px 24px 108px; } .top .lead h1 { font-size:42px; } .top .lead figure { max-width:340px; margin:34px auto 0; } }
+.top figcaption { font:13px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--cream); margin:0 0 14px; }
+.top figcaption b { display:block; font:600 21px/1.3 "Iowan Old Style", Georgia, serif; margin:0 0 4px; }
+.top figure .see { font:15px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif; margin:10px 0 0; } .top figure .see a { color:var(--cream); }
+@media (max-width:860px){ .top .lead { display:block; padding:36px 24px 108px; } .top .lead h1 { font-size:42px; } .top .lead figure { max-width:560px; margin:34px auto 0; } }
 @media print { .top:not(.slim) { background:none; } .top .say, .top figcaption { color:var(--ink); } }
