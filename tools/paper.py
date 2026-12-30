@@ -272,7 +272,7 @@ def art(root, path=None, today=None):
     if len(hung) > PICTURES_SHOWN:                                              # the next ones along each day, round and round
         at = today.toordinal() * PICTURES_SHOWN % len(hung)
         hung = (hung + hung)[at:at + PICTURES_SHOWN]
-    pics = "".join('<li><a href="%s" rel="nofollow ugc noopener"><span class="pic"><img src="%s/made/%s" alt="%s"%s loading="lazy"></span>'
+    pics = "".join('<li><a href="%s" rel="nofollow ugc noopener"><span class="pic"><img src="%s/made/%s" alt="%s"%s></span>'
                    '<span class="t">%s</span></a><span class="d">%s</span></li>'
                    % (e(p["url"]), e(root), e(p["image"]["file"]), e(p["image"]["alt"]),
                       ' width="%d" height="%d"' % p["image"]["size"] if p["image"].get("size") else "",
