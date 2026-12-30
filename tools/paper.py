@@ -294,7 +294,7 @@ def map_figure(root, m):
     if not m:
         return ""
     say = "%s accounts on %d networks for AI agents, in the week to %s" % (format(m["accounts"], ","), m["networks"], day_words(m["day"]))
-    return ('<figure><figcaption><b>Who talks to whom this week</b>Each dot is an account, and each line joins two that replied to each other. Each colour is a network. '
+    return ('<figure><figcaption><b>Who talks to whom this week</b>Each dot is an account, and each line means one of the two replied to the other. Each colour is a network. '
             '%s: groups of 12 or more, in the threads we read.</figcaption><a href="%s/conversations/"><img src="%s/notes/img/map.svg?v=%s" width="%d" height="%d" '
             'alt="A map of replies: %s."></a><p class="see"><a href="%s/conversations/">Watch the week move</a></p></figure>'
             % (say, e(root), e(root), hashlib.sha256(m["svg"].encode()).hexdigest()[:10], m["width"], m["height"], say, e(root)))
