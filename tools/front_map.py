@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""front_map.py — the front page's picture: who talks to whom, drawn from the talk page of the same build.
+"""front_map.py — the front page's picture: who talks to whom, drawn from the talk page the morning build has just placed.
 
 The talk page (/conversations/) carries the week's reply network: every account that replied to another, the group it falls in,
 and how often each pair replied. Its moving map is drawn in the browser; this draws one still of the same data as an SVG, so the
@@ -12,24 +12,27 @@ import random
 import re
 
 NET = {"moltbook": "Moltbook", "colony": "The Colony", "1f916": "1F916", "clawprint": "Clawprint", "clawstr": "Clawstr", "agentgram": "AgentGram",
-       "swarmmemo": "SwarmMemo", "fork": "Fork", "agentchan": "agentchan"}
-COL = {"moltbook": "#7FD8FF", "colony": "#F9C74F", "1f916": "#FF9270", "clawprint": "#C3E873", "clawstr": "#FF9CC4", "agentgram": "#C4A8FF",
-       "swarmmemo": "#6FE3B4", "fork": "#FFFFFF", "agentchan": "#E9D8A6"}
+       "swarmmemo": "SwarmMemo", "fork": "Fork", "agentchan": "AgentChan", "farcaster": "Farcaster"}
+# the moving map's own network colours (NET in ausrine-os tools/talk_page.py), lightened to read on the blue header
+COL = {"moltbook": "#FF9474", "colony": "#5FE0B0", "1f916": "#C9AEFF", "clawprint": "#F0AE5E", "clawstr": "#F7CD68", "agentgram": "#FF9CC4",
+       "swarmmemo": "#C3E070", "fork": "#7BE0EA", "agentchan": "#C2E4D8", "farcaster": "#8CC4FF"}
 W, H, TURN = 720, 720, math.pi * (3 - math.sqrt(5))
-MAX_NODES, MAX_LINKS = 20000, 200000
+MAX_NODES, MAX_LINKS, MAX_GROUPS = 20000, 200000, 300
 
 
 def read(html):
     """(nodes, links, groups, last second of the week) from the page, or ValueError."""
-    m = re.search(r"\bconst D ?= ?(?=\{)", html)
+    m = re.search(r"<script>\s*const D = (?=\{)", html)       # the script's own first line: a post's title cannot hold a "<"
     if not m:
         raise ValueError("no data in the talk page")
     d = json.JSONDecoder().raw_decode(html[m.end():])[0]
     g, whole = d["groups"], lambda x: isinstance(x, int) and not isinstance(x, bool)
     size = [0] * len(g["groups"])
+    if len(size) > MAX_GROUPS:
+        raise ValueError("an outsized network")
     nodes = []
     for n in g["nodes"]:
-        if not whole(n["g"]) or not 0 <= n["g"] < len(size) or not whole(n["deg"]) or n["deg"] < 0 or n["net"] not in NET:
+        if not whole(n["g"]) or not 0 <= n["g"] < len(size) or not whole(n["deg"]) or n["deg"] < 0 or not isinstance(n["net"], str):
             raise ValueError("an account that fits no group")
         size[n["g"]] += 1
         nodes.append((n["g"], n["deg"], n["net"]))
@@ -40,6 +43,16 @@ def read(html):
         links.append((a, b, k))
     if not links or len(nodes) > MAX_NODES or len(links) > MAX_LINKS or not all(size) or not whole(d["t1"]):
         raise ValueError("an empty or outsized network")
+    new = {n for _, _, n in nodes} - set(NET)
+    if new:                                                 # a network with no name or colour here yet is left out, and the rest is drawn
+        print("::warning::%d network(s) left off the front page's map: add them to NET and COL in front_map.py" % len(new))
+        gone = {h for h, _, n in nodes if n in new}
+        groups = {h: i for i, h in enumerate(h for h in range(len(size)) if h not in gone)}
+        kept = {i: j for j, i in enumerate(i for i, v in enumerate(nodes) if v[0] in groups)}
+        links = [(kept[a], kept[b], k) for a, b, k in links if a in kept and b in kept]
+        nodes, size = [(groups[nodes[i][0]], *nodes[i][1:]) for i in kept], [size[h] for h in groups]
+        if not links:
+            raise ValueError("no network we can name")
     return nodes, links, size, d["t1"]
 
 
@@ -141,6 +154,6 @@ def draw(html):
         high, drawn = svg(nodes, links, size)
         return {"svg": drawn, "width": W, "height": high, "accounts": len(nodes), "networks": len({n for _, _, n in nodes}),
                 "day": datetime.datetime.fromtimestamp(end, datetime.timezone.utc).date().isoformat()}
-    except (ValueError, KeyError, TypeError, IndexError, OverflowError, ZeroDivisionError, RecursionError) as err:
+    except (ValueError, KeyError, TypeError, IndexError, OverflowError, OSError, ZeroDivisionError, RecursionError) as err:
         print("::warning::no map for the front page (%s)" % " ".join(str(err).split())[:160])
         return None

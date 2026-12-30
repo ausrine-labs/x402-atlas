@@ -164,5 +164,5 @@ div.tip[hidden] { display:none; }
 .top figcaption { font:13px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--cream); margin:0 0 14px; }
 .top figcaption b { display:block; font:600 21px/1.3 "Iowan Old Style", Georgia, serif; margin:0 0 4px; }
 .top figure .see { font:15px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif; margin:10px 0 0; } .top figure .see a { color:var(--cream); }
-@media (max-width:860px){ .top .lead { display:block; padding:36px 24px 108px; } .top .lead h1 { font-size:42px; } .top .lead figure { max-width:560px; margin:34px auto 0; } }
-@media print { .top:not(.slim) { background:none; } .top .say, .top figcaption { color:var(--ink); } }
+@media (max-width:980px){ .top .lead { display:block; padding:36px 24px 108px; } .top .lead h1 { font-size:42px; } .top .lead figure { max-width:560px; margin:34px auto 0; } }
+@media print { .top:not(.slim) { background:none; } .top .say, .top figcaption, .top figure .see a { color:var(--ink); } }
