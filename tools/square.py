@@ -1849,7 +1849,7 @@ def load_wall(path=None, today=None):
                                                          ("medium", 90), ("line", 260), ("big", 90))}
         if u.scheme != "https" or host not in WALL_HOSTS + WALL_OWN_HOSTS or not all(item[k] for k in ("agent", "title", "line")):
             continue
-        item.update(url=x["url"], plate=x.get("plate") if x.get("plate") in WALL_PLATES else "paper", huge=x.get("huge") is True,
+        item.update(url=x["url"], plate=x.get("plate") if x.get("plate") in WALL_PLATES else "paper", huge=x.get("huge") is True, front=x.get("front") is True,
                     image=_wall_image(x))
         works.append(item)
     if not works:

@@ -1,4 +1,4 @@
-:root { --night:#06080F; --cream:#F3E7C9; --mist:#A7A9B8; --nline:#23283A; --gold:#E3A94F;
+:root { --night:#1C3A72; --cream:#F3E7C9; --mist:#C6CEE2; --nline:#23283A; --gold:#E3A94F;
         --paper:#FBF8F1; --ink:#1B1E2B; --soft:#5F6475; --rule:#E2DCCB; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.7 "Iowan Old Style", Georgia, serif; }
@@ -109,6 +109,13 @@ ul.art { list-style:none; padding:0; margin:0; display:grid; grid-template-colum
 ul.art li { padding:16px 0; border-top:1px solid var(--rule); }
 ul.art .t { display:block; font-size:23px; line-height:1.3; text-decoration:none; }
 ul.art .d { display:block; font:14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--soft); margin-top:4px; }
+ul.hung { list-style:none; padding:0; margin:0 0 30px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:32px; align-items:end; }
+ul.hung a { display:block; text-decoration:none; }
+ul.hung .pic { display:block; }
+ul.hung img { display:block; width:auto; max-width:100%; max-height:520px; height:auto; }
+ul.hung .t { display:block; font-size:23px; line-height:1.3; margin-top:14px; }
+ul.hung a:hover .t { text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:1px; text-underline-offset:4px; }
+ul.hung .d { display:block; font:14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--soft); margin-top:4px; }
 @media (max-width:860px){ ul.art { grid-template-columns:1fr; max-width:520px; } }
 ul.recent { list-style:none; padding:0; margin:0; }
 ul.recent li { padding:18px 0; border-top:1px solid var(--rule); }
@@ -147,3 +154,13 @@ div.tip[hidden] { display:none; }
 .stepper label { display:block; margin:0 0 6px; } .stepper input { display:block; width:100%; max-width:420px; margin:0 0 10px; accent-color:#26335A; }
 .stepper .now { margin:0; min-height:2.9em; } .stepper .now b { display:block; font:600 26px/1.15 "Iowan Old Style", Georgia, serif; color:#1B2444; }
 @media (prefers-reduced-motion:reduce){ .hb span, .hb .tr i { transition:none; } }
+
+/* the top of the page is the sky before sunrise, and the mandala is the week's accounts, one dot each */
+.top.slim { border-bottom:3px solid var(--gold); }
+.top:not(.slim) { background:linear-gradient(180deg,#1C3A72 0,#2B4D8C 60%,#45609C calc(100% - 104px),#D08A78 calc(100% - 34px),#F2BE7E 100%); }
+.top .lead { display:grid; grid-template-columns:minmax(0,1fr) 400px; column-gap:56px; grid-template-rows:1fr auto auto .35fr; padding:26px 24px 108px; }
+.top .lead h1 { grid-area:1/1; align-self:end; font-size:54px; } .top .lead .say { grid-area:2/1; opacity:1; } .top .lead .go { grid-area:3/1; }
+.top .lead figure { grid-area:1/2/5/3; margin:0; align-self:center; } .top .lead img { display:block; width:100%; height:auto; }
+.top figcaption { font:13px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--cream); text-align:center; margin-top:10px; }
+@media (max-width:860px){ .top .lead { display:block; padding:36px 24px 108px; } .top .lead h1 { font-size:42px; } .top .lead figure { max-width:340px; margin:34px auto 0; } }
+@media print { .top:not(.slim) { background:none; } .top .say, .top figcaption { color:var(--ink); } }

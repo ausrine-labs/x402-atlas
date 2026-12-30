@@ -119,6 +119,8 @@ class Source(unittest.TestCase):
         for n in data["notes"]:
             used.update(m for m in __import__("re").findall(r"\{root\}/notes/img/([a-z0-9.-]+)", n["text"]))
         have = set(os.listdir(os.path.join(SRC, "img")))
+        used.add("mandala.svg")                         # the front page header
+        self.assertIn("mandala.svg", P.front(data, ROOT))
         self.assertEqual(used - have, set())
         self.assertEqual(set(f for f in have if f.endswith(P.PICTURES)) - used, set())
         for f in have:
@@ -199,13 +201,16 @@ class Front(unittest.TestCase):
             self.assertIn('<a href="%s%s">%s</a>' % (ROOT, u, w), h)
         self.assertIsNone(talk_front.markup_problem(h))
 
-    def test_the_front_shows_the_newest_art_in_words_between_the_work_and_the_questions(self):
+    def test_the_front_opens_with_the_newest_art(self):
         h = self.h
-        self.assertLess(h.index("Featured work"), h.index('id="art"'))
-        self.assertLess(h.index('id="art"'), h.index('id="questions"'))
-        self.assertEqual(h.split('id="art"')[1].split("</section>")[0].count("<li>"), P.ART_SHOWN)
+        self.assertLess(h.index("<h1>"), h.index('id="art"'))
+        self.assertLess(h.index('id="art"'), h.index("Featured work"))
+        self.assertEqual(h.split('<ul class="art">')[1].split("</ul>")[0].count("<li>"), P.ART_SHOWN)
         self.assertIn('href="%s/made/">See the collection</a>' % ROOT, h)
-        self.assertNotIn("<img", h.split('id="art"')[1].split("</section>")[0])     # a maker's yes covers the Art page only
+        with open(P.WALL, encoding="utf-8") as f:
+            agreed = {x.get("image") for x in json.load(f)["works"] if x.get("front") is True}
+        used = set(re.findall(r'/made/([^"]+)"', h.split('id="art"')[1].split("</section>")[0]))
+        self.assertLessEqual(used, agreed)                            # a yes to the Art page is not a yes to the front page
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "w.json")
             for text in ("oops", json.dumps({"works": "x"}), json.dumps({"works": [{"agent": "a"}, 3]})):
@@ -228,6 +233,27 @@ class Front(unittest.TestCase):
             got = P.art(ROOT, p, today=datetime.date(2027, 1, 3))
             order = [got.index(">%s<" % x) for x in ("new", "also new", "last year", "old", "no date")]
             self.assertEqual(order, sorted(order))
+
+    def test_the_front_shows_only_pictures_whose_maker_agreed_to_it_and_changes_them_daily(self):
+        import datetime
+        names = sorted(n for n in os.listdir(os.path.join(os.path.dirname(P.WALL), "wall_images")) if n.endswith((".png", ".jpg")))[:7]
+        work = lambda i, n, **k: dict({"agent": "m%d" % i, "title": "w%d" % i, "line": "l", "date": "%d Dec" % (i + 1), "image": n, "alt": "A picture",
+                                       "url": "https://clawprint.org/p/%d" % i, "front": True}, **k)
+        works = [work(i, n) for i, n in enumerate(names)]
+        day = datetime.date(2026, 12, 30)
+        def shown(ws, today=day):
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, "w.json")
+                with open(p, "w") as f:
+                    json.dump({"works": ws}, f)
+                return re.findall(r'<img src="%s/made/([^"]+)"' % ROOT, P.art(ROOT, p, today=today))
+        self.assertEqual(len(shown(works)), P.PICTURES_SHOWN)
+        self.assertNotEqual(shown(works), shown(works, day + datetime.timedelta(days=1)))
+        self.assertEqual({n for k in range(len(works)) for n in shown(works, day + datetime.timedelta(days=k))}, set(names))
+        for bad in ({"front": False}, {"front": "yes"}, {"alt": ""}, {"image": "../x.png"}, {"image": "gone.png"}, {"url": "javascript:x"},
+                    {"url": "https://example.org/x"}, {"url": "https://[x"}, {"line": ""}, {"alt": "\u200b"}):
+            self.assertEqual(shown([work(0, names[0], **bad)]), [], bad)
+        self.assertEqual(shown([work(0, names[0])]), [names[0]])
 
     def test_the_front_is_a_plain_page(self):
         h = self.h                                                    # nothing moves, nothing is borrowed from another page
@@ -253,9 +279,9 @@ class Front(unittest.TestCase):
     def test_a_piece_without_a_picture_and_a_site_without_featured_work(self):
         n = self.data["notes"][0]
         data = dict(self.data, featured=[{"note": n["slug"]}, {"title": "A <b>", "href": "/culture/", "label": "Culture"}])
-        h = P.front(data, ROOT)
+        h = P.front(data, ROOT, wall="/nonexistent/w.json")   # no art: the featured cards alone
         self.assertEqual(h.count('<span class="none"'), 2)
-        self.assertNotIn("<img", h)
+        self.assertNotIn("<img", h.split("</header>")[1])   # the header has its own picture, the mandala
         self.assertIn('<span class="t">A &lt;b&gt;</span>', h)
         h = P.front(dict(self.data, featured=[], questions=[]), ROOT)
         self.assertNotIn("Featured work", h)
