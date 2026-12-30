@@ -16,6 +16,8 @@ import re
 import atlas_style
 
 MARK = 'class="ih-top"'
+# These bring their own light colors, the same paper as the notes, and keep them (Vilija, 2026-12-29: not black).
+LIGHT = ("/culture/",)
 # The notes are not here: since 2026-12-23 the site build writes them in their own light look, with the menu (paper.py).
 PAGES = ("brief/index.html", "brief/*/index.html", "guide/index.html", "numbers/index.html", "watch/index.html",
          "culture/index.html")
@@ -42,7 +44,7 @@ def strip(root, path):
     top = "".join(link(w, u, "true" if w == part else "") for w, u in atlas_style.MENU)
     row = "".join(link(w, u, "page" if atlas_style.here(path, u) else "") for w, u in atlas_style.ROWS.get(part, ()))
     return ('%s<header %s><div><a class="ih-b" href="%s/">Infoharmoni</a>%s</div>%s</header>'
-            % (STYLE + NIGHT, MARK, e(root), top, "<div>%s</div>" % row if row else ""))
+            % (STYLE + ("" if path in LIGHT else NIGHT), MARK, e(root), top, "<div>%s</div>" % row if row else ""))
 
 
 def add(text, root, path):

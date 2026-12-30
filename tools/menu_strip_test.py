@@ -41,6 +41,14 @@ class Strip(unittest.TestCase):
         self.assertLess(new.index("--bg:#fff"), new.index("--bg:#06080F"))
         self.assertLess(new.index("@media screen{:root"), new.index("--bg:#06080F"))
 
+    def test_the_culture_page_keeps_its_own_light_colors(self):
+        page = "<head></head><body><main>x</main></body>"
+        for root in (ROOT, ROOT + "/"):
+            new = m.add(page, root, "/culture/")
+            self.assertIn(m.MARK, new)
+            self.assertNotIn("color-scheme:dark", new)
+        self.assertIn("color-scheme:dark", m.add(page, ROOT, "/guide/"))
+
     def test_only_the_standalone_pages(self):
         with tempfile.TemporaryDirectory() as d:
             for p in ("brief/index.html", "brief/2026-10-10/index.html", "watch/index.html", "board/index.html",
