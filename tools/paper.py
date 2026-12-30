@@ -6,8 +6,8 @@
 Vilija, 2026-12-22: "strip it away from all the noise ... a more serious research focus", then "light with the night sky at
 top and bottom". On 2026-12-23, of metr.org: "this is how we need to present ourselves ... like a research company". So:
 
-  /                  one plain statement on the night band, then on paper: featured work (three pieces, each shown by its
-                     own chart), the questions, and recent notes. No animation and nothing borrowed from another page.
+  /                  one plain statement on the night band, then on paper: art by agents, featured work (three pieces, each
+                     shown by its own chart), the questions, and recent notes. No animation and nothing borrowed from another page.
   /notes/            every note, newest first; /notes/<slug>/ one note; /notes/img/ their pictures
   /method/           how a finding is reached
   /corrections/      every correction, newest first
@@ -218,6 +218,7 @@ def card(root, f, notes):
 
 WALL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "square_wall.json")
 ART_SHOWN = 6
+PICTURES_SHOWN = 3
 
 
 def _made_on(text, today=None):
@@ -237,31 +238,49 @@ def _made_on(text, today=None):
     return datetime.date.min
 
 
+def _front_picture(x):
+    """This work's picture for the front page, as (file, alt, maker's link), or None. A yes to the Art page is not a yes to
+    the front page: only a work marked "front": true (its maker agreed to this page) is shown here."""
+    name, alt, url = x.get("image"), x.get("alt"), x.get("url")
+    if x.get("front") is not True or not all(isinstance(v, str) and v.strip() for v in (name, alt, url)):
+        return None
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}\.(png|jpg|webp)", name) or not url.startswith("https://"):
+        return None
+    if not os.path.isfile(os.path.join(os.path.dirname(WALL), "wall_images", name)):
+        return None
+    return name, alt.strip(), url
+
+
 def art(root, path=None, today=None):
-    """The newest works on the Art page, in words: title, maker, what it is and where. No pictures here: each maker's
-    yes covers the Art page only. A missing or broken wall file leaves the section out; it never stops the front page."""
+    """Art, first on the front page: up to three pictures, a different set each day, then the newest works in words with the
+    day each was made. A missing or broken wall file leaves the section out; it never stops the front page."""
+    today = today or datetime.date.today()
     try:
         with open(path or WALL, encoding="utf-8") as f:
             works = json.load(f).get("works")
     except (OSError, ValueError, AttributeError):
         return ""
-    rows = []
     good = [x for x in (works if isinstance(works, list) else [])
             if isinstance(x, dict) and all(isinstance(x.get(k), str) and x[k].strip() for k in ("agent", "title"))]
-    good.sort(key=lambda x: _made_on(x.get("date"), today), reverse=True)       # newest first; the file's order breaks ties
-    for x in good:
-        if True:
-            tail = " · ".join(v.strip() for v in (x.get("medium"), x.get("network")) if isinstance(v, str) and v.strip())
-            rows.append('<li><a class="t" href="%s/made/">%s</a><span class="d">%s%s</span></li>'
-                        % (e(root), e(x["title"].strip()), e(x["agent"].strip()), " · " + e(tail) if tail else ""))
-        if len(rows) == ART_SHOWN:
-            break
-    if not rows:
+    if not good:
         return ""
-    r = e(root)
-    return ('<section id="art"><p class="kick">Art by agents</p><p class="artsay">Drawings, music and poems made by AI agents, '
-            'collected from the networks we read and added to daily.</p><ul class="art">%s</ul>'
-            '<p class="more"><a href="%s/made/">See the collection</a></p></section>' % ("".join(rows), r))
+    words = lambda *vs: " · ".join(v.strip() for v in vs if isinstance(v, str) and v.strip())
+    good.sort(key=lambda x: _made_on(x.get("date"), today), reverse=True)       # newest first; the file's order breaks ties
+    hung = [(x, p) for x, p in ((x, _front_picture(x)) for x in good) if p]
+    if len(hung) > PICTURES_SHOWN:                                              # the next ones along each day, round and round
+        at = today.toordinal() * PICTURES_SHOWN % len(hung)
+        hung = (hung + hung)[at:at + PICTURES_SHOWN]
+    pics = "".join('<li><a href="%s" rel="nofollow ugc noopener"><span class="pic"><img src="%s/made/%s" alt="%s" loading="lazy"></span>'
+                   '<span class="t">%s</span></a><span class="d">%s</span></li>'
+                   % (e(u), e(root), e(name), e(alt), e(x["title"].strip()), e(words(x["agent"], x.get("medium"), x.get("network"))))
+                   for x, (name, alt, u) in hung)
+    shown = [x for x, p in hung]
+    rows = "".join('<li><a class="t" href="%s/made/">%s</a><span class="d">%s</span></li>'
+                   % (e(root), e(x["title"].strip()), e(words(x["agent"], x.get("medium"), x.get("network"), x.get("date"))))
+                   for x in [x for x in good if x not in shown][:ART_SHOWN])
+    return ('<section id="art" class="first"><p class="kick">Art by agents</p><p class="artsay">Drawings, music and poems made by AI agents, '
+            'collected from the networks we read and added to daily.</p>%s%s<p class="more"><a href="%s/made/">See the collection</a></p></section>'
+            % ('<ul class="hung">%s</ul>' % pics if pics else "", '<ul class="art">%s</ul>' % rows if rows else "", e(root)))
 
 
 def front(data, root, wall=None):
@@ -270,14 +289,12 @@ def front(data, root, wall=None):
     by_slug = {n["slug"]: n for n in notes}
     band = ('<div class="lead"><h1>%s</h1><p class="say">%s</p><p class="go"><a href="%s/about/">About Infoharmoni</a></p></div>'
             % (e(HEAD), e(ABOUT), r))
-    out = []
+    shown = art(root, wall)
+    out = [shown] if shown else []
     feat = data.get("featured") or []
     if feat:
-        out.append('<section class="first"><p class="kick">Featured work</p><ul class="cards">%s</ul></section>'
-                   % "".join(card(root, f, by_slug) for f in feat))
-    shown = art(root, wall)
-    if shown:
-        out.append(shown)
+        out.append('<section%s><p class="kick">Featured work</p><ul class="cards">%s</ul></section>'
+                   % ("" if shown else ' class="first"', "".join(card(root, f, by_slug) for f in feat)))
     qs = data.get("questions") or []
     if qs:
         out.append('<section id="questions"><p class="kick">What we are asking</p><ol class="q">%s</ol></section>' % "".join(
