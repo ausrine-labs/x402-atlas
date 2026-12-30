@@ -19,7 +19,7 @@ MARK = 'class="ih-top"'
 # The notes are not here: since 2026-12-23 the site build writes them in their own light look, with the menu (paper.py).
 PAGES = ("brief/index.html", "brief/*/index.html", "guide/index.html", "numbers/index.html", "watch/index.html",
          "culture/index.html")
-STYLE = """<style>.ih-top{all:initial;display:block;background:#06080F;font:15px/1.4 "Instrument Sans","Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif}
+STYLE = """<style>.ih-top{all:initial;display:block;background:#1C3A72;border-bottom:3px solid #E3A94F;font:15px/1.4 "Instrument Sans","Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif}
 .ih-top div{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;max-width:1280px;margin:0 auto;padding:12px 20px;box-sizing:border-box}
 .ih-top div+div{border-top:1px solid #23283A;font-size:14px}.ih-top a{color:#F3E7C9;text-decoration:none;padding:4px 0}.ih-top a:hover,.ih-top a[aria-current]{text-decoration:underline;text-decoration-color:#FF7A50;text-decoration-thickness:2px;text-underline-offset:6px}
 .ih-top a.ih-b{font-weight:700;font-size:18px;margin-right:auto}@media (max-width:560px){.ih-top a.ih-b{flex-basis:100%}.ih-top div{gap:4px 13px;font-size:13.5px}}@media print{.ih-top{display:none}}</style>"""

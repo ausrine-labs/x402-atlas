@@ -119,6 +119,8 @@ class Source(unittest.TestCase):
         for n in data["notes"]:
             used.update(m for m in __import__("re").findall(r"\{root\}/notes/img/([a-z0-9.-]+)", n["text"]))
         have = set(os.listdir(os.path.join(SRC, "img")))
+        used.add("mandala.svg")                         # the front page header
+        self.assertIn("mandala.svg", P.front(data, ROOT))
         self.assertEqual(used - have, set())
         self.assertEqual(set(f for f in have if f.endswith(P.PICTURES)) - used, set())
         for f in have:
@@ -279,7 +281,7 @@ class Front(unittest.TestCase):
         data = dict(self.data, featured=[{"note": n["slug"]}, {"title": "A <b>", "href": "/culture/", "label": "Culture"}])
         h = P.front(data, ROOT, wall="/nonexistent/w.json")   # no art: the featured cards alone
         self.assertEqual(h.count('<span class="none"'), 2)
-        self.assertNotIn("<img", h)
+        self.assertNotIn("<img", h.split("</header>")[1])   # the header has its own picture, the mandala
         self.assertIn('<span class="t">A &lt;b&gt;</span>', h)
         h = P.front(dict(self.data, featured=[], questions=[]), ROOT)
         self.assertNotIn("Featured work", h)

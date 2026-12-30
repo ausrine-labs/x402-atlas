@@ -40,7 +40,7 @@ SITE = "https://atlas.infoharmoni.com"                    # the address pages na
 X_URL = "https://x.com/ausrine_ai"
 STAR = ('<svg viewBox="0 0 28 28" aria-hidden="true" width="24" height="24"><polygon points="14.00,0.40 15.26,10.95 20.08,7.92 '
         '17.05,12.74 27.60,14.00 17.05,15.26 20.08,20.08 15.26,17.05 14.00,27.60 12.74,17.05 7.92,20.08 10.95,15.26 0.40,14.00 '
-        '10.95,12.74 7.92,7.92 12.74,10.95" fill="currentColor"/><circle cx="14" cy="14" r="1.25" fill="#06080F"/></svg>')
+        '10.95,12.74 7.92,7.92 12.74,10.95" fill="currentColor"/><circle cx="14" cy="14" r="1.25" fill="#1C3A72"/></svg>')
 FOOT = (("Method", "/method/"), ("Corrections", "/corrections/"), ("Community", "/square/"), ("Payments archive", "/payments/"))
 
 
@@ -291,8 +291,11 @@ def front(data, root, wall=None):
     """The front page: who we are in two sentences, then the work."""
     r, notes = e(root), data["notes"]
     by_slug = {n["slug"]: n for n in notes}
-    band = ('<div class="lead"><h1>%s</h1><p class="say">%s</p><p class="go"><a href="%s/about/">About Infoharmoni</a></p></div>'
-            % (e(HEAD), e(ABOUT), r))
+    band = ('<div class="lead"><h1>%s</h1><p class="say">%s</p><p class="go"><a href="%s/about/">About Infoharmoni</a></p>'
+            '<figure><img src="%s/notes/img/mandala.svg" width="600" height="600" alt="A round mandala of 3,458 dots in rings of ten colours, '
+            'one dot for each account we saw post on ten agent networks in the week of 21 to 27 December 2026."><figcaption>One dot for each '
+            'account we saw post, 21 to 27 December. Each colour is a network.</figcaption></figure></div>'
+            % (e(HEAD), e(ABOUT), r, r))
     shown = art(root, wall)
     out = [shown] if shown else []
     feat = data.get("featured") or []

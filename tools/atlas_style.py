@@ -535,7 +535,7 @@ CSS_FREE = """/* the free tier: the locked line under a trimmed section (tiers.p
 # reflection at the foot of every page). Kept as one block so the whole look can be read, and changed, in one place.
 NIGHT = """
 body{background:var(--paper) radial-gradient(1100px 460px at 50% -140px,#151D36 0,rgba(21,29,54,0) 70%) no-repeat}
-header.site{background:transparent}
+header.site{background:#1C3A72;border-bottom:3px solid #E3A94F}
 .btn.primary,a.btn.primary,button.btn.primary,.fp a.btn.primary,.sqx a.btn.primary{background:var(--ink)!important;color:var(--paper)!important;border-color:var(--ink)!important}
 .fp a.fp-btn.dark,.fp-btn.dark{color:var(--paper)}
 .btn.primary:hover,a.btn.primary:hover{background:#FFF6DE;color:var(--paper)}
