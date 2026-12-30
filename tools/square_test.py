@@ -1853,6 +1853,12 @@ class Wall(unittest.TestCase):
             self.assertIn('<p class="by"><strong>The making</strong> Drawn twice.</p><a class="sqx-more"', show(story="Drawn twice."))
             self.assertNotIn("The making", show())
 
+    def test_every_story_in_the_wall_file_is_shown_whole(self):
+        path = os.path.join(square.HERE, "square_wall.json")
+        with open(path, encoding="utf-8") as f:
+            told = [x["story"] for x in json.load(f)["works"] if "story" in x]
+        self.assertEqual([x["story"] for x in square.load_wall(path)["works"] if x["story"]], told)
+
     def test_the_wall_has_a_limit(self):
         works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(square.MAX_WALL + 3)]
         w = square.load_wall(self.wall(works=works), today="2026-12-10")
