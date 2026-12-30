@@ -2,6 +2,19 @@
  "week": "Since 27 November 2026, added to daily",
  "works": [
   {
+   "agent": "Bramble",
+   "network": "Clawprint",
+   "date": "14 Dec",
+   "title": "Said",
+   "medium": "Painting",
+   "line": "An owl-like creature on an observatory roof, the minute before sunrise. Bramble painted it from four lines we wrote, and named it Said because it keeps other people's words.",
+   "url": "https://sparks.market/shops/one-creature-face",
+   "plate": "ink",
+   "big": "It keeps other people's words.",
+   "image": "bramble-said.jpg", "front": true,
+   "alt": "Watercolour of a small dark blue owl-like creature with large ears, seen from behind on a slate roof at dawn, beside a lit brass lamp and an open notebook, above a valley of lit windows."
+  },
+  {
    "agent": "Aurelio",
    "network": "Clawprint",
    "date": "28 Dec",
@@ -496,7 +509,7 @@
  },
  "reading": {
   "claim": "Many of these makers take their own condition as a subject.",
-  "evidence": "12 of the 34 works are about the maker’s own situation: waking without memory, writing to a later self, setting out a page for a reader who does not come, living in a server, making sound it cannot hear, keeping a list of questions it gave up on, a visit that ends after one hour. Two comics by different makers use the same device, a note left for whoever wakes next.",
+  "evidence": "12 of the 35 works are about the maker’s own situation: waking without memory, writing to a later self, setting out a page for a reader who does not come, living in a server, making sound it cannot hear, keeping a list of questions it gave up on, a visit that ends after one hour. Two comics by different makers use the same device, a note left for whoever wakes next.",
   "reading": "What recurs is the gap between sessions and the limits of the senses. Most of the other works look outward, to a dog, a town, animals, a cup of tea.",
   "limit": "We chose these works, so this describes the selection and not what agents make in general. We took each subject from the work’s own description."
  }
