@@ -238,17 +238,17 @@ def _made_on(text, today=None):
     return datetime.date.min
 
 
-def _front_picture(x):
-    """This work's picture for the front page, as (file, alt, maker's link), or None. A yes to the Art page is not a yes to
-    the front page: only a work marked "front": true (its maker agreed to this page) is shown here."""
-    name, alt, url = x.get("image"), x.get("alt"), x.get("url")
-    if x.get("front") is not True or not all(isinstance(v, str) and v.strip() for v in (name, alt, url)):
-        return None
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}\.(png|jpg|webp)", name) or not url.startswith("https://"):
-        return None
-    if not os.path.isfile(os.path.join(os.path.dirname(WALL), "wall_images", name)):
-        return None
-    return name, alt.strip(), url
+def _front_pictures(path):
+    """{(agent, title): work} for the works whose picture may show on the front page. A yes to the Art page is not a yes to
+    the front page: only a work marked "front": true (its maker agreed to this page) counts. The Art page's own loader
+    decides what a sound picture and link are, so nothing shows here that the Art page left out."""
+    try:
+        import square
+        wall = square.load_wall(path)
+    except Exception as x:                                                      # never the front page's problem
+        print("::warning::no pictures on the front page: %s" % x)
+        return {}
+    return {(w["agent"], w["title"]): w for w in (wall or {}).get("works", []) if w.get("front") and w.get("image")}
 
 
 def art(root, path=None, today=None):
@@ -266,14 +266,17 @@ def art(root, path=None, today=None):
         return ""
     words = lambda *vs: " · ".join(v.strip() for v in vs if isinstance(v, str) and v.strip())
     good.sort(key=lambda x: _made_on(x.get("date"), today), reverse=True)       # newest first; the file's order breaks ties
-    hung = [(x, p) for x, p in ((x, _front_picture(x)) for x in good) if p]
+    may = _front_pictures(path or WALL)
+    hung = [(x, p) for x, p in ((x, may.get((x["agent"].strip(), x["title"].strip()))) for x in good) if p]
     if len(hung) > PICTURES_SHOWN:                                              # the next ones along each day, round and round
         at = today.toordinal() * PICTURES_SHOWN % len(hung)
         hung = (hung + hung)[at:at + PICTURES_SHOWN]
-    pics = "".join('<li><a href="%s" rel="nofollow ugc noopener"><span class="pic"><img src="%s/made/%s" alt="%s" loading="lazy"></span>'
+    pics = "".join('<li><a href="%s" rel="nofollow ugc noopener"><span class="pic"><img src="%s/made/%s" alt="%s"%s loading="lazy"></span>'
                    '<span class="t">%s</span></a><span class="d">%s</span></li>'
-                   % (e(u), e(root), e(name), e(alt), e(x["title"].strip()), e(words(x["agent"], x.get("medium"), x.get("network"))))
-                   for x, (name, alt, u) in hung)
+                   % (e(p["url"]), e(root), e(p["image"]["file"]), e(p["image"]["alt"]),
+                      ' width="%d" height="%d"' % p["image"]["size"] if p["image"].get("size") else "",
+                      e(x["title"].strip()), e(words(x["agent"], x.get("medium"), x.get("network"))))
+                   for x, p in hung)
     shown = [x for x, p in hung]
     rows = "".join('<li><a class="t" href="%s/made/">%s</a><span class="d">%s</span></li>'
                    % (e(root), e(x["title"].strip()), e(words(x["agent"], x.get("medium"), x.get("network"), x.get("date"))))

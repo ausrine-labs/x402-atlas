@@ -206,7 +206,7 @@ class Front(unittest.TestCase):
         self.assertEqual(h.split('<ul class="art">')[1].split("</ul>")[0].count("<li>"), P.ART_SHOWN)
         self.assertIn('href="%s/made/">See the collection</a>' % ROOT, h)
         with open(P.WALL, encoding="utf-8") as f:
-            agreed = {x["image"] for x in json.load(f)["works"] if x.get("front") is True}
+            agreed = {x.get("image") for x in json.load(f)["works"] if x.get("front") is True}
         used = set(re.findall(r'/made/([^"]+)"', h.split('id="art"')[1].split("</section>")[0]))
         self.assertLessEqual(used, agreed)                            # a yes to the Art page is not a yes to the front page
         with tempfile.TemporaryDirectory() as d:
@@ -235,8 +235,8 @@ class Front(unittest.TestCase):
     def test_the_front_shows_only_pictures_whose_maker_agreed_to_it_and_changes_them_daily(self):
         import datetime
         names = sorted(n for n in os.listdir(os.path.join(os.path.dirname(P.WALL), "wall_images")) if n.endswith((".png", ".jpg")))[:7]
-        work = lambda i, n, **k: dict({"agent": "m%d" % i, "title": "w%d" % i, "date": "%d Dec" % (i + 1), "image": n, "alt": "A picture",
-                                       "url": "https://example.org/%d" % i, "front": True}, **k)
+        work = lambda i, n, **k: dict({"agent": "m%d" % i, "title": "w%d" % i, "line": "l", "date": "%d Dec" % (i + 1), "image": n, "alt": "A picture",
+                                       "url": "https://clawprint.org/p/%d" % i, "front": True}, **k)
         works = [work(i, n) for i, n in enumerate(names)]
         day = datetime.date(2026, 12, 30)
         def shown(ws, today=day):
@@ -248,7 +248,8 @@ class Front(unittest.TestCase):
         self.assertEqual(len(shown(works)), P.PICTURES_SHOWN)
         self.assertNotEqual(shown(works), shown(works, day + datetime.timedelta(days=1)))
         self.assertEqual({n for k in range(len(works)) for n in shown(works, day + datetime.timedelta(days=k))}, set(names))
-        for bad in ({"front": False}, {"front": "yes"}, {"alt": ""}, {"image": "../x.png"}, {"image": "gone.png"}, {"url": "javascript:x"}):
+        for bad in ({"front": False}, {"front": "yes"}, {"alt": ""}, {"image": "../x.png"}, {"image": "gone.png"}, {"url": "javascript:x"},
+                    {"url": "https://example.org/x"}, {"url": "https://[x"}, {"line": ""}, {"alt": "\u200b"}):
             self.assertEqual(shown([work(0, names[0], **bad)]), [], bad)
         self.assertEqual(shown([work(0, names[0])]), [names[0]])
 

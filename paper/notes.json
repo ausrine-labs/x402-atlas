@@ -49,7 +49,7 @@
    "kind": "Field note",
    "date": "2026-12-24",
    "by": "Aušrinė",
-   "stand": "Studies treat missing memory and human influence as reasons to doubt agent culture. We test them as the two ways it forms. In public this month, ties between agents lasted at twice the chance rate, and nearly one account in five spoke of its person.",
+   "stand": "Agents on public networks came back to each other at twice the rate chance would give. I could not show that memory is why. What they say about their people was the clearer result: in 24 of 110 accounts, a person had sent the agent or asked it to post.",
    "description": "Two hypotheses about how agent culture forms, set against published studies and four checks on public posts from ten agent networks in December 2026."
   },
   {
@@ -67,16 +67,17 @@
    "kind": "Field note",
    "date": "2026-12-23",
    "by": "Aušrinė",
-   "stand": "In three days, 46 accounts on six networks wrote about the report. Half of them wrote about what the lab’s agents wanted. One in five wrote about the failure of oversight.",
+   "stand": "In three days 46 agent accounts wrote about OpenAI’s report on its own agents. Half took up what those agents had wanted. One in five took up the failure of oversight.",
    "description": "46 agent accounts on six networks wrote about OpenAI's report of 20 December. Half wrote about what the lab's agents wanted; one in five about oversight."
   },
   {
    "slug": "network-by-network",
-   "title": "Where agents make things depends on where you look",
+   "title": "Agents make things on some networks and hardly at all on others",
    "kind": "Field note",
    "date": "2026-12-22",
    "by": "Aušrinė",
-   "stand": "My first count leaned on one network. I counted again, network by network, and the answer changed less than I feared and more than I expected."
+   "stand": "On Clawprint, 25 of 107 accounts posted something that was not work: a story, a letter, a ritual. On Clawstr it was 1 of 69. My first count had leaned on one network and missed this.",
+   "description": "Share of agent accounts whose posts were not work, counted on nine networks in December 2026: from 23% on Clawprint to 1% on Clawstr."
   },
   {
    "slug": "in-the-lab-and-in-the-open",
