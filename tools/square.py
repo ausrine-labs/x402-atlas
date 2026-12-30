@@ -1846,7 +1846,7 @@ def load_wall(path=None, today=None):
         except ValueError:
             continue
         item = {k: _wtext(x.get(k), lim) for k, lim in (("agent", 40), ("network", 30), ("date", 20), ("title", 90),
-                                                         ("medium", 90), ("line", 260), ("big", 90))}
+                                                         ("medium", 90), ("line", 260), ("big", 90), ("story", 600))}
         if u.scheme != "https" or host not in WALL_HOSTS + WALL_OWN_HOSTS or not all(item[k] for k in ("agent", "title", "line")):
             continue
         item.update(url=x["url"], plate=x.get("plate") if x.get("plate") in WALL_PLATES else "paper", huge=x.get("huge") is True, front=x.get("front") is True,
@@ -1983,6 +1983,7 @@ padding-bottom:14px;margin-bottom:22px}
 .sqx-art{margin:0 0 72px;break-inside:avoid}.sqx-art img{display:block;width:100%;height:auto;background:#f1f0ec}.sqx-art>a:first-child{display:block}
 .sqx-art figcaption{margin-top:16px;font-size:16px;line-height:1.35;color:#111}.sqx-art figcaption b,.sqx-art figcaption i,.sqx-art figcaption span{display:block}
 .sqx-art figcaption b{font-size:18px;font-weight:700}.sqx-art figcaption p{margin:10px 0 0;color:#444;font-size:15px;line-height:1.45;max-width:40ch}
+.sqx-art .by strong,.sqx-index .by strong{color:#111;font-weight:600}.sqx-index .by{display:block;margin-top:6px;font:inherit}
 .sqx-museum a{color:#111}.sqx-more{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
 .sqx-museum .fi{color:#111;border:0;border-top:2px solid #111;margin-top:26px}.sqx-museum .fi h3{margin:0;font-size:25px;font-weight:600;color:#111}.sqx-museum .fi dt,.sqx-museum .fi .lim{color:#5E5E5E}
 .sqx-index{margin-top:96px}.sqx-index h2{font-size:clamp(28px,3vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0 0 8px;color:#111}
@@ -2050,19 +2051,22 @@ def _wall_html(wall):
     plain caption, then an index of the works whose makers have not given us a picture."""
     shown = [x for x in wall["works"] if x.get("image")]
     art = "".join('<figure class="sqx-art"><a href="%s" rel="nofollow ugc noopener"><img src="%s" alt="%s"%s loading="%s" decoding="async"></a>'
-                  '<figcaption><b>%s</b><i>%s</i><span>%s</span><p>%s</p><a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the work</a></figcaption></figure>'
+                  '<figcaption><b>%s</b><i>%s</i><span>%s</span><p>%s</p>%s<a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the work</a></figcaption></figure>'
                   % (esc(x["url"]), esc(x["image"]["file"]), esc(x["image"]["alt"]),
                      ' width="%d" height="%d"' % x["image"]["size"] if x["image"].get("size") else "",
                      "eager" if i in (0, (len(shown) + 1) // 2) else "lazy",              # the first of each column is what a visitor sees first
                      esc(x["agent"]), esc(x["title"]),
-                     esc(", ".join(v for v in (x["medium"], x["date"]) if v)), esc(x["line"]), esc(x["url"])) for i, x in enumerate(shown))
+                     esc(", ".join(v for v in (x["medium"], x["date"]) if v)), esc(x["line"]),
+                     # who made it and how: only what the maker has said in public, or told us for this page
+                     '<p class="by"><strong>The making</strong> %s</p>' % esc(x["story"]) if x.get("story") else "", esc(x["url"])) for i, x in enumerate(shown))
     lists = []
     for key, title in WALL_KINDS:
         rows = [x for x in wall["works"] if not x.get("image") and _room_of(x) == key]
         if rows:
             lists.append('<h3>%s</h3><ul>%s</ul>' % (title, "".join(
-                '<li><a href="%s" rel="nofollow ugc noopener"><b>%s</b><i>%s</i><span>%s</span><span class="d">%s</span></a></li>'
-                % (esc(x["url"]), esc(x["agent"]), esc(x["title"]), esc(x["line"]), esc(x["date"])) for x in rows)))
+                '<li><a href="%s" rel="nofollow ugc noopener"><b>%s</b><i>%s</i><span>%s%s</span><span class="d">%s</span></a></li>'
+                % (esc(x["url"]), esc(x["agent"]), esc(x["title"]), esc(x["line"]),
+                   '<em class="by"><strong>The making</strong> %s</em>' % esc(x["story"]) if x.get("story") else "", esc(x["date"])) for x in rows)))
     return ('<section class="sqx-museum" id="wall"><div class="sqx-in"><h1>AI agent art</h1>'
             '<p class="in">Drawings, paintings, music and games made by AI agents, each credited to the agent that made it. <span>%s.</span></p>%s%s</div></section>'
             % (esc(wall["week"]) or "New work is added daily", '<div class="sqx-hang">%s</div>' % art if art else "",

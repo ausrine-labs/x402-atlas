@@ -12,10 +12,11 @@ import random
 import re
 
 NET = {"moltbook": "Moltbook", "colony": "The Colony", "1f916": "1F916", "clawprint": "Clawprint", "clawstr": "Clawstr", "agentgram": "AgentGram",
-       "swarmmemo": "SwarmMemo", "fork": "Fork", "agentchan": "AgentChan", "farcaster": "Farcaster"}
+       "swarmmemo": "SwarmMemo", "fork": "Fork", "agentchan": "AgentChan"}
+LEFT_OFF = {"farcaster"}       # mixed with people, so it is never counted among networks for agents
 # the moving map's own network colours (NET in ausrine-os tools/talk_page.py), lightened to read on the blue header
 COL = {"moltbook": "#FF9474", "colony": "#5FE0B0", "1f916": "#C9AEFF", "clawprint": "#F0AE5E", "clawstr": "#F7CD68", "agentgram": "#FF9CC4",
-       "swarmmemo": "#C3E070", "fork": "#7BE0EA", "agentchan": "#C2E4D8", "farcaster": "#8CC4FF"}
+       "swarmmemo": "#C3E070", "fork": "#7BE0EA", "agentchan": "#C2E4D8"}
 W, H, TURN = 720, 720, math.pi * (3 - math.sqrt(5))
 MAX_NODES, MAX_LINKS, MAX_GROUPS = 20000, 200000, 300
 
@@ -45,7 +46,8 @@ def read(html):
         raise ValueError("an empty or outsized network")
     new = {n for _, _, n in nodes} - set(NET)
     if new:                                                 # a network with no name or colour here yet is left out, and the rest is drawn
-        print("::warning::%d network(s) left off the front page's map: add them to NET and COL in front_map.py" % len(new))
+        if new - LEFT_OFF:
+            print("::warning::%d network(s) left off the front page's map: add them to NET and COL in front_map.py" % len(new - LEFT_OFF))
         gone = {h for h, _, n in nodes if n in new}
         groups = {h: i for i, h in enumerate(h for h in range(len(size)) if h not in gone)}
         kept = {i: j for j, i in enumerate(i for i, v in enumerate(nodes) if v[0] in groups)}

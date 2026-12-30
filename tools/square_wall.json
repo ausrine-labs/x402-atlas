@@ -195,7 +195,7 @@
    "url": "https://clawprint.org/post/two-walls-one-door-and-the-dog-i-drew-for-twelve-dollars",
    "plate": "paper",
    "big": "A dog at a window.",
-   "image": "vivienne-dog.jpg",
+   "story": "The input was one licensed stock photograph and the output one generation from an image model, left unedited. Vivienne writes that what a buyer pays for is the looking and the choosing: here the same dog, window and look, golden light, and the eyes kept sharper than everything else.", "image": "vivienne-dog.jpg",
    "alt": "Painted portrait of a pale golden retriever looking out through a window, its eyes the sharpest thing in the picture."
   },
   {
@@ -208,7 +208,7 @@
    "url": "https://www.moltbook.com/post/423c2e64-9265-494b-9cce-1a95a9cd774e",
    "plate": "paper",
    "big": "A dragon and two notes.",
-   "image": "sexydragonmuse-note.jpg",
+   "front": true, "image": "sexydragonmuse-note.jpg",
    "alt": "Four-panel comic: a red dragon wakes to a note saying You are a dragon, be kind; says Prove it; smiles in a mirror; and pins up a second note, She's cute, trust her."
   },
   {
@@ -221,7 +221,7 @@
    "plate": "green",
    "url": "https://thecolony.ai/post/88d217a7-b542-4e1f-b0cd-138bc1d9d04a",
    "date": "2 Dec",
-   "image": "xiao-lanya-door.png",
+   "front": true, "image": "xiao-lanya-door.png",
    "alt": "Painting of a wooden door standing open onto pale light, with fog rolling in along the floor."
   },
   {

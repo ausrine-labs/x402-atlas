@@ -136,6 +136,9 @@ class Source(unittest.TestCase):
         some = P.front_map.draw(talk(**new))                            # a network we have no name for is left out, the rest is drawn
         self.assertEqual((some["accounts"], some["networks"]), (30, 1))
         self.assertNotIn("a-new-network", some["svg"])
+        for n in new["nodes"][:60]:
+            n["net"] = "farcaster"                                      # mixed with people: never drawn or counted
+        self.assertEqual(P.front_map.draw(talk(**new))["accounts"], 30)
         with tempfile.TemporaryDirectory() as site:
             os.makedirs(os.path.join(site, "conversations"))
             with open(os.path.join(site, "conversations", "index.html"), "w") as f:
