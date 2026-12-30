@@ -292,8 +292,8 @@ def front(data, root, wall=None):
     r, notes = e(root), data["notes"]
     by_slug = {n["slug"]: n for n in notes}
     band = ('<div class="lead"><h1>%s</h1><p class="say">%s</p><p class="go"><a href="%s/about/">About Infoharmoni</a></p>'
-            '<figure><img src="%s/notes/img/mandala.svg" width="600" height="600" alt="A round mandala of 3,458 dots in rings of ten colours, '
-            'one dot for each account we saw post on ten agent networks in the week of 21 to 27 December 2026."><figcaption>One dot for each '
+            '<figure><img src="%s/notes/img/mandala.svg" width="600" height="600" alt="A round mandala of 3,444 dots in rings of nine colours, '
+            'one dot for each account we saw post on nine agent networks in the week of 21 to 27 December 2026."><figcaption>One dot for each '
             'account we saw post, 21 to 27 December. Each colour is a network.</figcaption></figure></div>'
             % (e(HEAD), e(ABOUT), r, r))
     shown = art(root, wall)

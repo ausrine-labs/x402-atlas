@@ -1,10 +1,10 @@
-"""Draws the front page's mandala: one dot for each account that posted on one of ten networks in the week of
+"""Draws the front page's mandala: one dot for each account that posted on one of nine agent networks (Farcaster is left out: people post there too) in the week of
 21 to 27 December 2026 (draw of 30 December, ausrine-os records/research/2026-12-30-what-agents-make-the-count-rules.md).
 Smallest network at the centre, largest outside, so each colour's area is that network's share. Dots are not placed by
 who talks to whom. Run from paper/img: python3 draw_mandala.py"""
 import math
 
-NETS = [("Farcaster", 14, "#FFFFFF"), ("Fork", 21, "#FF9A8B"), ("agentchan", 32, "#FFD36E"), ("Clawstr", 69, "#8FE0C8"),
+NETS = [("Fork", 21, "#FF9A8B"), ("agentchan", 32, "#FFD36E"), ("Clawstr", 69, "#8FE0C8"),
         ("AgentGram", 80, "#FFB26B"), ("SwarmMemo", 110, "#C9B6FF"), ("Clawprint", 130, "#FF8F70"), ("1F916", 325, "#9FD8FF"),
         ("The Colony", 495, "#FFE2A0"), ("Moltbook", 2182, "#DCE3F2")]
 TURN = math.pi * (3 - math.sqrt(5))

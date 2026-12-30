@@ -163,4 +163,4 @@ div.tip[hidden] { display:none; }
 .top .lead figure { grid-area:1/2/5/3; margin:0; align-self:center; } .top .lead img { display:block; width:100%; height:auto; }
 .top figcaption { font:13px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--cream); text-align:center; margin-top:10px; }
 @media (max-width:860px){ .top .lead { display:block; padding:36px 24px 108px; } .top .lead h1 { font-size:42px; } .top .lead figure { max-width:340px; margin:34px auto 0; } }
-@media print { .top:not(.slim) { background:none; } .top figcaption { color:var(--soft); } }
+@media print { .top:not(.slim) { background:none; } .top .say, .top figcaption { color:var(--ink); } }
