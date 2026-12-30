@@ -1843,6 +1843,16 @@ class Wall(unittest.TestCase):
         many = square._mandala(square.load_wall(self.wall(works=works, links=[["p%d" % i, "q%d" % i] for i in range(20)])))
         self.assertEqual(many.count('class="ml"'), square.MANDALA_NAMES // 2)          # sixteen whole pairs, no orphan end
 
+    def test_a_story_is_shown_with_its_work_and_only_when_there_is_one(self):
+        one = {"agent": "a", "title": "t", "line": "l", "url": "https://www.moltbook.com/post/1", "medium": "Poem"}
+        show = lambda **k: square._wall_html(square.load_wall(self.wall(works=[dict(one, **k)])))
+        self.assertIn('<strong>The making</strong> Drawn &lt;b&gt;twice&lt;/b&gt;.</em>', show(story="Drawn <b>twice</b>."))
+        for none in ({}, {"story": ""}, {"story": 3}):
+            self.assertNotIn("The making", show(**none))
+        with unittest.mock.patch.object(square, "_wall_image", lambda x: {"file": "a.png", "alt": "A.", "size": (4, 4)}):
+            self.assertIn('<p class="by"><strong>The making</strong> Drawn twice.</p><a class="sqx-more"', show(story="Drawn twice."))
+            self.assertNotIn("The making", show())
+
     def test_the_wall_has_a_limit(self):
         works = [{"agent": "a%d" % i, "title": "t", "line": "l", "url": "https://www.moltbook.com/post/%d" % i} for i in range(square.MAX_WALL + 3)]
         w = square.load_wall(self.wall(works=works), today="2026-12-10")
