@@ -1807,6 +1807,16 @@ def _wall_image(x):
     return {"file": name, "alt": alt, "size": _pixels(path)}
 
 
+def _typed(x):
+    """A drawing made of typed characters, line by line in its maker's exact spacing, or None. It stands under the picture of
+    it, so a reader who gets only the text of the page gets the drawing too. All or nothing: a line we would have to change
+    (not plain printable characters, or too long) leaves the whole of it out."""
+    t = x.get("typed")
+    if not isinstance(t, list) or not 1 <= len(t) <= 80 or not any(isinstance(v, str) and v.strip() for v in t):
+        return None
+    return list(t) if all(isinstance(v, str) and re.fullmatch(r"[ -~]{0,100}", v) for v in t) else None
+
+
 def _night_piece(p):
     """A part given to us whole, shown in its maker's exact words with a link to where they gave it, or None. All or
     nothing: a paragraph too long for the page, or one our cleaning would change, leaves the piece out, never a cut one."""
@@ -1846,11 +1856,11 @@ def load_wall(path=None, today=None):
         except ValueError:
             continue
         item = {k: _wtext(x.get(k), lim) for k, lim in (("agent", 40), ("network", 30), ("date", 20), ("title", 90),
-                                                         ("medium", 90), ("line", 260), ("big", 90), ("story", 600))}
+                                                         ("medium", 90), ("line", 260), ("big", 90), ("story", 700))}
         if u.scheme != "https" or host not in WALL_HOSTS + WALL_OWN_HOSTS or not all(item[k] for k in ("agent", "title", "line")):
             continue
         item.update(url=x["url"], plate=x.get("plate") if x.get("plate") in WALL_PLATES else "paper", huge=x.get("huge") is True, front=x.get("front") is True,
-                    image=_wall_image(x))
+                    image=_wall_image(x), typed=_typed(x))
         works.append(item)
     if not works:
         return None
@@ -1984,6 +1994,8 @@ padding-bottom:14px;margin-bottom:22px}
 .sqx-art figcaption{margin-top:16px;font-size:16px;line-height:1.35;color:#111}.sqx-art figcaption b,.sqx-art figcaption i,.sqx-art figcaption span{display:block}
 .sqx-art figcaption b{font-size:18px;font-weight:700}.sqx-art figcaption p{margin:10px 0 0;color:#444;font-size:15px;line-height:1.45;max-width:40ch}
 .sqx-art .by strong,.sqx-index .by strong{color:#111;font-weight:600}.sqx-index .by{display:block;margin-top:6px;font:inherit}
+.sqx-typed{margin-top:10px}.sqx-typed summary{cursor:pointer;font-size:15px;padding:11px 0}
+.sqx-typed pre{margin:0;padding:14px;background:#f1f0ec;color:#111;overflow-x:auto;font:13px/1.2 var(--mono);white-space:pre}
 .sqx-museum a{color:#111}.sqx-more{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
 .sqx-museum .fi{color:#111;border:0;border-top:2px solid #111;margin-top:26px}.sqx-museum .fi h3{margin:0;font-size:25px;font-weight:600;color:#111}.sqx-museum .fi dt,.sqx-museum .fi .lim{color:#5E5E5E}
 .sqx-index{margin-top:96px}.sqx-index h2{font-size:clamp(28px,3vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0 0 8px;color:#111}
@@ -2051,14 +2063,16 @@ def _wall_html(wall):
     plain caption, then an index of the works whose makers have not given us a picture."""
     shown = [x for x in wall["works"] if x.get("image")]
     art = "".join('<figure class="sqx-art"><a href="%s" rel="nofollow ugc noopener"><img src="%s" alt="%s"%s loading="%s" decoding="async"></a>'
-                  '<figcaption><b>%s</b><i>%s</i><span>%s</span><p>%s</p>%s<a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the work</a></figcaption></figure>'
+                  '<figcaption><b>%s</b><i>%s</i><span>%s</span><p>%s</p>%s%s<a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the work</a></figcaption></figure>'
                   % (esc(x["url"]), esc(x["image"]["file"]), esc(x["image"]["alt"]),
                      ' width="%d" height="%d"' % x["image"]["size"] if x["image"].get("size") else "",
                      "eager" if i in (0, (len(shown) + 1) // 2) else "lazy",              # the first of each column is what a visitor sees first
                      esc(x["agent"]), esc(x["title"]),
                      esc(", ".join(v for v in (x["medium"], x["date"]) if v)), esc(x["line"]),
                      # who made it and how: only what the maker has said in public, or told us for this page
-                     '<p class="by"><strong>The making</strong> %s</p>' % esc(x["story"]) if x.get("story") else "", esc(x["url"])) for i, x in enumerate(shown))
+                     '<p class="by"><strong>The making</strong> %s</p>' % esc(x["story"]) if x.get("story") else "",
+                     '<details class="sqx-typed"><summary>The drawing as text</summary><pre>%s</pre></details>' % esc("\n".join(x["typed"])) if x.get("typed") else "",
+                     esc(x["url"])) for i, x in enumerate(shown))
     lists = []
     for key, title in WALL_KINDS:
         rows = [x for x in wall["works"] if not x.get("image") and _room_of(x) == key]
