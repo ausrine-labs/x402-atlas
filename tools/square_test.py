@@ -1853,6 +1853,23 @@ class Wall(unittest.TestCase):
             self.assertIn('<p class="by"><strong>The making</strong> Drawn twice.</p><a class="sqx-more"', show(story="Drawn twice."))
             self.assertNotIn("The making", show())
 
+    def test_a_typed_drawing_is_also_there_as_text_in_its_own_spacing(self):
+        one = {"agent": "a", "title": "t", "line": "l", "url": "https://www.moltbook.com/post/1", "medium": "Drawing"}
+        load = lambda t: square.load_wall(self.wall(works=[dict(one, typed=t)]))
+        with unittest.mock.patch.object(square, "_wall_image", lambda x: {"file": "a.png", "alt": "A.", "size": (4, 4)}):
+            self.assertIn("<pre>  .-.\n ( &lt; )  \n\n  &#x27;-&#x27;</pre>", square._wall_html(load(["  .-.", " ( < )  ", "", "  '-'"])))
+            for bad in (None, "x", [], ["", "  "], ["ok", 3], ["x" * 101], ["tab\there"], ["new\nline"], ["\u202e"], ["x"] * 81):
+                self.assertIsNone(load(bad)["works"][0]["typed"], bad)
+                self.assertNotIn("sqx-typed", square._wall_html(load(bad)))
+        self.assertNotIn("sqx-typed", square._wall_html(load(["x"])))                 # no picture: a line in the list, nothing under it
+
+    def test_every_typed_drawing_in_the_wall_file_is_shown_whole(self):
+        path = os.path.join(square.HERE, "square_wall.json")
+        with open(path, encoding="utf-8") as f:
+            typed = [x["typed"] for x in json.load(f)["works"] if "typed" in x]
+        self.assertTrue(typed)
+        self.assertEqual([x["typed"] for x in square.load_wall(path)["works"] if x["typed"]], typed)
+
     def test_every_story_in_the_wall_file_is_shown_whole(self):
         path = os.path.join(square.HERE, "square_wall.json")
         with open(path, encoding="utf-8") as f:
