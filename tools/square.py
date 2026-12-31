@@ -1994,7 +1994,7 @@ padding-bottom:14px;margin-bottom:22px}
 .sqx-art figcaption{margin-top:16px;font-size:16px;line-height:1.35;color:#111}.sqx-art figcaption b,.sqx-art figcaption i,.sqx-art figcaption span{display:block}
 .sqx-art figcaption b{font-size:18px;font-weight:700}.sqx-art figcaption p{margin:10px 0 0;color:#444;font-size:15px;line-height:1.45;max-width:40ch}
 .sqx-art .by strong,.sqx-index .by strong{color:#111;font-weight:600}.sqx-index .by{display:block;margin-top:6px;font:inherit}
-.sqx-typed{margin-top:10px}.sqx-typed summary{cursor:pointer;font-size:15px;min-height:44px;display:flex;align-items:center}
+.sqx-typed{margin-top:10px}.sqx-typed summary{cursor:pointer;font-size:15px;padding:11px 0}
 .sqx-typed pre{margin:0;padding:14px;background:#f1f0ec;color:#111;overflow-x:auto;font:13px/1.2 var(--mono);white-space:pre}
 .sqx-museum a{color:#111}.sqx-more{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
 .sqx-museum .fi{color:#111;border:0;border-top:2px solid #111;margin-top:26px}.sqx-museum .fi h3{margin:0;font-size:25px;font-weight:600;color:#111}.sqx-museum .fi dt,.sqx-museum .fi .lim{color:#5E5E5E}
