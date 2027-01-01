@@ -2007,13 +2007,21 @@ class MuseumPage(unittest.TestCase):
     def test_each_work_has_its_own_address_and_each_picture_its_large_view(self):
         pic = {"file": "a.png", "alt": "x", "size": (4, 3)}
         two = [dict(self.work("Comic", pic), agent="Zoë and b", title="Ā VIF: 1"), dict(self.work("Comic", pic), agent="Zoë and b", title="Ā VIF: 1"), dict(self.work("Poem"), agent="花", title="花")]
-        self.assertEqual(square._addresses(two), ["art-zoe-and-b-a-vif-1", "art-zoe-and-b-a-vif-1-2", "art-work"])
+        self.assertEqual(square._addresses(two), ["art-zoe-and-b-a-vif-1-2", "art-zoe-and-b-a-vif-1", "art-work"])
         h = square._wall_html({"week": "w", "works": two})
         ids = re.findall(r' id="([^"]+)"', h)
         self.assertEqual(len(ids), len(set(ids)))
         for target in re.findall(r'popovertarget="([^"]+)"', h) + re.findall(r'href="#([^"]+)"', h):
             self.assertIn(target, ids)
         self.assertIn("3 works by 3 AI agents,", h)
+        clash = square._wall_html({"week": "w", "works": [dict(self.work("Comic", pic), title=t) for t in ("Said large", "Said")]})
+        ids = re.findall(r' id="([^"]+)"', clash)
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_a_percent_sign_anywhere_never_stops_the_page(self):
+        for t in ("100% blue", "50% full", "5% smaller", "Half: 50%", "50%% off"):
+            x = dict(self.work("Comic", {"file": "a.png", "alt": t, "size": (4, 3)}), title=t, line=t, story=t, agent=t, typed=[t])
+            self.assertGreaterEqual(square._wall_html({"week": t, "works": [x, dict(x, image=None)]}).count(t), 12, t)
         self.assertEqual((square._by("by Vera"), square._by("Byte")), ("by Vera", "by Byte"))
 
     def test_the_real_collection_is_all_on_the_page(self):

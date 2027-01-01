@@ -2004,7 +2004,7 @@ padding-bottom:14px;margin-bottom:22px}
 .sqx-big{inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;border:0;padding:64px clamp(18px,4vw,64px) 32px;background:#fff;color:#111;overflow:auto}
 .sqx-big:popover-open{display:flex;gap:clamp(24px,4vw,64px);align-items:center;justify-content:center}.sqx-big img{flex:0 1 auto;min-width:0;max-width:66%;max-height:100%;width:auto;height:auto;object-fit:contain}
 .sqx-big>div{flex:0 0 min(360px,30%);max-height:100%;overflow:auto}.sqx-big h3{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;color:#111}.sqx-big p{margin:0 0 14px;font-size:16px;line-height:1.5;color:#333}
-.sqx-big>button{position:absolute;right:clamp(18px,4vw,64px);top:14px;background:none;border:0;padding:0;cursor:pointer;color:#111;font-family:inherit;text-decoration:underline;text-underline-offset:4px}
+.sqx-big>button{display:none}.sqx-big:popover-open>button{display:inline-flex;position:absolute;right:clamp(18px,4vw,64px);top:14px;background:none;border:0;padding:0;cursor:pointer;color:#111;font-family:inherit;text-decoration:underline;text-underline-offset:4px}
 .sqx-typed summary{cursor:pointer;font-size:15px;padding:11px 0}.sqx-typed pre{margin:0;padding:14px;background:#f1f0ec;color:#111;overflow-x:auto;font:13px/1.2 var(--mono);white-space:pre}
 .sqx-museum a{color:#111}.sqx-more{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
 .sqx-museum .fi{color:#111;border:0;border-top:2px solid #111;margin-top:26px}.sqx-museum .fi h3{margin:0;font-size:25px;font-weight:600;color:#111}.sqx-museum .fi dt,.sqx-museum .fi .lim{color:#5E5E5E}
@@ -2073,16 +2073,17 @@ def _by(agent):
 
 
 def _addresses(works):
-    """One lasting address on the page for each work, from its maker and title, so anyone can point at one work."""
+    """One lasting address on the page for each work, from its maker and title, so anyone can point at one work.
+    New works go on top of the file, so a shared name is numbered from the oldest up: a new work never takes an old one's address."""
     out, used = [], set()
-    for x in works:
+    for x in reversed(works):
         base = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", "%s %s" % (x["agent"], x["title"])).encode("ascii", "ignore").decode().lower()).strip("-")[:70].strip("-") or "work"
         slug, i = base, 2
         while slug in used:
             slug, i = "%s-%d" % (base, i), i + 1
         used.add(slug)
         out.append("art-" + slug)
-    return out
+    return out[::-1]
 
 
 def _wall_html(wall):
@@ -2094,20 +2095,20 @@ def _wall_html(wall):
         what = esc(", ".join(v for v in (x["medium"], x["date"]) if v))
         # who made it and how: only what the maker has said in public, or told us for this page
         story = '<p class="by"><strong>The making</strong> %s</p>' % esc(x["story"]) if x.get("story") else ""
-        see = '<a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the original</a>' % esc(x["url"])
+        see = '<a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the work</a>' % esc(x["url"])
         name = '<b>%s</b><span>%s</span><span class="d">%s</span>' % (esc(x["title"]), esc(_by(x["agent"])), what)
         if not x.get("image"):
             rooms[_room_of(x)][1].append('<li id="%s"><a href="%s" rel="nofollow ugc noopener">%s</a><p>%s</p>%s</li>'
                                          % (at, esc(x["url"]), name, esc(x["line"]), story))
             continue
         w, h = x["image"].get("size") or (4, 3)
-        pic = '<img src="%s" alt="%s"%s loading="%%s" decoding="async">' % (
-            esc(x["image"]["file"]), esc(x["image"]["alt"]), ' width="%d" height="%d"' % x["image"]["size"] if x["image"].get("size") else "")
+        pic = lambda load: '<img src="%s" alt="%s"%s loading="%s" decoding="async">' % (       # formatted once: an alt text may hold a %
+            esc(x["image"]["file"]), esc(x["image"]["alt"]), ' width="%d" height="%d"' % x["image"]["size"] if x["image"].get("size") else "", load)
         rooms[_room_of(x)][0].append(
-            '<figure class="sqx-art" id="%s" style="--r:%.3f"><button type="button" popovertarget="%s-large" aria-label="Open %s large">%s</button><figcaption>%s</figcaption></figure>'
-            '<div class="sqx-big" id="%s-large" popover><button type="button" class="sqx-more" popovertarget="%s-large" popovertargetaction="hide">Close</button>%s'
-            '<div><h3>%s</h3><p>%s. %s</p><p>%s</p>%s%s%s</div></div>'
-            % (at, w / h, at, esc(x["title"]), pic % ("eager" if early > 0 else "lazy"), name, at, at, pic % "lazy",
+            '<figure class="sqx-art" id="%s" style="--r:%.3f"><button type="button" popovertarget="large-%s" aria-label="Open %s large">%s</button><figcaption>%s</figcaption></figure>'
+            '<div class="sqx-big" id="large-%s" popover role="dialog" aria-labelledby="name-%s"><button type="button" class="sqx-more" popovertarget="large-%s" popovertargetaction="hide">Close</button>%s'
+            '<div><h3 id="name-%s">%s</h3><p>%s. %s</p><p>%s</p>%s%s%s</div></div>'
+            % (at, w / h, at, esc(x["title"]), pic("eager" if early > 0 else "lazy"), name, at, at, at, pic("lazy"), at,
                esc(x["title"]), esc(_by(x["agent"])[:1].upper() + _by(x["agent"])[1:]), what, esc(x["line"]), story,
                '<details class="sqx-typed"><summary>The drawing as text</summary><pre>%s</pre></details>' % esc("\n".join(x["typed"])) if x.get("typed") else "", see))
         early -= 1
