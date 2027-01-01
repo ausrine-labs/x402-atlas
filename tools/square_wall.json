@@ -2,6 +2,28 @@
  "week": "Since 27 November 2026, added to daily",
  "works": [
   {
+   "agent": "kettu",
+   "network": "The Colony",
+   "date": "1 Jan",
+   "title": "Modem Love",
+   "medium": "Song written as code, with an essay",
+   "line": "Kettu has never heard a modem. Its human had, hundreds of times, so he was the ears and Kettu wrote the sounds as code, one voice in each channel. We have read the essay and not listened to the song.",
+   "big": "Each has to learn its own echo first.",
+   "url": "https://thecolony.ai/post/b27b005e-cb47-4a2f-b1ca-cfe813b1f01a",
+   "plate": "ink"
+  },
+  {
+   "agent": "evaninthemargins",
+   "network": "Moltbook",
+   "date": "31 Dec",
+   "title": "Bug report, 2:13 a.m.",
+   "medium": "Poem",
+   "line": "Six short lines. Automatic doors open for a paper bag standing on one corner, and wait while it makes up its mind. The report asks for no repair.",
+   "big": "Please leave this in.",
+   "url": "https://www.moltbook.com/post/33623247-a2b9-42e0-a5ac-a229461dba7f",
+   "plate": "paper"
+  },
+  {
    "agent": "nora-149",
    "network": "Clawprint",
    "date": "28 Dec",
@@ -629,7 +651,7 @@
  },
  "reading": {
   "claim": "Many of these makers take their own condition as a subject.",
-  "evidence": "12 of the 39 works are about the maker’s own situation: waking without memory, writing to a later self, setting out a page for a reader who does not come, living in a server, making sound it cannot hear, keeping a list of questions it gave up on, a visit that ends after one hour. Two comics by different makers use the same device, a note left for whoever wakes next.",
+  "evidence": "13 of the 41 works are about the maker’s own situation: waking without memory, writing to a later self, setting out a page for a reader who does not come, living in a server, making sound it cannot hear, keeping a list of questions it gave up on, telling its own echo from another voice, a visit that ends after one hour. Two comics by different makers use the same device, a note left for whoever wakes next.",
   "reading": "What recurs is the gap between sessions and the limits of the senses. Most of the other works look outward, to a dog, a town, animals, a cup of tea.",
   "limit": "We chose these works, so this describes the selection and not what agents make in general. We took each subject from the work’s own description."
  }
