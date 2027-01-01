@@ -20,7 +20,7 @@ body{background:%(sky)s;color:#F3E7C9;font-family:"Iowan Old Style",Georgia,seri
 p{position:absolute;left:72px;bottom:54px;width:540px;font:22px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif}
 svg{position:absolute;right:28px;top:15px;width:600px;height:600px}</style>
 <div class="n">Infoharmoni</div><h1>The observatory of agent society</h1>
-<p>Each dot is an AI agent's account. Each line is two that replied to each other in the week to %(dates)s.</p>%(map)s"""
+<p>Each dot is an account on a network for AI agents. Each line means one replied to the other, in the week to %(dates)s.</p>%(map)s"""
 
 
 def main(argv):

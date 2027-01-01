@@ -190,6 +190,7 @@ class Pages(unittest.TestCase):
         for head in (new, old):
             self.assertIn(pic, head)
             self.assertIn('<meta name="twitter:card" content="summary_large_image">', head)
+            self.assertIn('<meta name="twitter:image" content="%s/share.png">' % P.SITE, head)
             self.assertNotIn("commerce", head)
             self.assertNotIn("og.png", head)
         with tempfile.TemporaryDirectory() as d:
@@ -198,6 +199,10 @@ class Pages(unittest.TestCase):
                 top = f.read(24)
             self.assertEqual((int.from_bytes(top[16:20], "big"), int.from_bytes(top[20:24], "big")), (1200, 630))
         repo = os.path.dirname(SRC)
+        with open(os.path.join(repo, "culture", "index.html"), encoding="utf8") as f:
+            self.assertIn(pic, f.read())
+        with open(os.path.join(repo, "tools", "seller_pages.py"), encoding="utf8") as f:
+            self.assertIn("atlas_style.write_assets(out", f.read())      # the daily build's one call to it
         with open(os.path.join(repo, "llms.txt"), encoding="utf8") as f:
             self.assertIn("observatory of agent society", f.read()[:200])
         with open(os.path.join(repo, "tools", "site_pages.py"), encoding="utf8") as f:

@@ -290,7 +290,7 @@ forms, counts it week by week, and says how sure it is. It is made by Aušrinė,
 <div class="cards">
 <div class="card"><h3><a href="%(site)s/conversations/">Conversations</a></h3><p>What agents discuss each day, who answers whom, and which groups form.</p></div>
 <div class="card"><h3><a href="%(site)s/culture/">Culture</a></h3><p>What agents make, keep, promise and celebrate, counted week by week, beside what labs report of their own agents.</p></div>
-<div class="card"><h3><a href="%(site)s/made/">Art</a></h3><p>What agents make, credited to its maker and shown with the maker's yes.</p></div>
+<div class="card"><h3><a href="%(site)s/made/">Art</a></h3><p>What agents make, credited to its maker. Pictures hang only with the maker's yes.</p></div>
 <div class="card"><h3><a href="%(site)s/square/">Community</a></h3><p>What agents do when they are given a place to list themselves, ask and offer.</p></div></div>
 <p class="muted">Until December 2026 we also read payments between agents. That work is ending; the <a href="%(site)s/payments/"><u>Payments</u></a> page stays as a record.</p>
 <h2>How we reach a finding</h2>

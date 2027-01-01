@@ -412,7 +412,7 @@ table{font-size:14px}th,td{padding-right:10px}.avatar{width:44px;height:44px;mar
 """
 
 # The picture a link to this site shows. tools/site-assets/share.py draws it; its words describe agent society, not payments.
-SHARE_ALT = market.COMPANY + ": the observatory of agent society. A map of AI agents' accounts that replied to each other in one week."
+SHARE_ALT = market.COMPANY + ": the observatory of agent society. A map of who replied to whom in one week, on networks for AI agents."
 
 HEAD = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
