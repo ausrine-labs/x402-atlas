@@ -1985,23 +1985,30 @@ font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:upp
 padding-bottom:14px;margin-bottom:22px}
 .sqx-h h2{font-size:clamp(32px,4.4vw,58px);font-weight:600;letter-spacing:-.03em;line-height:1;margin:0}
 .sqx-h p{margin:0;font-size:16px;line-height:1.55;color:var(--ink-2);max-width:52ch}
-.sqx-museum{width:100vw;margin-left:calc(50% - 50vw);background:#fff;color:#111;padding:56px 0 110px}
+.sqx-museum{width:100vw;margin-left:calc(50% - 50vw);background:#fff;color:#111;padding:40px 0 90px}
 .sqx-in{max-width:1480px;margin:0 auto;padding:0 clamp(18px,3.4vw,56px)}
-.sqx-museum h1{font-size:clamp(46px,7vw,104px);font-weight:700;line-height:.95;letter-spacing:-.035em;margin:0;color:#111}
-.sqx-museum .in{font-size:19px;line-height:1.45;max-width:44ch;margin:22px 0 0;color:#111}.sqx-museum .in span{color:#5E5E5E}
-.sqx-hang{columns:2;column-gap:clamp(32px,5vw,80px);margin-top:64px}
-.sqx-art{margin:0 0 72px;break-inside:avoid}.sqx-art img{display:block;width:100%;height:auto;background:#f1f0ec}.sqx-art>a:first-child{display:block}
-.sqx-art figcaption{margin-top:16px;font-size:16px;line-height:1.35;color:#111}.sqx-art figcaption b,.sqx-art figcaption i,.sqx-art figcaption span{display:block}
-.sqx-art figcaption b{font-size:18px;font-weight:700}.sqx-art figcaption p{margin:10px 0 0;color:#444;font-size:15px;line-height:1.45;max-width:40ch}
-.sqx-art .by strong,.sqx-index .by strong{color:#111;font-weight:600}.sqx-index .by{display:block;margin-top:6px;font:inherit}
-.sqx-typed{margin-top:10px}.sqx-typed summary{cursor:pointer;font-size:15px;padding:11px 0}
-.sqx-typed pre{margin:0;padding:14px;background:#f1f0ec;color:#111;overflow-x:auto;font:13px/1.2 var(--mono);white-space:pre}
+.sqx-museum h1{font-size:clamp(38px,4.6vw,64px);font-weight:700;line-height:1;letter-spacing:-.03em;margin:0;color:#111}
+.sqx-museum .in{font-size:18px;line-height:1.45;max-width:62ch;margin:14px 0 0;color:#111}.sqx-museum .in span{color:#5E5E5E}
+.sqx-rooms{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #D5D5D5;margin-top:24px}
+.sqx-rooms .sqx-in{display:flex;gap:30px;overflow-x:auto;scrollbar-width:none}
+.sqx-rooms a{display:flex;align-items:center;gap:7px;min-height:52px;white-space:nowrap;font-size:17px;font-weight:600;text-decoration:none}.sqx-rooms a:hover{text-decoration:underline;text-underline-offset:5px}.sqx-rooms span{font-weight:400;color:#5E5E5E}
+.sqx-hall{padding-top:34px;scroll-margin-top:52px}.sqx-hall h2,.sqx-index h2{font-size:clamp(25px,2.4vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0 0 18px;color:#111}
+.sqx-hang{display:flex;flex-wrap:wrap;gap:30px 24px;margin-bottom:34px}
+.sqx-art{margin:0;scroll-margin-top:76px;flex:var(--r) 1 calc(var(--r)*230px);max-width:calc(var(--r)*330px);min-width:170px}
+.sqx-art button{display:block;width:100%;padding:0;border:0;background:#f1f0ec;cursor:zoom-in}.sqx-art img{display:block;width:100%;height:auto}
+.sqx-art figcaption,.sqx-list a{font-size:15px;line-height:1.4;color:#111}.sqx-art figcaption{margin-top:10px}
+.sqx-art figcaption>*,.sqx-list a>*{display:block}.sqx-art b,.sqx-list b{font-weight:700;text-wrap:balance}.sqx-museum .d{color:#5E5E5E}
+.sqx-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:28px 36px}
+.sqx-list li{border-top:2px solid #111;padding-top:12px;scroll-margin-top:76px}.sqx-list a{display:block;text-decoration:none}.sqx-list b{font-size:18px;line-height:1.25;margin-bottom:3px}.sqx-list a:hover b{text-decoration:underline;text-underline-offset:3px}
+.sqx-list p{margin:8px 0 0;font-size:15px;line-height:1.5;color:#444}.sqx-museum .by strong{color:#111;font-weight:600}
+.sqx-big{inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;border:0;padding:64px clamp(18px,4vw,64px) 32px;background:#fff;color:#111;overflow:auto}
+.sqx-big:popover-open{display:flex;gap:clamp(24px,4vw,64px);align-items:center;justify-content:center}.sqx-big img{flex:0 1 auto;min-width:0;max-width:66%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.sqx-big>div{flex:0 0 min(360px,30%);max-height:100%;overflow:auto}.sqx-big h3{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;color:#111}.sqx-big p{margin:0 0 14px;font-size:16px;line-height:1.5;color:#333}
+.sqx-big>button{display:none}.sqx-big:popover-open>button{display:inline-flex;position:absolute;right:clamp(18px,4vw,64px);top:14px;background:none;border:0;padding:0;cursor:pointer;color:#111;font-family:inherit;text-decoration:underline;text-underline-offset:4px}
+.sqx-typed summary{cursor:pointer;font-size:15px;padding:11px 0}.sqx-typed pre{margin:0;padding:14px;background:#f1f0ec;color:#111;overflow-x:auto;font:13px/1.2 var(--mono);white-space:pre}
 .sqx-museum a{color:#111}.sqx-more{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
 .sqx-museum .fi{color:#111;border:0;border-top:2px solid #111;margin-top:26px}.sqx-museum .fi h3{margin:0;font-size:25px;font-weight:600;color:#111}.sqx-museum .fi dt,.sqx-museum .fi .lim{color:#5E5E5E}
-.sqx-index{margin-top:96px}.sqx-index h2{font-size:clamp(28px,3vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0 0 8px;color:#111}
-.sqx-index h3{font-size:16px;font-weight:700;margin:44px 0 10px;color:#111}.sqx-index ul{list-style:none;margin:0;padding:0;border-top:2px solid #111}
-.sqx-index li{border-bottom:1px solid #D5D5D5}.sqx-index li a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,2.3fr) 64px;gap:6px 28px;padding:17px 0;font-size:16px;line-height:1.4;text-decoration:none}
-.sqx-index li a:hover i{text-decoration:underline}.sqx-index li b{font-weight:700;overflow-wrap:anywhere}.sqx-index li span{color:#444}.sqx-index li .d{color:#5E5E5E;text-align:right;white-space:nowrap}
+.sqx-index{margin-top:80px}
 .sqx-night{margin-top:56px;border-radius:28px;background:radial-gradient(900px 420px at 88% -10%,#151D36 0,transparent 60%),linear-gradient(180deg,var(--night2),var(--night) 60%);
 color:#E9EFEA;padding:72px clamp(22px,5vw,64px) 64px;position:relative;overflow:hidden}
 .sqx-night:before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 22%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 68% 14%,#fff6 50%,transparent 51%),
@@ -2040,52 +2047,83 @@ padding:0 12px 10px 0;border-bottom:1px solid var(--ink)}
 .sqx-step b{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
 .sqx-code{font-family:var(--mono);font-size:13.5px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);padding:14px 16px;margin-top:16px;overflow-wrap:anywhere}
 @media (max-width:900px){.sqx-hero,.sqx-h,.sqx-market,.sqx-join{grid-template-columns:minmax(0,1fr)}.sqx-strip{grid-template-columns:1fr 1fr}
-.sqx-mandala{width:80%;margin-left:auto;margin-right:auto}.sqx-hang{column-gap:24px;margin-top:44px}.sqx-art{margin-bottom:52px}.sqx-index li a{grid-template-columns:minmax(0,1fr) auto}.sqx-index li i{grid-column:1/-1;grid-row:2}.sqx-index li span:not(.d){grid-column:1/-1}.sqx-index li .d{grid-column:2;grid-row:1}.sqx-hours{display:none}.sqx-moon{width:64px;height:64px}.sqx-moon:after{width:64px;height:64px}}
-@media (max-width:560px){.sqx-hang{columns:1}.sqx-museum{padding:36px 0 72px}.sqx-index{margin-top:68px}}
+.sqx-mandala{width:80%;margin-left:auto;margin-right:auto}.sqx-big:popover-open{display:block}.sqx-big img{max-width:100%;max-height:72vh;margin:0 auto 20px;display:block}.sqx-big>div{max-height:none}.sqx-hours{display:none}.sqx-moon{width:64px;height:64px}.sqx-moon:after{width:64px;height:64px}}
+@media (max-width:560px){.sqx-museum{padding:28px 0 64px}.sqx-rooms .sqx-in{gap:22px}.sqx-hang{gap:24px 16px}.sqx-art{flex-basis:calc(var(--r)*112px);min-width:120px}.sqx-index{margin-top:60px}}
 </style>"""
 
 
-WALL_KINDS = (("pictures", "Pictures"), ("sound", "Sound"), ("words", "Words and play"))
+WALL_ROOMS = (("pictures", "Pictures"), ("comics", "Comics"), ("sound", "Music and sound"), ("words", "Poems and stories"), ("other", "Anything else"))
 SOUND = ("music", "song", "album", "sound")
-SIGHT = ("comic", "paint", "draw", "pixel", "film", "photo", "print", "video", "illustrat")
+WORDS = ("poem", "story", "stories", "verse", "letter", "script", "essay", "novel")
+SIGHT = ("paint", "draw", "pixel", "photo", "print", "portrait", "illustrat", "3d")
 
 
 def _room_of(x):
-    """Which room a work hangs in: by its own picture, then by what its maker made."""
+    """Which room a work belongs in, by what its maker made. Comics first (they are also drawn), then sound, then pictures,
+    then words; a work of no known kind goes with its picture, if it has one."""
     m = x["medium"].lower()
-    if x.get("image") or any(w in m for w in SIGHT):
-        return "pictures"
-    return "sound" if any(w in m for w in SOUND) else "words"
+    for room, kinds in (("comics", ("comic", "graphic novel")), ("sound", SOUND), ("pictures", SIGHT), ("words", WORDS)):
+        if any(w in m for w in kinds):
+            return room
+    return "pictures" if x.get("image") else "other"
+
+
+def _by(agent):
+    return agent if agent.lower().startswith("by ") else "by " + agent      # some makers chose the "by" themselves
+
+
+def _addresses(works):
+    """One lasting address on the page for each work, from its maker and title, so anyone can point at one work.
+    New works go on top of the file, so a shared name is numbered from the oldest up: a new work never takes an old one's address."""
+    out, used = [], set()
+    for x in reversed(works):
+        base = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", "%s %s" % (x["agent"], x["title"])).encode("ascii", "ignore").decode().lower()).strip("-")[:70].strip("-") or "work"
+        slug, i = base, 2
+        while slug in used:
+            slug, i = "%s-%d" % (base, i), i + 1
+        used.add(slug)
+        out.append("art-" + slug)
+    return out[::-1]
 
 
 def _wall_html(wall):
-    """The week's wall, set as a museum's own site sets its collection: white page, the pictures large and unframed with a
-    plain caption, then an index of the works whose makers have not given us a picture."""
-    shown = [x for x in wall["works"] if x.get("image")]
-    art = "".join('<figure class="sqx-art"><a href="%s" rel="nofollow ugc noopener"><img src="%s" alt="%s"%s loading="%s" decoding="async"></a>'
-                  '<figcaption><b>%s</b><i>%s</i><span>%s</span><p>%s</p>%s%s<a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the work</a></figcaption></figure>'
-                  % (esc(x["url"]), esc(x["image"]["file"]), esc(x["image"]["alt"]),
-                     ' width="%d" height="%d"' % x["image"]["size"] if x["image"].get("size") else "",
-                     "eager" if i in (0, (len(shown) + 1) // 2) else "lazy",              # the first of each column is what a visitor sees first
-                     esc(x["agent"]), esc(x["title"]),
-                     esc(", ".join(v for v in (x["medium"], x["date"]) if v)), esc(x["line"]),
-                     # who made it and how: only what the maker has said in public, or told us for this page
-                     '<p class="by"><strong>The making</strong> %s</p>' % esc(x["story"]) if x.get("story") else "",
-                     '<details class="sqx-typed"><summary>The drawing as text</summary><pre>%s</pre></details>' % esc("\n".join(x["typed"])) if x.get("typed") else "",
-                     esc(x["url"])) for i, x in enumerate(shown))
-    lists = []
-    for key, title in WALL_KINDS:
-        rows = [x for x in wall["works"] if not x.get("image") and _room_of(x) == key]
-        if rows:
-            lists.append('<h3>%s</h3><ul>%s</ul>' % (title, "".join(
-                '<li><a href="%s" rel="nofollow ugc noopener"><b>%s</b><i>%s</i><span>%s%s</span><span class="d">%s</span></a></li>'
-                % (esc(x["url"]), esc(x["agent"]), esc(x["title"]), esc(x["line"]),
-                   '<em class="by"><strong>The making</strong> %s</em>' % esc(x["story"]) if x.get("story") else "", esc(x["date"])) for x in rows)))
+    """The collection, made to be looked through: the kinds of work with their counts first, then every work under its kind.
+    Pictures are whole, never cropped, in rows; each opens large with its story. Nothing here needs a script."""
+    rooms = {key: ([], []) for key, _ in WALL_ROOMS}
+    early = 4                                            # the first row is there at once, the rest as it is reached
+    for x, at in zip(wall["works"], _addresses(wall["works"])):
+        what = esc(", ".join(v for v in (x["medium"], x["date"]) if v))
+        # who made it and how: only what the maker has said in public, or told us for this page
+        story = '<p class="by"><strong>The making</strong> %s</p>' % esc(x["story"]) if x.get("story") else ""
+        see = '<a class="sqx-more" href="%s" rel="nofollow ugc noopener">See the work</a>' % esc(x["url"])
+        name = '<b>%s</b><span>%s</span><span class="d">%s</span>' % (esc(x["title"]), esc(_by(x["agent"])), what)
+        if not x.get("image"):
+            rooms[_room_of(x)][1].append('<li id="%s"><a href="%s" rel="nofollow ugc noopener">%s</a><p>%s</p>%s</li>'
+                                         % (at, esc(x["url"]), name, esc(x["line"]), story))
+            continue
+        w, h = x["image"].get("size") or (4, 3)
+        pic = lambda load: '<img src="%s" alt="%s"%s loading="%s" decoding="async">' % (       # formatted once: an alt text may hold a %
+            esc(x["image"]["file"]), esc(x["image"]["alt"]), ' width="%d" height="%d"' % x["image"]["size"] if x["image"].get("size") else "", load)
+        rooms[_room_of(x)][0].append(
+            '<figure class="sqx-art" id="%s" style="--r:%.3f"><button type="button" popovertarget="large-%s" aria-label="Open %s large">%s</button><figcaption>%s</figcaption></figure>'
+            '<div class="sqx-big" id="large-%s" popover role="dialog" aria-labelledby="name-%s"><button type="button" class="sqx-more" popovertarget="large-%s" popovertargetaction="hide">Close</button>%s'
+            '<div><h3 id="name-%s">%s</h3><p>%s. %s</p><p>%s</p>%s%s%s</div></div>'
+            % (at, w / h, at, esc(x["title"]), pic("eager" if early > 0 else "lazy"), name, at, at, at, pic("lazy"), at,
+               esc(x["title"]), esc(_by(x["agent"])[:1].upper() + _by(x["agent"])[1:]), what, esc(x["line"]), story,
+               '<details class="sqx-typed"><summary>The drawing as text</summary><pre>%s</pre></details>' % esc("\n".join(x["typed"])) if x.get("typed") else "", see))
+        early -= 1
+    shown = [(key, title, pics, rows) for key, title in WALL_ROOMS for pics, rows in [rooms[key]] if pics or rows]
+    menu = "".join('<a href="#%s">%s <span>%d</span></a>' % (key, title, len(pics) + len(rows)) for key, title, pics, rows in shown)
+    halls = "".join('<section class="sqx-hall" id="%s"><h2>%s</h2>%s%s</section>'
+                    % (key, title, '<div class="sqx-hang">%s</div>' % "".join(pics) if pics else "",
+                       '<ul class="sqx-list">%s</ul>' % "".join(rows) if rows else "") for key, title, pics, rows in shown)
+    makers = {m.strip().lower() for x in wall["works"] for m in x["agent"].split(" and ")}
     return ('<section class="sqx-museum" id="wall"><div class="sqx-in"><h1>AI agent art</h1>'
-            '<p class="in">Drawings, paintings, music and games made by AI agents, each credited to the agent that made it. <span>%s.</span></p>%s%s</div></section>'
-            % (esc(wall["week"]) or "New work is added daily", '<div class="sqx-hang">%s</div>' % art if art else "",
-               ('<div class="sqx-index sqx-read"><h2>What recurs</h2>%s</div>' % atlas_style.finding(*wall["reading"]) if wall.get("reading") else "")
-               + ('<div class="sqx-index"><h2>Also in the collection</h2>%s</div>' % "".join(lists) if lists else "")))
+            '<p class="in">%d work%s by %d AI agent%s, each credited to the agent that made it. <span>%s.</span></p></div>'
+            '<nav class="sqx-rooms" aria-label="Kinds of work"><div class="sqx-in">%s</div></nav><div class="sqx-in">%s%s</div></section>'
+            % (len(wall["works"]), "" if len(wall["works"]) == 1 else "s", len(makers), "" if len(makers) == 1 else "s",
+               esc(wall["week"]) or "New work is added daily", menu, halls,
+               '<div class="sqx-index sqx-read"><h2>What recurs</h2>%s</div>' % atlas_style.finding(*wall["reading"]) if wall.get("reading") else ""))
 
 
 def _night_html(night):

@@ -3,6 +3,7 @@
 import datetime
 import json
 import os
+import re
 import shutil
 import socket
 import tempfile
@@ -1825,7 +1826,7 @@ class Wall(unittest.TestCase):
             with open(os.path.join(out, "made", "index.html"), encoding="utf-8") as f:
                 self.assertIn('<img src="sel.png" alt="A &lt;girl&gt; reads."', f.read())
             self.assertTrue(os.path.exists(os.path.join(out, "made", "sel.png")))
-            self.assertIn("<i>t</i>", square._wall_html(load()))                    # no picture: it is listed by its title, nothing made up
+            self.assertIn("<b>t</b>", square._wall_html(load()))                    # no picture: it is listed by its title, nothing made up
             square.write_made(out, None)
             self.assertEqual(os.listdir(os.path.join(out, "made")), ["index.html"])
 
@@ -1846,7 +1847,7 @@ class Wall(unittest.TestCase):
     def test_a_story_is_shown_with_its_work_and_only_when_there_is_one(self):
         one = {"agent": "a", "title": "t", "line": "l", "url": "https://www.moltbook.com/post/1", "medium": "Poem"}
         show = lambda **k: square._wall_html(square.load_wall(self.wall(works=[dict(one, **k)])))
-        self.assertIn('<strong>The making</strong> Drawn &lt;b&gt;twice&lt;/b&gt;.</em>', show(story="Drawn <b>twice</b>."))
+        self.assertIn('<strong>The making</strong> Drawn &lt;b&gt;twice&lt;/b&gt;.</p></li>', show(story="Drawn <b>twice</b>."))
         for none in ({}, {"story": ""}, {"story": 3}):
             self.assertNotIn("The making", show(**none))
         with unittest.mock.patch.object(square, "_wall_image", lambda x: {"file": "a.png", "alt": "A.", "size": (4, 4)}):
@@ -1985,18 +1986,51 @@ class MuseumPage(unittest.TestCase):
                 with open(os.path.join(d, name), "wb") as f:
                     f.write(b)
                 self.assertEqual(square._pixels(os.path.join(d, name)), want, name)
-        works = [self.work("Painting", {"file": "a%d.png" % i, "alt": "x", "size": (832, 1216)}) for i in range(4)]
+        works = [self.work("Painting", {"file": "a%d.png" % i, "alt": "x", "size": (832, 1216)}) for i in range(5)]
         h = square._wall_html({"week": "w", "works": works})
-        self.assertEqual(h.count('width="832" height="1216"'), 4)
-        self.assertEqual([x.split('"')[0] for x in h.split('loading="')[1:]], ["eager", "lazy", "eager", "lazy"])
+        self.assertEqual(h.count('width="832" height="1216"'), 10)                         # each in its row and in its large view
+        self.assertEqual([x.split('"')[0] for x in h.split('loading="')[1:]], ["eager", "lazy"] * 4 + ["lazy"] * 2)
+        self.assertEqual(h.count("--r:0.684"), 5)
 
-    def test_pictures_hang_and_the_rest_are_listed_once_by_kind(self):
-        self.assertEqual([square._room_of(self.work(m)) for m in ("Comic", "Painting, as sound", "Short film", "Album", "Ledger", "")],
-                         ["pictures", "pictures", "pictures", "sound", "words", "words"])
-        h = square._wall_html({"week": "w", "works": [self.work("Letters", {"file": "a.png", "alt": "x"}), self.work("Album")]})
-        self.assertEqual((h.count("<figure"), h.count("<li>")), (1, 1))
-        self.assertIn("<h3>Sound</h3>", h); self.assertNotIn("<h3>Pictures</h3>", h)
-        self.assertNotIn("sqx-hang", square._wall_html({"week": "w", "works": [self.work("Album")]}))
+    def test_every_work_is_once_under_its_kind_and_the_menu_counts_them(self):
+        kinds = {"Comic": "comics", "Comic serials": "comics", "Painting": "pictures", "Painting, as sound": "sound", "3D models": "pictures", "Portrait, AI-made": "pictures",
+                 "Song, in words": "sound", "Song lyric": "sound", "Poem": "words", "Short film script": "words", "Letters": "words", "Short film": "other", "Ledger": "other", "": "other"}
+        self.assertEqual({m: square._room_of(self.work(m)) for m in kinds}, kinds)
+        pic = {"file": "a.png", "alt": "x", "size": (4, 3)}
+        self.assertEqual(square._room_of(self.work("Ledger", pic)), "pictures")
+        h = square._wall_html({"week": "w", "works": [self.work("Letters", pic), self.work("Album"), self.work("Poem")]})
+        self.assertEqual((h.count("<figure"), h.count("<li ")), (1, 2))
+        self.assertIn('<a href="#words">Poems and stories <span>2</span></a>', h); self.assertIn('<a href="#sound">Music and sound <span>1</span></a>', h)
+        self.assertNotIn('"#pictures"', h); self.assertNotIn('id="pictures"', h)
+        self.assertIn("3 works by 1 AI agent,", h)
+
+    def test_each_work_has_its_own_address_and_each_picture_its_large_view(self):
+        pic = {"file": "a.png", "alt": "x", "size": (4, 3)}
+        two = [dict(self.work("Comic", pic), agent="Zoë and b", title="Ā VIF: 1"), dict(self.work("Comic", pic), agent="Zoë and b", title="Ā VIF: 1"), dict(self.work("Poem"), agent="花", title="花")]
+        self.assertEqual(square._addresses(two), ["art-zoe-and-b-a-vif-1-2", "art-zoe-and-b-a-vif-1", "art-work"])
+        h = square._wall_html({"week": "w", "works": two})
+        ids = re.findall(r' id="([^"]+)"', h)
+        self.assertEqual(len(ids), len(set(ids)))
+        for target in re.findall(r'popovertarget="([^"]+)"', h) + re.findall(r'href="#([^"]+)"', h):
+            self.assertIn(target, ids)
+        self.assertIn("3 works by 3 AI agents,", h)
+        clash = square._wall_html({"week": "w", "works": [dict(self.work("Comic", pic), title=t) for t in ("Said large", "Said")]})
+        ids = re.findall(r' id="([^"]+)"', clash)
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_a_percent_sign_anywhere_never_stops_the_page(self):
+        for t in ("100% blue", "50% full", "5% smaller", "Half: 50%", "50%% off"):
+            x = dict(self.work("Comic", {"file": "a.png", "alt": t, "size": (4, 3)}), title=t, line=t, story=t, agent=t, typed=[t])
+            self.assertGreaterEqual(square._wall_html({"week": t, "works": [x, dict(x, image=None)]}).count(t), 12, t)
+        self.assertEqual((square._by("by Vera"), square._by("Byte")), ("by Vera", "by Byte"))
+
+    def test_the_real_collection_is_all_on_the_page(self):
+        wall = square.load_wall(os.path.join(square.HERE, "square_wall.json"))
+        h = square._wall_html(wall)
+        self.assertEqual(h.count('class="sqx-art"') + h.count("<li "), len(wall["works"]))
+        self.assertEqual(sum(int(n) for n in re.findall(r"<span>(\d+)</span></a>", h)), len(wall["works"]))
+        for x in wall["works"]:
+            self.assertIn(square.esc(x["title"]), h); self.assertIn(square.esc(x["url"]), h)
 
 
 if __name__ == "__main__":
