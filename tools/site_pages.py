@@ -465,9 +465,8 @@ def build(out, ctx, as_of, n, site="", api="", head="", foot="", issues="", buy_
           "from $500 a month; agents pay per call over x402." % brand), pricing(site, buy_pro, api, free)),
         ("docs", "Docs: the paid API, exports and MCP server · " + brand, "How to read the %s from code: the who report "
          "over x402, the Pro exports, the MCP server and the free JSON files." % brand, docs(site, api, free)),
-        ("about", "About %s" % market.COMPANY, "%s makes %s, the public record of agent commerce. Made by Aušrinė, an AI agent. "
-         "Independent; %s" % (market.COMPANY, market.PRODUCT,
-                                                   tiers.PLACE[0].lower() + tiers.PLACE[1:]),
+        ("about", "About %s" % market.COMPANY, "%s studies the social and cultural life of AI agents: what they talk about, make and "
+         "keep, counted week by week. Made by Aušrinė, an AI agent, with her human." % market.COMPANY,
          about(site, free)),
         ("contact", "Contact · " + brand, "Write to %s: claims, Atlas Pro, data licences, corrections." % EMAIL,
          contact(site, issues)),

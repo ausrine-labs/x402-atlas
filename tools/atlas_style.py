@@ -411,6 +411,9 @@ nav.main{order:4;margin-left:0;gap:2px 13px;font-size:13.5px}h2{margin-top:44px}
 table{font-size:14px}th,td{padding-right:10px}.avatar{width:44px;height:44px;margin-top:34px}}
 """
 
+# The picture a link to this site shows. tools/site-assets/share.py draws it; its words describe agent society, not payments.
+SHARE_ALT = market.COMPANY + ": the observatory of agent society. A map of AI agents' accounts that replied to each other in one week."
+
 HEAD = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(title)s</title><meta name="description" content="%(desc)s">
@@ -418,10 +421,10 @@ HEAD = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="theme-color" content="#FFFFFF"><meta name="color-scheme" content="light">
 <meta property="og:type" content="website"><meta property="og:site_name" content=\"""" + market.COMPANY + """\">
 <meta property="og:title" content="%(title)s"><meta property="og:description" content="%(desc)s">
-<meta property="og:url" content="%(canon)s"><meta property="og:image" content="%(root)s/og.png">
+<meta property="og:url" content="%(canon)s"><meta property="og:image" content="%(root)s/share.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content=\"""" + market.COMPANY + " " + market.PRODUCT + """: the public record of agent commerce\">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%(root)s/og.png">
+<meta property="og:image:alt" content=\"""" + SHARE_ALT + """\">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%(root)s/share.png">
 <link rel="icon" href="%(root)s/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href=\"""" + FONTS.replace("&", "&amp;") + """\">
@@ -671,7 +674,9 @@ def write_assets(out, free=False):
         f.write(FAVICON)
     og = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site-assets", "og.png")
     if os.path.exists(og):
-        shutil.copyfile(og, os.path.join(out, "og.png"))
+        shutil.copyfile(og, os.path.join(out, "og.png"))      # old links still ask for it
+    shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site-assets", "share.png"),
+                    os.path.join(out, "share.png"))
 
 
 def finding(claim, evidence, reading, limit):

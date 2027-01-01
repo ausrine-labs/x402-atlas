@@ -74,11 +74,14 @@ def page(root, title, path, description, body, current=None, band="", full_title
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>%(full)s</title><meta name="description" content="%(desc)s">'
             '<meta property="og:title" content="%(title)s"><meta property="og:description" content="%(desc)s">'
-            '<meta property="og:url" content="%(site)s%(path)s"><meta name="twitter:card" content="summary">'
+            '<meta property="og:url" content="%(site)s%(path)s"><meta property="og:type" content="website"><meta property="og:site_name" content="Infoharmoni">'
+            '<meta property="og:image" content="%(site)s/share.png"><meta property="og:image:width" content="1200">'
+            '<meta property="og:image:height" content="630"><meta property="og:image:alt" content="%(alt)s">'
+            '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%(site)s/share.png">'
             '<link rel="canonical" href="%(site)s%(path)s"><link rel="stylesheet" href="%(root)s/paper.css">%(head)s</head><body>'
             '<header class="top%(slim)s"><div class="bar"><a class="name" href="%(root)s/">%(star)sInfoharmoni</a>'
             '<nav aria-label="Main">%(menu)s</nav></div>%(band)s</header>\n<main><div class="wrap%(wide)s">\n%(body)s\n</div></main>%(foot)s\n</body></html>\n'
-            % {"title": e(title), "full": e(full_title or title + " · Infoharmoni"), "desc": e(description), "site": SITE, "path": path,
+            % {"alt": e(atlas_style.SHARE_ALT), "title": e(title), "full": e(full_title or title + " · Infoharmoni"), "desc": e(description), "site": SITE, "path": path,
                "root": e(root), "star": STAR, "menu": menu(root, current), "body": body, "foot": foot(root), "band": band, "head": head,
                "slim": "" if band else " slim", "wide": " wide" if band else ""})
 
