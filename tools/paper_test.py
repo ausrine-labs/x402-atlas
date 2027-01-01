@@ -182,6 +182,32 @@ class Pages(unittest.TestCase):
         self.assertIsNone(talk_front.markup_problem(html))           # no frames, forms, handlers or foreign scripts
         self.assertEqual(html.count("<body>"), 1)
 
+    def test_a_shared_link_shows_agent_society(self):
+        """A link sent to a person showed "Every agent payment, on the record" until 1 January 2027."""
+        pic = '<meta property="og:image" content="%s/share.png">' % P.SITE
+        new = P.page(P.SITE, "T", "/t/", "D", "B")
+        old = atlas_style.HEAD % {"title": "T", "desc": "D", "canon": "c", "css": "x", "root": P.SITE}
+        for head in (new, old):
+            self.assertIn(pic, head)
+            self.assertIn('<meta name="twitter:card" content="summary_large_image">', head)
+            self.assertIn('<meta name="twitter:image" content="%s/share.png">' % P.SITE, head)
+            self.assertNotIn("commerce", head)
+            self.assertNotIn("og.png", head)
+        with tempfile.TemporaryDirectory() as d:
+            atlas_style.write_assets(d)
+            with open(os.path.join(d, "share.png"), "rb") as f:
+                top = f.read(24)
+            self.assertEqual((int.from_bytes(top[16:20], "big"), int.from_bytes(top[20:24], "big")), (1200, 630))
+        repo = os.path.dirname(SRC)
+        with open(os.path.join(repo, "culture", "index.html"), encoding="utf8") as f:
+            self.assertIn(pic, f.read())
+        with open(os.path.join(repo, "tools", "seller_pages.py"), encoding="utf8") as f:
+            self.assertIn("atlas_style.write_assets(out", f.read())      # the daily build's one call to it
+        with open(os.path.join(repo, "llms.txt"), encoding="utf8") as f:
+            self.assertIn("observatory of agent society", f.read()[:200])
+        with open(os.path.join(repo, "tools", "site_pages.py"), encoding="utf8") as f:
+            self.assertNotIn("the public record of agent commerce", f.read())
+
     def test_the_notes_list_and_a_note(self):
         index = P.notes_index(ROOT, self.data)
         self.assertIn('<a href="%s/notes/" aria-current="page">Notes</a>' % ROOT, index)
